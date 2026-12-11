@@ -46,7 +46,7 @@
 <section class="block" aria-label="Chưa rõ">
 <h2>Chưa rõ / chưa chắc</h2>
 <ul>
-{% for h in unknowns %}<li>{{ h.node.2 }} <span class="st st-{{ h.provenance }}">{{ h.provenance }}</span><br><span class="help">{{ h.basis }}</span></li>
+{% for h in unknowns %}<li>{{ h.label }} <span class="st st-{{ h.provenance }}">{{ h.provenance }}</span><br><span class="help">{{ h.basis }}</span></li>
 {% empty %}<li>Không có khoảng trống nào trong phạm vi.</li>{% endfor %}
 </ul>
 <p class="help">Trạng thái lệnh giữ là việc cần làm (khung viền), khác với nguồn gốc dữ liệu (nền đặc).</p>

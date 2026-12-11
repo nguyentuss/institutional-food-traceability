@@ -1,5 +1,3 @@
-import csv
-
 from django.db import transaction
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
@@ -12,8 +10,9 @@ from kitchentrace.evidence.audit import AuditLog
 from kitchentrace.evidence.forms import EvidenceForm
 from kitchentrace.evidence.models import AuditEntry, EvidenceItem
 from kitchentrace.incidents.models import Incident
-from kitchentrace.lineage.engine import forward_trace
-from kitchentrace.lineage.provenance import GAP_STATES
+from kitchentrace.lineage.graph import NodeKind
+from kitchentrace.lineage.presenters import HopTable
+from kitchentrace.lineage.service import TraceService
 
 
 class EvidenceListView(PolicyRequiredMixin, ListView):
@@ -51,9 +50,10 @@ class DossierView(PolicyRequiredMixin, View):
     def get(self, request, pk):
         inc = get_object_or_404(Incident.objects.for_org(self.org), pk=pk)
         suspect_lots = list(inc.suspect_lots.all())
-        hops = [hop for lot in suspect_lots for hop in forward_trace(lot.pk)]
+        result = TraceService(self.org).forward(suspect_lots)
+        table = HopTable(result)
         if request.GET.get("format") == "csv":
-            return self.csv_response(inc, hops)
+            return self.csv_response(inc, table)
         hold_states = {}
         for hold in inc.holds.all():
             hold_states[hold.state] = hold_states.get(hold.state, 0) + 1
@@ -66,22 +66,18 @@ class DossierView(PolicyRequiredMixin, View):
             "notifs": inc.notifications.all(),
             "evidence": inc.evidence_items.all(),
             "audit": inc.audit_entries.all(),
-            "hops": hops,
-            "unresolved": [h for h in hops if h["provenance"] in GAP_STATES],
-            "sessions": sorted({h["node"][2] for h in hops if h["node"][0] == "session"}),
+            "hops": table.rows(),
+            "unresolved": table.unresolved(),
+            "sessions": sorted(node.label for node in result.graph.nodes_of(NodeKind.SESSION)),
             "hold_states": hold_states,
         }
         return render(request, "evidence/dossier.html", context)
 
     @staticmethod
-    def csv_response(inc, hops):
+    def csv_response(inc, table):
         response = HttpResponse(content_type="text/csv")
         response["Content-Disposition"] = f"attachment; filename=trace-{inc.pk}.csv"
-        writer = csv.writer(response)
-        writer.writerow(["hop_type", "id", "label", "provenance", "basis"])
-        for hop in hops:
-            kind, ident, label = hop["node"]
-            writer.writerow([kind, ident, label, hop["provenance"], hop["basis"]])
+        table.write_csv(response)
         return response
 
 

@@ -2,7 +2,7 @@
 {% block content %}
 <div class="pagehead"><div><p class="eyebrow">Sự cố · {{ inc.get_state_display }}</p><h1>{{ inc.title }}</h1></div><div class="spacer"></div>{% if can.HOLD_MANAGE %}<a class="btn" href="{% url 'hold_new' inc.pk %}">Đặt lệnh giữ</a>{% endif %}</div>
 <section class="block attn calmer" aria-label="Phạm vi phơi nhiễm">
-<h2>Phạm vi: <span class="num">{{ fwd_hops }}</span> chặng · <span class="num">{{ fwd_gaps }}</span> khoảng trống · <span class="num">{{ fwd_sessions }}</span> buổi bị ảnh hưởng{% if scope %}{% endif %}</h2>
+<h2>Phạm vi: <span class="num">{{ fwd_hops }}</span> chặng · <span class="num">{{ fwd_gaps }}</span> khoảng trống · <span class="num">{{ fwd_sessions }}</span> buổi bị ảnh hưởng</h2>
 <p class="help">Đọc một dòng là đủ ra quyết định giữ hàng. Chi tiết từng chặng ở dưới; khoảng trống nào cũng phải có chủ.</p>
 <p>{% if can.HOLD_MANAGE %}<a class="btn" href="{% url 'hold_new' inc.pk %}">Đặt lệnh giữ theo phạm vi này</a>{% endif %} <a class="btn btn-ghost" href="{% url 'incident_detail' inc.pk %}">Về hồ sơ vụ việc</a></p>
 </section>

@@ -7,17 +7,19 @@ from kitchentrace.core.wording import BANNED_PHRASES
 
 @pytest.mark.django_db
 def test_seed_trace_matches_ground_truth(seeded):
-    from kitchentrace.lineage.engine import backward_trace, forward_trace
+    from kitchentrace.lineage.graph import NodeKind
+    from kitchentrace.lineage.service import TraceService
     from kitchentrace.operations.models import Lot, ServingSession
 
     pork = Lot.objects.get(proxy_code="LOT-HP-0610-A")
     s1 = ServingSession.objects.get(roster_ref="R-D1")
     gt = {s.pk for b in pork.batches.all() for m in b.meals.all() for s in m.sessions.all()}
-    found = {h["node"][1] for h in forward_trace(pork.pk) if h["node"][0] == "session"}
+    service = TraceService(seeded)
+    found = set(service.forward([pork]).exposure.session_ids)
     assert gt <= found
     assert s1.pk in found
-    back_lots = {h["node"][1] for h in backward_trace(session_id=s1.pk) if h["node"][0] == "lot"}
-    assert pork.pk in back_lots
+    back = service.backward(sessions=[s1])
+    assert str(pork.pk) in {n.key.id for n in back.graph.nodes_of(NodeKind.LOT)}
 
 
 @pytest.mark.django_db

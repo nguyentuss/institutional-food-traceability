@@ -89,9 +89,13 @@ def test_hold_open_and_incident_active_sets():
     } == IncidentState.ACTIVE
 
 
-def test_weakest_picks_the_weakest_value():
+def test_weakest_order():
+    order = ["CONFIRMED", "PROBABLE", "UNCERTAIN", "MISSING", "CONFLICTING"]
+    for position, strong in enumerate(order):
+        for weak in order[position:]:
+            assert Provenance.weakest(strong, weak) == Provenance(weak)
+            assert Provenance.weakest(weak, strong) == Provenance(weak)
     assert Provenance.weakest("CONFIRMED", "UNCERTAIN", "PROBABLE") == Provenance.UNCERTAIN
-    assert Provenance.weakest(Provenance.MISSING, Provenance.CONFLICTING) == Provenance.CONFLICTING
     assert Provenance.weakest(Provenance.CONFIRMED) == Provenance.CONFIRMED
 
 

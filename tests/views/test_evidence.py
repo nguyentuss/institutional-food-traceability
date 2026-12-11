@@ -46,3 +46,17 @@ def test_report_csv_of_other_org_is_404(org, other_org, member, client_for):
     inc = IncidentFactory(org=org)
     c = client_for(member(Role.FOOD_SERVICE_MANAGER, org=other_org))
     assert c.get(f"/incidents/{inc.pk}/report/?format=csv").status_code == 404
+
+
+@pytest.mark.django_db
+def test_report_csv_has_stable_header(client_for, seeded):
+    from django.contrib.auth import get_user_model
+
+    from kitchentrace.incidents.models import Incident
+
+    inc = Incident.objects.first()
+    c = client_for(get_user_model().objects.get(username="demo_food_service_manager"))
+    response = c.get(f"/incidents/{inc.pk}/report/?format=csv")
+    lines = response.content.decode().splitlines()
+    assert lines[0] == "hop_type,id,label,provenance,basis"
+    assert len(lines) > 1

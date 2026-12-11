@@ -3,7 +3,7 @@
 import pytest
 
 from kitchentrace.core.enums import Provenance, Role
-from kitchentrace.lineage.engine import forward_trace
+from kitchentrace.lineage.service import TraceService
 from kitchentrace.operations.models import (
     Delivery,
     Lot,
@@ -102,5 +102,5 @@ def test_user_data_reaches_session_in_trace(org, member, client_for):
     )
     assert Delivery.objects.get(org=org).lines.count() == 1
     session = ServingSession.objects.get(org=org, roster_ref="R-9")
-    sessions_in_trace = {h["node"][1] for h in forward_trace(lot.pk) if h["node"][0] == "session"}
+    sessions_in_trace = set(TraceService(org).forward([lot]).exposure.session_ids)
     assert sessions_in_trace == {session.pk}

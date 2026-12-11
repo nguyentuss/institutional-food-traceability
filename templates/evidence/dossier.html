@@ -13,7 +13,7 @@
 {% include "trace/_lineage.html" with hops=hops %}</section>
 
 <section class="block" aria-label="Mục chưa giải quyết"><h2>4. Mục chưa giải quyết</h2>
-<ul>{% load kitchen %}{% for h in unresolved %}<li>{{ h.node.2 }} <span class="st st-{{ h.provenance }}">{{ h.provenance|prov }}</span></li>{% empty %}<li>Không có.</li>{% endfor %}</ul></section>
+<ul>{% load kitchen %}{% for h in unresolved %}<li>{{ h.label }} <span class="st st-{{ h.provenance }}">{{ h.provenance|prov }}</span></li>{% empty %}<li>Không có.</li>{% endfor %}</ul></section>
 
 <section class="block" aria-label="Minh chứng"><h2>5. Minh chứng</h2>
 <ul>{% for e in evidence %}<li><strong>{{ e.kind }}</strong> · {{ e.note }}{% if e.file %} (<a href="{{ e.file.url }}">tệp đính kèm</a>){% endif %} <span class="st st-{{ e.provenance }}">{{ e.provenance }}</span></li>{% empty %}<li>THIẾU (MISSING)</li>{% endfor %}</ul></section>

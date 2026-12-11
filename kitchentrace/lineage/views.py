@@ -4,6 +4,9 @@ from django.views.generic import TemplateView
 from kitchentrace.core.enums import IncidentState
 from kitchentrace.core.policy import Permission
 from kitchentrace.core.views import PolicyRequiredMixin
+from kitchentrace.lineage.layout import TreeLayout
+from kitchentrace.lineage.presenters import HopTable
+from kitchentrace.lineage.service import TraceService
 from kitchentrace.operations.models import Lot, Meal, ServingSession
 
 
@@ -12,10 +15,11 @@ class ForwardTraceView(PolicyRequiredMixin, TemplateView):
     template_name = "trace/forward.html"
 
     def get_context_data(self, lot_id, **kwargs):
-        from kitchentrace.lineage.engine import forward_trace
-
-        lot = get_object_or_404(Lot.objects.for_org(self.org), pk=lot_id)
-        return {**super().get_context_data(**kwargs), "lot": lot, "hops": forward_trace(lot.pk)}
+        lot = get_object_or_404(
+            Lot.objects.for_org(self.org).select_related("product", "supplier"), pk=lot_id
+        )
+        hops = HopTable(TraceService(self.org).forward([lot])).rows()
+        return {**super().get_context_data(**kwargs), "lot": lot, "hops": hops}
 
 
 class BackwardSessionTraceView(PolicyRequiredMixin, TemplateView):
@@ -23,10 +27,10 @@ class BackwardSessionTraceView(PolicyRequiredMixin, TemplateView):
     template_name = "trace/backward.html"
 
     def get_context_data(self, session_id, **kwargs):
-        from kitchentrace.lineage.engine import backward_trace
-
-        session = get_object_or_404(ServingSession.objects.for_org(self.org), pk=session_id)
-        hops = backward_trace(session_id=session.pk)
+        session = get_object_or_404(
+            ServingSession.objects.for_org(self.org).select_related("location"), pk=session_id
+        )
+        hops = HopTable(TraceService(self.org).backward(sessions=[session])).rows()
         return {**super().get_context_data(**kwargs), "session": session, "hops": hops}
 
 
@@ -35,10 +39,8 @@ class BackwardMealTraceView(PolicyRequiredMixin, TemplateView):
     template_name = "trace/backward.html"
 
     def get_context_data(self, meal_id, **kwargs):
-        from kitchentrace.lineage.engine import backward_trace
-
         meal = get_object_or_404(Meal.objects.for_org(self.org), pk=meal_id)
-        hops = backward_trace(meal_id=meal.pk)
+        hops = HopTable(TraceService(self.org).backward(meals=[meal])).rows()
         return {**super().get_context_data(**kwargs), "meal": meal, "hops": hops}
 
 
@@ -76,25 +78,24 @@ class ExplorerView(PolicyRequiredMixin, TemplateView):
         return lot or Lot.objects.for_org(self.org).order_by("pk").first()
 
     def get_context_data(self, **kwargs):
-        from kitchentrace.lineage.tree import backward_tree, forward_tree
-
         org = self.org
         lot, session, meal = self._selection()
         if lot is None and session is None and meal is None:
             lot = self._default_lot()
-        direction = "forward"
-        try:
-            if lot is not None:
-                tree = forward_tree(lot.pk)
-            elif session is not None:
-                tree = backward_tree(session_id=session.pk)
-            else:
-                tree = backward_tree(meal_id=meal.pk)
-                direction = "backward"
-            if session is not None or meal is not None:
-                direction = "backward"
-        except (Lot.DoesNotExist, ServingSession.DoesNotExist, Meal.DoesNotExist):
-            tree = {"nodes": [], "edges": [], "width": 600, "height": 120, "root": ""}
+        service = TraceService(org)
+        if lot is not None:
+            result = service.forward([lot])
+        elif session is not None:
+            result = service.backward(sessions=[session])
+        elif meal is not None:
+            result = service.backward(meals=[meal])
+        else:
+            result = None
+        tree = (
+            TreeLayout(result).compute()
+            if result
+            else {"nodes": [], "edges": [], "width": 600, "height": 120, "root": ""}
+        )
         counts = {}
         for node in tree["nodes"]:
             counts[node["type"]] = counts.get(node["type"], 0) + 1
@@ -114,11 +115,13 @@ class ExplorerView(PolicyRequiredMixin, TemplateView):
             "details": details,
             "counts": counts,
             "gaps": counts.get("gap", 0),
-            "direction": direction,
+            "direction": result.direction if result else "forward",
             "sel_lot": lot,
             "sel_session": session,
             "sel_meal": meal,
-            "lots": Lot.objects.for_org(org).order_by("pk")[:200],
-            "sessions": ServingSession.objects.for_org(org).order_by("-date")[:100],
+            "lots": Lot.objects.for_org(org).select_related("product").order_by("pk")[:200],
+            "sessions": ServingSession.objects.for_org(org)
+            .select_related("location")
+            .order_by("-date")[:100],
             "meals": Meal.objects.for_org(org).order_by("-date")[:100],
         }

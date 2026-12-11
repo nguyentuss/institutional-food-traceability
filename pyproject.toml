@@ -19,6 +19,7 @@ dev = [
     "pre-commit>=3.7",
     "factory-boy>=3.3",
     "time-machine>=2.14",
+    "hypothesis>=6.173.0",
 ]
 docs = [
     "mkdocs-material>=9.5",
@@ -50,8 +51,6 @@ ignore = ["E501", "RUF001", "RUF002", "RUF003", "RUF012"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101", "S105", "S106"]
-"kitchentrace/lineage/*.py" = ["BLE001"]  # PR-09 removes this line
-"kitchentrace/operations/management/commands/evaluate.py" = ["C401"]  # PR-09 removes this line
 "kitchentrace/operations/management/commands/seed_demo.py" = ["S311"]  # Seeded demo data needs no secure random
 "kitchentrace/*/models.py" = ["DJ001", "DJ008", "DJ012"]  # PR-07 removes this line
 "kitchentrace/incidents/transitions.py" = ["SIM102"]  # PR-10 removes this line

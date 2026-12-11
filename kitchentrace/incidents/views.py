@@ -21,9 +21,10 @@ from kitchentrace.incidents.forms import (
 from kitchentrace.incidents.models import HoldAction, Incident, Notification
 from kitchentrace.incidents.services import IncidentService
 from kitchentrace.incidents.transitions import TransitionError, apply_transition, check_notify
-from kitchentrace.lineage.engine import backward_trace, forward_trace
-from kitchentrace.lineage.provenance import GAP_STATES, UNKNOWN_STATES
-from kitchentrace.operations.models import ServingSession
+from kitchentrace.lineage.graph import NodeKind
+from kitchentrace.lineage.presenters import HopTable
+from kitchentrace.lineage.provenance import UNKNOWN_STATES
+from kitchentrace.lineage.service import TraceService
 
 NOTIF_TEMPLATES = {
     (Audience.INTERNAL, IncidentState.REPORTED): (
@@ -120,18 +121,16 @@ class IncidentDetailView(IncidentMixin, TemplateView):
     def get_context_data(self, **kwargs):
         inc = self.incident
         lots = list(inc.suspect_lots.all())
-        hops = [hop for lot in lots for hop in forward_trace(lot.pk)]
-        session_ids = {h["node"][1] for h in hops if h["node"][0] == "session"}
-        people = sum(
-            s.headcount for s in ServingSession.objects.for_org(self.org).filter(pk__in=session_ids)
-        )
+        result = TraceService(self.org).forward(lots)
+        table = HopTable(result)
+        exposure = result.exposure
         scope = {
             "lots": len(lots),
-            "batches": len({h["node"][1] for h in hops if h["node"][0] == "batch"}),
-            "meals": len({h["node"][1] for h in hops if h["node"][0] == "meal"}),
-            "sessions": len(session_ids),
-            "people": people,
-            "gaps": sum(1 for h in hops if h["provenance"] in GAP_STATES),
+            "batches": len(exposure.batch_ids),
+            "meals": len(exposure.meal_ids),
+            "sessions": len(exposure.session_ids),
+            "people": exposure.headcount,
+            "gaps": len(table.unresolved()),
         }
         return {
             **super().get_context_data(**kwargs),
@@ -143,7 +142,7 @@ class IncidentDetailView(IncidentMixin, TemplateView):
             "evidence": inc.evidence_items.all()[:50],
             "audit": inc.audit_entries.all()[:100],
             "scope": scope,
-            "unknowns": [h for h in hops if h["provenance"] in UNKNOWN_STATES][:8],
+            "unknowns": [h for h in table.rows() if h.provenance in UNKNOWN_STATES][:8],
             "open_holds": inc.holds.open().count(),
         }
 
@@ -188,25 +187,19 @@ class IncidentTraceView(IncidentMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         inc = self.incident
-        hops = [hop for lot in inc.suspect_lots.all() for hop in forward_trace(lot.pk)]
-        back = [
-            hop
-            for session in inc.common_sessions.all()
-            for hop in backward_trace(session_id=session.pk)
-        ]
+        service = TraceService(self.org)
+        forward = HopTable(service.forward(list(inc.suspect_lots.all())))
+        backward = HopTable(service.backward(sessions=list(inc.common_sessions.all())))
+        hops = forward.rows()
+        back = backward.rows()
         return {
             **super().get_context_data(**kwargs),
             "hops": hops,
-            "scope": {
-                "sessions": sorted({h["node"][1] for h in hops if h["node"][0] == "session"}),
-                "hop_count": len(hops),
-                "has_gaps": any(h["provenance"] in GAP_STATES for h in hops),
-            },
             "back": back,
             "fwd_hops": len(hops),
-            "fwd_gaps": sum(1 for h in hops if h["provenance"] in GAP_STATES),
-            "fwd_sessions": len({h["node"][1] for h in hops if h["node"][0] == "session"}),
-            "back_gaps": sum(1 for h in back if h["provenance"] in GAP_STATES),
+            "fwd_gaps": len(forward.unresolved()),
+            "fwd_sessions": len({h.id for h in hops if h.kind == NodeKind.SESSION}),
+            "back_gaps": len(backward.unresolved()),
         }
 
 
