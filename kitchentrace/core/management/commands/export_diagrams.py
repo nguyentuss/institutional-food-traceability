@@ -55,7 +55,7 @@ def hold_diagram() -> str:
 
 
 def provenance_diagram() -> str:
-    lines = []
+    lines: list[str] = []
     for source, targets in ProvenanceMachine.ALLOWED.items():
         origin = source.name if source else "[*]"
         lines.extend(f"{origin} --> {t.name}" for t in Provenance if t in targets)

@@ -48,6 +48,9 @@ filterwarnings = [
     "error",
     # Each exception names its cause. Remove it when the cause is gone.
     "ignore:No directory at:UserWarning",  # whitenoise, when `staticfiles` has no build yet
+    # The live server thread leaves a SQLite connection to the garbage collector. Only e2e tests start it.
+    "ignore:Exception ignored in.*sqlite3.Connection:pytest.PytestUnraisableExceptionWarning",
+    "ignore:unclosed database:ResourceWarning",
     "ignore:Session-scoped fixtures defined as instance methods:pytest.PytestRemovedIn10Warning",  # pytest-base-url
 ]
 markers = ["e2e: browser tests that need Chromium and a live server"]

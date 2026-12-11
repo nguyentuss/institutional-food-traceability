@@ -3,8 +3,9 @@ from typing import Any
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.validators import UnicodeUsernameValidator
+from django.db import transaction
 from django.utils.translation import gettext_lazy as _
-from django_otp import match_token
+from django_otp import devices_for_user
 
 from kitchentrace.accounts.models import User
 from kitchentrace.core.enums import Role
@@ -44,7 +45,12 @@ class OtpTokenForm(forms.Form):
 
     def clean_token(self) -> Any:
         token = self.cleaned_data["token"].replace(" ", "")
-        self.device = match_token(self.user, token)
+        self.device = None
+        with transaction.atomic():
+            for device in devices_for_user(self.user, for_verify=True):
+                if device.verify_token(token):
+                    self.device = device
+                    break
         if self.device is None:
             raise forms.ValidationError(_("Mã không đúng hoặc đã dùng."))
         return token
