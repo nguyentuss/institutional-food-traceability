@@ -1,5 +1,5 @@
-{% extends "base.html" %}{% block title %}Truy vết — {{ inc.title }}{% endwith %}
-{% endblock %}{% block content %}
+{% extends "base.html" %}{% block title %}Truy vết — {{ inc.title }}{% endblock %}
+{% block content %}
 {% with role=request.membership.role %}
 <div class="pagehead"><div><p class="eyebrow">Sự cố · {{ inc.state }}</p><h1>{{ inc.title }}</h1></div><div class="spacer"></div>{% if role == "INCIDENT_MANAGER" or role == "FOOD_SERVICE_MANAGER" or role == "ORG_ADMIN" %}<a class="btn" href="/incidents/{{ inc.pk }}/holds/new/">Đặt lệnh giữ</a>{% endif %}</div>
 <section class="block attn calmer" aria-label="Phạm vi phơi nhiễm">

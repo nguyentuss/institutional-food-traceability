@@ -1,5 +1,5 @@
-{% extends "base.html" %}{% block title %}{{ inc.title }}{% endwith %}
-{% endblock %}{% block content %}
+{% extends "base.html" %}{% block title %}{{ inc.title }}{% endblock %}
+{% block content %}
 {% with role=request.membership.role %}
 <div class="pagehead"><div><p class="eyebrow">Sự cố · {{ inc.state }}</p><h1>{{ inc.title }}</h1></div>
 <div class="spacer"></div>
