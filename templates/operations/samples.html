@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block title %}Lưu mẫu{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Vận hành · mẫu gắn mẻ + buổi</p><h1>Lưu mẫu</h1></div><div class="spacer"></div><a class="btn-big" href="/samples/new/">+ Mẫu mới</a></div>
+<div class="pagehead"><div><p class="eyebrow">Vận hành · mẫu gắn mẻ + buổi</p><h1>Lưu mẫu</h1></div><div class="spacer"></div>{% if can.SAMPLE_CREATE %}<a class="btn-big" href="{% url 'sample_new' %}">+ Mẫu mới</a>{% endif %}</div>
 <p class="statusline">Hũ mẫu phải gắn được với mẻ nấu và buổi ăn — không thì khi thu giữ sẽ vô dụng.</p>
 {% if samples %}
 <table class="resp"><caption>Hũ mẫu đang lưu</caption>
@@ -9,9 +9,10 @@
 <td>{% if s.batch %}{{ s.batch }}{% else %}<span class="st st-MISSING">Chưa gắn mẻ</span>{% endif %}</td>
 <td>{% if s.session %}{{ s.session }}{% else %}<span class="st st-MISSING">Chưa gắn buổi</span>{% endif %}</td>
 <td class="num">{{ s.storage_slot|default:"—" }}</td>
-<td>{% load kitchen %}<span class="st st-{{ s.verification_state }}">{{ s.verification_state|prov }}</span></td>
+<td>{% load kitchen %}<span class="st st-{{ s.provenance }}">{{ s.provenance|prov }}</span></td>
 </tr>{% endfor %}</tbody></table>
 {% else %}
-<div class="empty"><p><strong>Chưa có mẫu nào.</strong></p><p><a class="btn-big" href="/samples/new/">Lưu mẫu đầu tiên</a></p></div>
+<div class="empty"><p><strong>Chưa có mẫu nào.</strong></p>{% if can.SAMPLE_CREATE %}<p><a class="btn-big" href="{% url 'sample_new' %}">Lưu mẫu đầu tiên</a></p>{% endif %}</div>
 {% endif %}
+{% include "components/pager.html" %}
 {% endblock %}

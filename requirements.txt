@@ -1,5 +1,0 @@
-Django>=5,<6
-pytest>=8
-pytest-django>=4
-ruff
-black

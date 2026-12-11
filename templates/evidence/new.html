@@ -3,11 +3,18 @@
 <div class="alert">Tài liệu lab chỉ đính kèm — hệ thống không diễn giải, không kết luận.</div>
 <form method="post" enctype="multipart/form-data">{% csrf_token %}
 <fieldset><legend>Mục này là gì</legend>
-<p><label class="req" for="f-kind">Loại</label>
-<select id="f-kind" name="kind"><option value="DELIVERY">Giao hàng</option><option value="PHOTO">Ảnh</option><option value="LAB">Lab</option><option value="AUTHORITY">Văn bản cơ quan</option><option value="NOTE">Ghi chú</option><option value="VERIFICATION">Xác minh</option></select></p>
-<p><label for="f-src">Nguồn</label><input id="f-src" name="source" placeholder="VD: kho, line 1, trạm y tế"></p>
-<p><label for="f-note">Ghi chú (vì sao mục này quan trọng)</label><input id="f-note" name="note"></p>
-<p><label for="f-file">Tệp đính kèm</label><input id="f-file" type="file" name="file"></p>
+{{ form.non_field_errors }}
+{% include "components/field.html" with field=form.kind %}
+{% include "components/field.html" with field=form.source %}
+{% include "components/field.html" with field=form.note %}
+{% include "components/field.html" with field=form.file %}
+</fieldset>
+<fieldset><legend>Gắn với hồ sơ nào</legend>
+{% include "components/field.html" with field=form.incident %}
+{% include "components/field.html" with field=form.delivery %}
+{% include "components/field.html" with field=form.batch %}
+{% include "components/field.html" with field=form.sample %}
+{% include "components/field.html" with field=form.hold %}
 </fieldset>
 <p><button class="btn-big" type="submit">Lưu minh chứng</button></p>
 </form>

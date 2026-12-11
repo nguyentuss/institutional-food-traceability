@@ -5,42 +5,42 @@
 <section class="block" aria-label="Lô thiếu mã">
 <h2>Lô thiếu mã ({{ missing_lots|length }})</h2>
 <p class="help">Nguyên liệu không có mã lô của nhà cung cấp — hệ thống đã gắn mã nội bộ để vẫn truy được, nhưng quan hệ này chỉ ở mức proxy. Mở từng lô để kiểm tra chuỗi của nó.</p>
-<ul>{% for l in missing_lots %}<li><a href="/trace/forward/{{ l.pk }}/"><span class="num">{{ l.proxy_code|default:l.pk }}</span> — {{ l.product }}</a> ({{ l.supplier|default:"NCC chưa rõ" }}) <span class="st st-MISSING">Thiếu · MISSING</span></li>{% empty %}<li>Không có.</li>{% endfor %}</ul>
+<ul>{% for l in missing_lots %}<li><a href="{% url 'trace_forward' l.pk %}"><span class="num">{{ l.proxy_code|default:l.pk }}</span> — {{ l.product }}</a> ({{ l.supplier|default:"NCC chưa rõ" }}) <span class="st st-MISSING">Thiếu · MISSING</span></li>{% empty %}<li>Không có.</li>{% endfor %}</ul>
 </section>
 
 <section class="block" aria-label="Mẫu chưa liên kết">
 <h2>Mẫu chưa liên kết ({{ unlinked_samples|length }})</h2>
 <p class="help">Hũ lưu mẫu không gắn được với mẻ nấu hoặc buổi ăn — khi thu giữ sẽ không quy được về món. Mở danh sách mẫu để gắn lại.</p>
-<ul>{% for s in unlinked_samples %}<li><a href="/samples/">Mẫu <span class="num">{{ s.pk }}</span> món {{ s.meal }}</a> · ô {{ s.storage_slot|default:"?" }} <span class="st st-UNCERTAIN">Chưa chắc · UNCERTAIN</span></li>{% empty %}<li>Không có.</li>{% endfor %}</ul>
+<ul>{% for s in unlinked_samples %}<li><a href="{% url 'samples' %}">Mẫu <span class="num">{{ s.pk }}</span> món {{ s.meal }}</a> · ô {{ s.storage_slot|default:"?" }} <span class="st st-UNCERTAIN">Chưa chắc · UNCERTAIN</span></li>{% empty %}<li>Không có.</li>{% endfor %}</ul>
 </section>
 
 <section class="block" aria-label="Xung đột số lượng">
 <h2>Xung đột số lượng ({{ conflicts|length }})</h2>
 <p class="help">Hai nguồn ghi khác nhau — cả hai con số đều được giữ, vụ việc liên quan không được đóng khi còn xung đột chưa giải quyết. Đối chiếu với phiếu tiếp nhận.</p>
-<ul>{% for c in conflicts %}<li><a href="/receiving/">Dòng <span class="num">{{ c.pk }}</span> {{ c.product }} <span class="num">{{ c.qty }}</span></a> <span class="st st-CONFLICTING">Mâu thuẫn · CONFLICTING</span></li>{% empty %}<li>Không có.</li>{% endfor %}</ul>
+<ul>{% for c in conflicts %}<li><a href="{% url 'receiving' %}">Dòng <span class="num">{{ c.pk }}</span> {{ c.product }} <span class="num">{{ c.qty_received }} / {{ c.qty_invoiced }}</span></a> <span class="st st-CONFLICTING">Mâu thuẫn · CONFLICTING</span></li>{% empty %}<li>Không có.</li>{% endfor %}</ul>
 </section>
 
 <section class="block" aria-label="Trùng phiếu">
 <h2>Trùng phiếu ({{ dupes|length }})</h2>
 <p class="help">Cùng nhà cung cấp, cùng ngày, mặt hàng trùng lặp — đã đánh dấu, cần xác nhận gộp hay giữ cả hai.</p>
-<ul>{% for d in dupes %}<li><a href="/receiving/">{{ d }}</a> <span class="st st-UNCERTAIN">Chưa chắc · UNCERTAIN</span></li>{% empty %}<li>Không có.</li>{% endfor %}</ul>
+<ul>{% for d in dupes %}<li><a href="{% url 'receiving' %}">{{ d }}</a> <span class="st st-UNCERTAIN">Chưa chắc · UNCERTAIN</span></li>{% empty %}<li>Không có.</li>{% endfor %}</ul>
 </section>
 
 <section class="block" aria-label="Lệch headcount">
 <h2>Lệch headcount ({{ mismatches|length }})</h2>
 <p class="help">Số suất thực tế lệch khỏi danh sách quá ngưỡng — quy mô nhóm phơi nhiễm chỉ là ước lượng. Mở buổi ăn để đối chiếu.</p>
-<ul>{% for s in mismatches %}<li><a href="/sessions/">{{ s }}</a> · thực <span class="num">{{ s.headcount }}</span> / danh sách <span class="num">{{ s.roster_count }}</span> <span class="st st-UNCERTAIN">Chưa chắc · UNCERTAIN</span></li>{% empty %}<li>Không có.</li>{% endfor %}</ul>
+<ul>{% for s in mismatches %}<li><a href="{% url 'sessions' %}">{{ s }}</a> · thực <span class="num">{{ s.headcount }}</span> / danh sách <span class="num">{{ s.roster_count }}</span> <span class="st st-UNCERTAIN">Chưa chắc · UNCERTAIN</span></li>{% empty %}<li>Không có.</li>{% endfor %}</ul>
 </section>
 
 <section class="block" aria-label="Nhập trễ">
 <h2>Nhập trễ ({{ late|length }})</h2>
 <p class="help">Ghi bù sau ca — nguồn gốc tối đa PROBABLE, không bao giờ CONFIRMED. Mở mẻ để bổ sung căn cứ.</p>
-<ul>{% for b in late %}<li><a href="/batches/">{{ b }}</a> <span class="st st-PROBABLE">Có thể · PROBABLE</span></li>{% empty %}<li>Không có.</li>{% endfor %}</ul>
+<ul>{% for b in late %}<li><a href="{% url 'batches' %}">{{ b }}</a> <span class="st st-PROBABLE">Có thể · PROBABLE</span></li>{% empty %}<li>Không có.</li>{% endfor %}</ul>
 </section>
 
 <section class="block" aria-label="Món chưa có mẻ">
 <h2>Món chưa có mẻ ({{ nobatch_meals|length }})</h2>
 <p class="help">Món ăn không gắn mẻ nấu nào — truy ngược sẽ dừng ở khoảng trống. Ghi mẻ và gắn vào món.</p>
-<ul>{% for m in nobatch_meals %}<li>{{ m }} <span class="st st-MISSING">Thiếu · MISSING</span> · <a href="/batches/new/">ghi mẻ</a></li>{% empty %}<li>Không có.</li>{% endfor %}</ul>
+<ul>{% for m in nobatch_meals %}<li>{{ m }} <span class="st st-MISSING">Thiếu · MISSING</span> · {% if can.BATCH_CREATE %}<a href="{% url 'batch_new' %}">ghi mẻ</a>{% endif %}</li>{% empty %}<li>Không có.</li>{% endfor %}</ul>
 </section>
 {% endblock %}

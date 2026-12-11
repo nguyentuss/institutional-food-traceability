@@ -1,18 +1,18 @@
-{% extends "base.html" %}{% block title %}Thông báo — {{ inc.state }}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Sự cố · {{ inc.state }}</p><h1>Thông báo</h1></div></div>
-<div class="alert">Đang ở trạng thái {{ inc.state }}. Thông báo ra ngoài (site, nhà cung cấp, cơ quan, đại diện nhóm) bị chặn khi còn ở REPORTED — nhanh nhưng phải có kỷ luật chứng cứ.</div>
+{% extends "base.html" %}{% block title %}Thông báo — {{ inc.get_state_display }}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+<div class="pagehead"><div><p class="eyebrow">Sự cố · {{ inc.get_state_display }}</p><h1>Thông báo</h1></div></div>
+<div class="alert">Đang ở trạng thái {{ inc.get_state_display }}. Thông báo ra ngoài (site, nhà cung cấp, cơ quan, đại diện nhóm) bị chặn khi còn ở REPORTED — nhanh nhưng phải có kỷ luật chứng cứ.</div>
 <form method="post">{% csrf_token %}
 <fieldset><legend>Người nhận + nội dung</legend>
-<p><label class="req" for="f-aud">Đối tượng</label>
-<select id="f-aud" name="audience"><option value="INTERNAL">Nội bộ</option><option value="SITE">Điểm phục vụ</option><option value="SUPPLIER">Nhà cung cấp</option><option value="AUTHORITY">Cơ quan</option><option value="GROUP_REPS">Đại diện nhóm ăn</option></select></p>
-<p><label for="f-sub">Tiêu đề</label><input id="f-sub" name="subject"></p>
-<p><label for="f-body">Nội dung</label><textarea id="f-body" name="body"></textarea></p>
+{{ form.non_field_errors }}
+{% include "components/field.html" with field=form.audience %}
+{% include "components/field.html" with field=form.subject %}
+{% include "components/field.html" with field=form.body %}
 </fieldset>
 <fieldset><legend>Vì sao · việc tiếp theo · hạn · căn cứ</legend>
-<p><label for="f-why">Vì sao gửi</label><input id="f-why" name="why"></p>
-<p><label for="f-next">Việc tiếp theo</label><input id="f-next" name="what_next"></p>
-<p><label for="f-when">Trước khi nào</label><input id="f-when" name="by_when"></p>
-<p><label for="f-ev">Căn cứ</label><input id="f-ev" name="evidence_ref"></p>
+{% include "components/field.html" with field=form.why %}
+{% include "components/field.html" with field=form.what_next %}
+{% include "components/field.html" with field=form.by_when %}
+{% include "components/field.html" with field=form.evidence_ref %}
 </fieldset>
 <p><button class="btn-big" type="submit">Gửi (ghi log; ngoài hệ thống = SIMULATED)</button></p>
 </form>

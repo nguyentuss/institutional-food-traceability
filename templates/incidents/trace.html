@@ -1,19 +1,20 @@
-{% extends "base.html" %}{% block title %}Truy vết — {{ inc.title }}{% endwith %}
-{% endblock %}{% block content %}
-{% with role=request.membership.role %}
-<div class="pagehead"><div><p class="eyebrow">Sự cố · {{ inc.state }}</p><h1>{{ inc.title }}</h1></div><div class="spacer"></div>{% if role == "INCIDENT_MANAGER" or role == "FOOD_SERVICE_MANAGER" or role == "ORG_ADMIN" %}<a class="btn" href="/incidents/{{ inc.pk }}/holds/new/">Đặt lệnh giữ</a>{% endif %}</div>
+{% extends "base.html" %}{% block title %}Truy vết — {{ inc.title }}{% endblock %}
+{% block content %}
+<div class="pagehead"><div><p class="eyebrow">Sự cố · {{ inc.get_state_display }}</p><h1>{{ inc.title }}</h1></div><div class="spacer"></div>{% if can.HOLD_MANAGE %}<a class="btn" href="{% url 'hold_new' inc.pk %}">Đặt lệnh giữ</a>{% endif %}</div>
 <section class="block attn calmer" aria-label="Phạm vi phơi nhiễm">
 <h2>Phạm vi: <span class="num">{{ fwd_hops }}</span> chặng · <span class="num">{{ fwd_gaps }}</span> khoảng trống · <span class="num">{{ fwd_sessions }}</span> buổi bị ảnh hưởng{% if scope %}{% endif %}</h2>
 <p class="help">Đọc một dòng là đủ ra quyết định giữ hàng. Chi tiết từng chặng ở dưới; khoảng trống nào cũng phải có chủ.</p>
-<p>{% if role == "INCIDENT_MANAGER" or role == "FOOD_SERVICE_MANAGER" or role == "ORG_ADMIN" %}<a class="btn" href="/incidents/{{ inc.pk }}/holds/new/">Đặt lệnh giữ theo phạm vi này</a>{% endif %} <a class="btn btn-ghost" href="/incidents/{{ inc.pk }}/">Về hồ sơ vụ việc</a></p>
+<p>{% if can.HOLD_MANAGE %}<a class="btn" href="{% url 'hold_new' inc.pk %}">Đặt lệnh giữ theo phạm vi này</a>{% endif %} <a class="btn btn-ghost" href="{% url 'incident_detail' inc.pk %}">Về hồ sơ vụ việc</a></p>
 </section>
 <section class="block" aria-label="Truy xuôi từ lô nghi ngờ">
 <h2>Từ lô nghi ngờ ra nhóm ăn</h2>
+<p>Lô nghi ngờ: {% for l in inc.suspect_lots.all %}<strong class="num">{{ l.code }}</strong>{% if not forloop.last %}, {% endif %}{% empty %}<strong>chưa rõ (MISSING)</strong>{% endfor %}</p>
 {% include "trace/_lineage.html" with hops=hops %}
 </section>
 <section class="block" aria-label="Truy ngược buổi chung">
 <h2>Từ buổi chung về nguồn (<span class="num">{{ back_gaps }}</span> khoảng trống)</h2>
+<p>Buổi chung: {% for s in inc.common_sessions.all %}{{ s }}{% if not forloop.last %}, {% endif %}{% empty %}<strong>chưa rõ (MISSING)</strong>{% endfor %}</p>
 {% include "trace/_lineage.html" with hops=back %}
 </section>
-{% endwith %}
+
 {% endblock %}

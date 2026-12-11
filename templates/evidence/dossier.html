@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block title %}Hồ sơ — {{ inc.title }}{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Hồ sơ sự cố · {{ inc.state }}</p><h1>{{ inc.title }}</h1></div><div class="spacer"></div><a class="btn btn-ghost" href="?format=csv">Tải CSV trace</a></div>
+<div class="pagehead"><div><p class="eyebrow">Hồ sơ sự cố · {{ inc.get_state_display }}</p><h1>{{ inc.title }}</h1></div><div class="spacer"></div><a class="btn btn-ghost" href="?format=csv">Tải CSV trace</a></div>
 <p class="statusline">Tái tạo từ trạng thái hiện tại — chạy lại lúc nào cũng ra đúng nội dung này. Mục thiếu ghi rõ, không bịa.</p>
 <section class="block" aria-label="Phạm vi"><h2>2. Phạm vi</h2>
 <p><span class="num">{{ hops|length }}</span> chặng · chưa giải quyết: <span class="num">{{ unresolved|length }}</span> · buổi bị ảnh hưởng: <span class="num">{{ sessions|length }}</span></p>
@@ -7,7 +7,7 @@
 {% if hold_states %}<p class="help">Lệnh giữ: {% for k,v in hold_states.items %}{{ k }} × <span class="num">{{ v }}</span>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
 </section>
 <section class="block" aria-label="Tóm tắt"><h2>1. Tóm tắt</h2>
-<p><span class="num">{{ inc.case_count }} ca</span> · món chung: <strong>{{ inc.common_meals|default:"THIẾU (MISSING)" }}</strong> · mẫu: <strong>{{ inc.sample_status|default:"THIẾU (MISSING)" }}</strong> · nguyên nhân: <strong>{{ inc.cause|default:"THIẾU (MISSING)" }}</strong></p></section>
+<p><span class="num">{{ inc.case_count }} ca</span> · lô nghi ngờ: <strong>{% for l in suspect_lots %}{{ l.code }}{% if not forloop.last %}, {% endif %}{% empty %}THIẾU (MISSING){% endfor %}</strong> · món chung: <strong>{% for m in common_meals %}{{ m.name }}{% if not forloop.last %}, {% endif %}{% empty %}{{ inc.common_meals_note|default:"THIẾU (MISSING)" }}{% endfor %}</strong> · buổi chung: <strong>{% for s in common_sessions %}{{ s }}{% if not forloop.last %}, {% endif %}{% empty %}THIẾU (MISSING){% endfor %}</strong> · mẫu: <strong>{{ inc.sample_status|default:"THIẾU (MISSING)" }}</strong> · nguyên nhân: <strong>{{ inc.cause|default:"THIẾU (MISSING)" }}</strong></p></section>
 
 <section class="block" aria-label="Truy vết"><h2>3. Truy vết xuôi/ngược</h2>
 {% include "trace/_lineage.html" with hops=hops %}</section>
@@ -16,10 +16,10 @@
 <ul>{% load kitchen %}{% for h in unresolved %}<li>{{ h.node.2 }} <span class="st st-{{ h.provenance }}">{{ h.provenance|prov }}</span></li>{% empty %}<li>Không có.</li>{% endfor %}</ul></section>
 
 <section class="block" aria-label="Minh chứng"><h2>5. Minh chứng</h2>
-<ul>{% for e in evidence %}<li><strong>{{ e.kind }}</strong> · {{ e.note }}{% if e.file %} (<a href="{{ e.file.url }}">tệp đính kèm</a>){% endif %} <span class="st st-{{ e.verification_status }}">{{ e.verification_status }}</span></li>{% empty %}<li>THIẾU (MISSING)</li>{% endfor %}</ul></section>
+<ul>{% for e in evidence %}<li><strong>{{ e.kind }}</strong> · {{ e.note }}{% if e.file %} (<a href="{{ e.file.url }}">tệp đính kèm</a>){% endif %} <span class="st st-{{ e.provenance }}">{{ e.provenance }}</span></li>{% empty %}<li>THIẾU (MISSING)</li>{% endfor %}</ul></section>
 
 <section class="block" aria-label="Giữ hàng"><h2>6. Hành động giữ hàng</h2>
-<ul>{% for h in holds %}<li>{{ h }} — {{ h.state }}{% if h.evidence_note %} ({{ h.evidence_note }}){% endif %}</li>{% empty %}<li>THIẾU (MISSING)</li>{% endfor %}</ul></section>
+<ul>{% for h in holds %}<li>{{ h }} — {{ h.get_state_display }}{% if h.evidence_note %} ({{ h.evidence_note }}){% endif %}</li>{% empty %}<li>THIẾU (MISSING)</li>{% endfor %}</ul></section>
 
 <section class="block" aria-label="Thông báo"><h2>7. Thông báo</h2>
 <ul>{% for n in notifs %}<li><strong>{{ n.audience }}</strong> · {{ n.subject }} · {{ n.sent_at|date:"d/m H:i" }}{% if n.simulated_external %} · <em>SIMULATED</em>{% endif %}</li>{% empty %}<li>THIẾU (MISSING)</li>{% endfor %}</ul></section>

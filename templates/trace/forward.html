@@ -4,5 +4,5 @@
 <section class="block" aria-label="Chuỗi liên kết xuôi">
 {% include "trace/_lineage.html" with hops=hops %}
 </section>
-<p><a href="/exceptions/">Mở ngoại lệ liên quan →</a></p>
+{% if can.EXCEPTION_VIEW %}<p><a href="{% url 'exceptions' %}">Mở ngoại lệ liên quan →</a></p>{% endif %}
 {% endblock %}

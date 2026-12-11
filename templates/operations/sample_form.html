@@ -3,8 +3,8 @@
 <p class="statusline">Gắn mẻ + buổi ngay — mẫu thiếu liên kết sẽ vào ngoại lệ.</p>
 <form method="post">{% csrf_token %}
 <fieldset><legend>Hũ mẫu</legend>
-{{ form.as_p }}
+{% include "components/form_fields.html" %}
 </fieldset>
-<p><button class="btn-big" type="submit">Lưu mẫu</button> <a class="btn btn-ghost" href="/samples/">Quay lại</a></p>
+<p><button class="btn-big" type="submit">Lưu mẫu</button> <a class="btn btn-ghost" href="{% url 'samples' %}">Quay lại</a></p>
 </form>
 {% endblock %}

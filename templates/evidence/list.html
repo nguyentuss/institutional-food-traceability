@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block title %}Minh chứng{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Hồ sơ · theo dòng sự việc</p><h1>Minh chứng</h1></div><div class="spacer"></div><a class="btn-big" href="/evidence/new/">+ Thêm</a></div>
+<div class="pagehead"><div><p class="eyebrow">Hồ sơ · theo dòng sự việc</p><h1>Minh chứng</h1></div><div class="spacer"></div>{% if can.EVIDENCE_CREATE %}<a class="btn-big" href="{% url 'evidence_new' %}">+ Thêm</a>{% endif %}</div>
 <p class="statusline">Mỗi mục trả lời: cái gì · vì sao quan trọng · ai đưa · lúc nào · gắn với hồ sơ nào.</p>
 {% if items %}
 <table class="resp"><caption>Danh sách minh chứng</caption>
@@ -8,9 +8,10 @@
 <td class="primary">{{ e.kind }} · {{ e.note|truncatechars:80|default:"(không ghi chú)" }}<br><span class="meta num">{{ e.timestamp|date:"d/m H:i" }}</span></td>
 <td class="meta">{{ e.source|default:"—" }} · {{ e.uploader|default:"?" }}</td>
 <td class="meta">{{ e.incident|default:"—" }}</td>
-<td>{% load kitchen %}<span class="st st-{{ e.verification_status }}">{{ e.verification_status|prov }}</span></td>
+<td>{% load kitchen %}<span class="st st-{{ e.provenance }}">{{ e.provenance|prov }}</span></td>
 </tr>{% endfor %}</tbody></table>
 {% else %}
-<div class="empty"><p><strong>Chưa có minh chứng nào.</strong></p><p><a class="btn-big" href="/evidence/new/">Thêm mục đầu tiên</a></p></div>
+<div class="empty"><p><strong>Chưa có minh chứng nào.</strong></p>{% if can.EVIDENCE_CREATE %}<p><a class="btn-big" href="{% url 'evidence_new' %}">Thêm mục đầu tiên</a></p>{% endif %}</div>
 {% endif %}
+{% include "components/pager.html" %}
 {% endblock %}

@@ -1,0 +1,105 @@
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import PermissionDenied
+from django.shortcuts import render
+from django.utils import timezone
+from django.views.generic import TemplateView, View
+
+from kitchentrace.core.enums import IncidentState, Role
+from kitchentrace.core.policy import POLICY, Permission
+
+SAFE_METHODS = ("GET", "HEAD", "OPTIONS", "TRACE")
+
+
+class PolicyRequiredMixin(LoginRequiredMixin):
+    permission: Permission | None  # needed for each method. None means that a login is sufficient
+    write_permission: Permission | None = None  # needed for unsafe methods in place of `permission`
+    allow_anonymous = False
+
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            if self.allow_anonymous:
+                self.org = self.role = None
+                return View.dispatch(self, request, *args, **kwargs)
+            return self.handle_no_permission()
+        membership = getattr(request, "membership", None)
+        if membership is None:
+            raise PermissionDenied("Tài khoản chưa thuộc tổ chức nào.")
+        unsafe = request.method not in SAFE_METHODS
+        needed = (self.write_permission if unsafe else None) or self.permission
+        if unsafe and membership.role == Role.AUTHORITY_READONLY:
+            raise PermissionDenied(needed.value if needed else "")
+        if needed is not None and not POLICY.allows(membership.role, needed):
+            raise PermissionDenied(needed.value)
+        self.org = membership.org
+        self.role = membership.role
+        return super().dispatch(request, *args, **kwargs)
+
+
+class OrgFormMixin:
+    """Gives the organization to a form that has a choice of tenant rows."""
+
+    def get_form_kwargs(self):
+        return {**super().get_form_kwargs(), "org": self.org}
+
+
+class HomeView(PolicyRequiredMixin, TemplateView):
+    permission = None
+    allow_anonymous = True
+    template_name = "home.html"
+
+    def get_context_data(self, **kwargs):
+        from kitchentrace.evidence.models import AuditEntry
+        from kitchentrace.incidents.models import HoldAction, Incident
+        from kitchentrace.operations.models import Delivery, PreparationBatch, ServingSession
+        from kitchentrace.operations.queries import ExceptionQueue
+
+        context = super().get_context_data(**kwargs)
+        context["authed"] = self.request.user.is_authenticated
+        org = self.org
+        if org is None:
+            return context
+        today = timezone.localdate()
+        counts = ExceptionQueue(org).counts()
+        exc = {
+            "Lô thiếu mã": counts["lots_without_code"],
+            "Mẫu chưa liên kết": counts["unlinked_samples"],
+            "Xung đột số lượng": counts["open_conflicts"],
+            "Trùng phiếu": counts["flagged_duplicates"],
+            "Lệch headcount": counts["headcount_mismatches"],
+            "Nhập trễ": counts["late_batches"],
+            "Món chưa có mẻ": counts["meals_without_batch"],
+        }
+        context.update(
+            {
+                "incidents": Incident.objects.for_org(org)
+                .filter(state__in=IncidentState.ACTIVE)
+                .order_by("-reported_at")[:5],
+                "overdue_holds": list(HoldAction.objects.for_org(org).overdue(timezone.now())[:50]),
+                "open_holds": HoldAction.objects.for_org(org).open().count(),
+                "today_deliveries": Delivery.objects.for_org(org)
+                .filter(received_at__date=today)
+                .count(),
+                "today_batches": PreparationBatch.objects.for_org(org)
+                .filter(started_at__date=today)
+                .count(),
+                "today_sessions": ServingSession.objects.for_org(org).filter(date=today).count(),
+                "exc": exc,
+                "exc_total": sum(exc.values()),
+                "recent": AuditEntry.objects.for_org(org).order_by("-timestamp")[:8],
+            }
+        )
+        return context
+
+
+def permission_denied(request, exception=None):
+    """The 403 page. A permission name in the message of the exception shows as one sentence."""
+    try:
+        missing = Permission(str(exception)) if exception else None
+    except ValueError:
+        missing = None
+    role = getattr(getattr(request, "membership", None), "role", "")
+    return render(request, "403.html", {"role": role, "missing": missing}, status=403)
+
+
+def page_not_found(request, exception=None):
+    return render(request, "404.html", {}, status=404)

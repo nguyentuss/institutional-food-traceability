@@ -1,20 +1,20 @@
 {% extends "base.html" %}{% block title %}Giữ hàng — {{ inc.title }}{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Sự cố · {{ inc.state }}</p><h1>Giữ hàng</h1></div><div class="spacer"></div><a class="btn-big" href="/incidents/{{ inc.pk }}/holds/new/">+ Lệnh giữ mới</a></div>
+<div class="pagehead"><div><p class="eyebrow">Sự cố · {{ inc.get_state_display }}</p><h1>Giữ hàng</h1></div><div class="spacer"></div>{% if can.HOLD_MANAGE %}<a class="btn-big" href="{% url 'hold_new' inc.pk %}">+ Lệnh giữ mới</a>{% endif %}</div>
 <p class="statusline">Câu hỏi duy nhất: còn việc gì chưa xong thì lệnh này mới được coi là hoàn tất? Quá hạn không xác nhận → tự leo thang.</p>
 {% if holds %}
 <table class="resp"><caption>Danh sách lệnh giữ</caption>
 <thead><tr><th>Phạm vi</th><th>Trạng thái</th><th>Hạn</th><th>Xác nhận hoàn tất</th></tr></thead>
 <tbody>{% for h in holds %}<tr>
-<td class="primary">{{ h.scope_text|default:h.scope_type }}</td>
-<td><span class="hd hd-{{ h.state }}">{{ h.state }}</span>{% if h.evidence_note %}<br><span class="meta">{{ h.evidence_note|truncatechars:80 }}</span>{% endif %}</td>
+<td class="primary"><span class="meta">{{ h.scope_kind }}</span> {{ h.scope_label }}</td>
+<td><span class="hd hd-{{ h.state }}">{{ h.get_state_display }}</span>{% if h.evidence_note %}<br><span class="meta">{{ h.evidence_note|truncatechars:80 }}</span>{% endif %}</td>
 <td class="meta num">{{ h.deadline|date:"d/m H:i"|default:"—" }}</td>
-<td>{% if h.state == "CONFIRMED" or h.state == "RESOLVED" %}<span class="meta">Đã xong.</span>
-{% else %}<form method="post" action="/incidents/{{ inc.pk }}/holds/{{ h.pk }}/confirm/" enctype="multipart/form-data" style="display:flex;gap:.4rem;flex-wrap:wrap">{% csrf_token %}
-<input name="evidence_note" placeholder="Ghi chú xác nhận" aria-label="Ghi chú xác nhận" style="max-width:12rem">
-<input type="file" name="evidence" aria-label="Ảnh minh chứng" style="max-width:12rem">
-<button type="submit">Xác nhận</button></form>{% endif %}</td>
+<td>{% if h.state == HoldState.CONFIRMED or h.state == HoldState.RESOLVED %}<span class="meta">Đã xong.</span>
+{% elif can.HOLD_CONFIRM %}<form method="post" action="{% url 'hold_confirm' inc.pk h.pk %}" enctype="multipart/form-data" style="display:flex;gap:.4rem;flex-wrap:wrap">{% csrf_token %}
+{{ confirm_form.evidence_note }}
+{{ confirm_form.evidence }}
+<button type="submit">Xác nhận</button></form>{% else %}<span class="meta">Chưa xác nhận.</span>{% endif %}</td>
 </tr>{% endfor %}</tbody></table>
 {% else %}
-<div class="empty"><p><strong>Chưa có lệnh giữ nào.</strong></p><p><a class="btn-big" href="/incidents/{{ inc.pk }}/holds/new/">Đặt lệnh giữ đầu tiên</a></p></div>
+<div class="empty"><p><strong>Chưa có lệnh giữ nào.</strong></p>{% if can.HOLD_MANAGE %}<p><a class="btn-big" href="{% url 'hold_new' inc.pk %}">Đặt lệnh giữ đầu tiên</a></p>{% endif %}</div>
 {% endif %}
 {% endblock %}

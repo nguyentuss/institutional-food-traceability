@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block title %}Tiếp nhận{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Vận hành · kiểm thực bước 1</p><h1>Tiếp nhận</h1></div><div class="spacer"></div><a class="btn-big" href="/receiving/new/">+ Phiếu giao</a></div>
+<div class="pagehead"><div><p class="eyebrow">Vận hành · kiểm thực bước 1</p><h1>Tiếp nhận</h1></div><div class="spacer"></div>{% if can.RECEIVING_CREATE %}<a class="btn-big" href="{% url 'receiving_new' %}">+ Phiếu giao</a>{% endif %}</div>
 {% if deliveries %}
 <table class="resp"><caption>Phiếu giao gần đây</caption>
 <thead><tr><th>Nhà cung cấp</th><th>Ngày giờ</th><th>Hóa đơn</th><th>Trạng thái</th></tr></thead>
@@ -7,9 +7,10 @@
 <td class="primary">{{ d.supplier }}</td>
 <td class="meta num">{{ d.received_at|date:"d/m H:i" }}</td>
 <td class="num">{{ d.invoice_ref|default:"—" }}</td>
-<td>{% if d.state == "DUPLICATE_FLAGGED" %}<span class="st st-UNCERTAIN">Trùng phiếu — cần xác nhận</span>{% else %}Đã nhận{% endif %}</td>
+<td>{% if d.state == DeliveryState.DUPLICATE_FLAGGED %}<span class="st st-UNCERTAIN">Trùng phiếu — cần xác nhận</span>{% else %}Đã nhận{% endif %}</td>
 </tr>{% endfor %}</tbody></table>
 {% else %}
-<div class="empty"><p><strong>Chưa có phiếu giao nào hôm nay.</strong></p><p><a class="btn-big" href="/receiving/new/">Nhập phiếu đầu tiên</a></p></div>
+<div class="empty"><p><strong>Chưa có phiếu giao nào hôm nay.</strong></p>{% if can.RECEIVING_CREATE %}<p><a class="btn-big" href="{% url 'receiving_new' %}">Nhập phiếu đầu tiên</a></p>{% endif %}</div>
 {% endif %}
+{% include "components/pager.html" %}
 {% endblock %}
