@@ -1,3 +1,6 @@
+from datetime import datetime
+from typing import Any, Self
+
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
@@ -31,11 +34,18 @@ class Incident(TenantModel):
     corrective_list = models.TextField(blank=True)
     false_alarm_reason = models.TextField(blank=True)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.title} [{self.state}]"
 
 
-def _refuse_cross_org(sender, instance, action, model, pk_set, **kwargs):
+def _refuse_cross_org(
+    sender: type[models.Model],
+    instance: Incident,
+    action: str,
+    model: type[models.Model],
+    pk_set: set[int] | None,
+    **kwargs: Any,
+) -> None:
     """The three relations of `Incident` have no model class of their own, so check each add here."""
     if action != "pre_add" or not pk_set:
         return
@@ -48,15 +58,15 @@ for _relation in (Incident.suspect_lots, Incident.common_sessions, Incident.comm
 
 
 class HoldActionQuerySet(TenantQuerySet):
-    def open(self):
+    def open(self) -> Self:
         return self.filter(state__in=HoldState.OPEN)
 
-    def overdue(self, now):
+    def overdue(self, now: datetime) -> Self:
         return self.open().filter(deadline__lt=now)
 
 
 class HoldAction(TenantModel):
-    objects = HoldActionQuerySet.as_manager()
+    objects = HoldActionQuerySet.as_manager()  # type: ignore[misc]  # a manager override
 
     incident = models.ForeignKey(Incident, on_delete=models.CASCADE, related_name="holds")
     scope_lot = models.ForeignKey(
@@ -126,7 +136,7 @@ class HoldAction(TenantModel):
         ]
 
     @property
-    def scope_kind(self):
+    def scope_kind(self) -> ScopeKind:
         if self.scope_lot_id:
             return ScopeKind.LOT
         if self.scope_batch_id:
@@ -136,17 +146,17 @@ class HoldAction(TenantModel):
         return ScopeKind.NOTE
 
     @property
-    def scope_label(self):
+    def scope_label(self) -> str:
         target = self.scope_lot or self.scope_batch or self.scope_meal
         return str(target) if target else self.scope_note
 
     @property
-    def is_overdue(self):
+    def is_overdue(self) -> bool:
         return bool(
             self.deadline and timezone.now() > self.deadline and self.state in HoldState.OPEN
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"Hold {self.scope_label or self.scope_kind} [{self.state}]"
 
 

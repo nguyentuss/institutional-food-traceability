@@ -1,14 +1,26 @@
 """Load the rows of a trace with a fixed number of queries, and assemble the graph from them."""
 
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
+from typing import TYPE_CHECKING, Any
 
+from kitchentrace.accounts.models import Organization
 from kitchentrace.core.enums import Provenance
 from kitchentrace.lineage.graph import Edge, LineageGraph, Node, NodeKey, NodeKind
 from kitchentrace.lineage.rules import ProvenanceRules as Rules
 from kitchentrace.lineage.rules import Verdict
+
+if TYPE_CHECKING:
+    from kitchentrace.operations.models import (
+        BatchLotUse,
+        DeliveryLine,
+        Lot,
+        Meal,
+        PreparationBatch,
+        ServingSession,
+    )
 
 HEADCOUNT_DETAIL = "Suất"
 
@@ -82,7 +94,7 @@ class DeliveryRow:
 @dataclass(frozen=True)
 class DeliveryLineRow:
     id: int
-    lot_id: int
+    lot_id: int | None
     delivery: DeliveryRow
     has_open_conflict: bool = False
 
@@ -101,7 +113,7 @@ class LineageRows:
     delivery_lines: tuple[DeliveryLineRow, ...] = ()
 
 
-def _key(kind: NodeKind, ident) -> NodeKey:
+def _key(kind: NodeKind, ident: object) -> NodeKey:
     return NodeKey(kind, str(ident))
 
 
@@ -112,7 +124,7 @@ def _gap_key(parent: NodeKey) -> NodeKey:
 class _Collector:
     """Collects nodes and edges. A second edge between two nodes keeps the weakest provenance."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.nodes: dict[NodeKey, Node] = {}
         self.edges: dict[tuple[NodeKey, NodeKey], Edge] = {}
 
@@ -243,8 +255,8 @@ class _Index:
         self.lines_by_lot = self._group(rows.delivery_lines, "lot_id")
 
     @staticmethod
-    def _group(rows, attribute):
-        grouped = defaultdict(list)
+    def _group(rows: Iterable[Any], attribute: str) -> defaultdict[int, list[Any]]:
+        grouped: defaultdict[int, list[Any]] = defaultdict(list)
         for row in rows:
             grouped[getattr(row, attribute)].append(row)
         return grouped
@@ -403,16 +415,16 @@ def assemble_backward(
             out.link(meal_key, session_key, Verdict(Provenance.CONFIRMED, "in session"))
             expand_meal(meal)
     for meal_id in meals:
-        meal = index.meals.get(meal_id)
-        if meal is None:
+        found = index.meals.get(meal_id)
+        if found is None:
             continue
-        out.add_node(_meal_node(meal))
-        expand_meal(meal)
+        out.add_node(_meal_node(found))
+        expand_meal(found)
     return out.graph()
 
 
 class LineageGraphBuilder:
-    def __init__(self, org):
+    def __init__(self, org: Organization) -> None:
         self.org = org
 
     def forward(self, lots: Sequence) -> LineageGraph:
@@ -534,27 +546,27 @@ class LineageGraphBuilder:
         return assemble_backward(rows, sessions=session_ids, meals=root_meal_ids)
 
 
-def _unique(rows) -> tuple:
+def _unique(rows: Iterable[Any]) -> tuple[Any, ...]:
     return tuple({row.id: row for row in rows}.values())
 
 
-def _lot_row(lot) -> LotRow:
+def _lot_row(lot: "Lot") -> LotRow:
     return LotRow(
         id=lot.pk,
-        code=lot.code,
+        code=lot.code or "",
         has_supplier_code=lot.has_supplier_code,
         product=str(lot.product),
         supplier_name=str(lot.supplier) if lot.supplier else "",
     )
 
 
-def _use_row(use) -> LotUseRow:
+def _use_row(use: "BatchLotUse") -> LotUseRow:
     return LotUseRow(
         lot_id=use.lot_id, batch_id=use.batch_id, provenance=use.provenance, basis=use.basis
     )
 
 
-def _batch_row(batch) -> BatchRow:
+def _batch_row(batch: "PreparationBatch") -> BatchRow:
     return BatchRow(
         id=batch.pk,
         dish=batch.dish,
@@ -564,11 +576,11 @@ def _batch_row(batch) -> BatchRow:
     )
 
 
-def _meal_row(meal) -> MealRow:
+def _meal_row(meal: "Meal") -> MealRow:
     return MealRow(id=meal.pk, name=meal.name, date=meal.date)
 
 
-def _session_row(session) -> SessionRow:
+def _session_row(session: "ServingSession") -> SessionRow:
     return SessionRow(
         id=session.pk,
         location=session.location.name,
@@ -580,7 +592,7 @@ def _session_row(session) -> SessionRow:
     )
 
 
-def _line_row(line) -> DeliveryLineRow:
+def _line_row(line: "DeliveryLine") -> DeliveryLineRow:
     delivery = line.delivery
     return DeliveryLineRow(
         id=line.pk,

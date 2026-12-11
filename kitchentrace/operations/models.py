@@ -1,3 +1,5 @@
+from typing import Any, Self
+
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
@@ -5,16 +7,17 @@ from django.db import models
 from django.db.models import F, Q
 from django.utils import timezone
 
+from kitchentrace.accounts.models import Organization
 from kitchentrace.core.enums import DeliveryState, LotStatus, Provenance
 from kitchentrace.core.models import SameOrgMixin, TenantModel, TenantQuerySet
 from kitchentrace.evidence.storage import evidence_path, private_storage
 
 
 class DeliveryLineQuerySet(models.QuerySet):
-    def for_org(self, org):
+    def for_org(self, org: Organization) -> Self:
         return self.filter(delivery__org=org)
 
-    def open_conflicts(self):
+    def open_conflicts(self) -> Self:
         """Lines whose invoiced quantity differs from the received quantity and is not settled."""
         return self.filter(qty_invoiced__isnull=False, qty_settled__isnull=True).exclude(
             qty_invoiced=F("qty_received")
@@ -22,22 +25,22 @@ class DeliveryLineQuerySet(models.QuerySet):
 
 
 class RetainedSampleQuerySet(TenantQuerySet):
-    def unlinked(self):
+    def unlinked(self) -> Self:
         return self.filter(Q(batch__isnull=True) | Q(session__isnull=True))
 
 
 class BatchLotUseQuerySet(models.QuerySet):
-    def for_org(self, org):
+    def for_org(self, org: Organization) -> Self:
         return self.filter(batch__org=org)
 
 
 class MealBatchQuerySet(models.QuerySet):
-    def for_org(self, org):
+    def for_org(self, org: Organization) -> Self:
         return self.filter(meal__org=org)
 
 
 class SessionMealQuerySet(models.QuerySet):
-    def for_org(self, org):
+    def for_org(self, org: Organization) -> Self:
         return self.filter(session__org=org)
 
 
@@ -52,7 +55,7 @@ class Supplier(TenantModel):
             )
         ]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.canonical_name
 
 
@@ -65,7 +68,7 @@ class SupplierAlias(TenantModel):
             models.UniqueConstraint(fields=["org", "alias"], name="supplier_alias_org_alias_uniq")
         ]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.alias} -> {self.supplier}"
 
 
@@ -78,11 +81,14 @@ class Product(TenantModel):
             models.UniqueConstraint(fields=["org", "name"], name="product_org_name_uniq")
         ]
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.name
 
 
 class Lot(TenantModel):
+    is_held: bool  # set by `lot_options`
+    is_selected: bool  # set by `lot_options`
+
     supplier = models.ForeignKey(
         Supplier, on_delete=models.SET_NULL, null=True, blank=True, related_name="lots"
     )
@@ -101,14 +107,14 @@ class Lot(TenantModel):
         ]
 
     @property
-    def code(self):
+    def code(self) -> str | None:
         return self.external_code or self.proxy_code
 
     @property
-    def has_supplier_code(self):
+    def has_supplier_code(self) -> bool:
         return bool(self.external_code)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.code or f"LOT-{self.pk}"
 
 
@@ -125,7 +131,7 @@ class Delivery(TenantModel):
     duplicate_of = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True)
     duplicate_note = models.TextField(blank=True)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.supplier} {self.received_at:%Y-%m-%d} {self.invoice_ref}"
 
 
@@ -156,14 +162,14 @@ class DeliveryLine(SameOrgMixin, models.Model):
         ]
 
     @property
-    def has_open_conflict(self):
+    def has_open_conflict(self) -> bool:
         return (
             self.qty_invoiced is not None
             and self.qty_invoiced != self.qty_received
             and self.qty_settled is None
         )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.product} {self.qty_received}{self.unit}"
 
 
@@ -178,7 +184,7 @@ class PreparationBatch(TenantModel):
     entered_late = models.BooleanField(default=False)
     lots = models.ManyToManyField(Lot, through="BatchLotUse", related_name="batches")
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.dish} {self.started_at:%m-%d %H:%M}"
 
 
@@ -204,7 +210,7 @@ class Meal(TenantModel):
     date = models.DateField(default=timezone.localdate)
     batches = models.ManyToManyField(PreparationBatch, through="MealBatch", related_name="meals")
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.name} {self.date}"
 
 
@@ -225,7 +231,7 @@ class MealBatch(SameOrgMixin, models.Model):
 class ServingLocation(TenantModel):
     name = models.CharField(max_length=200)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return self.name
 
 
@@ -240,14 +246,14 @@ class ServingSession(TenantModel):
     notes = models.TextField(blank=True)
     meals = models.ManyToManyField(Meal, through="SessionMeal", related_name="sessions")
 
-    def save(self, *a, **kw):
+    def save(self, *a: Any, **kw: Any) -> None:
         if self.roster_count and self.headcount:
             self.headcount_mismatch = abs(self.headcount - self.roster_count) > max(
                 5, int(self.roster_count * 0.05)
             )
         super().save(*a, **kw)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.location} {self.date} {self.slot}"
 
 
@@ -268,7 +274,7 @@ class SessionMeal(SameOrgMixin, models.Model):
 
 
 class RetainedSample(TenantModel):
-    objects = RetainedSampleQuerySet.as_manager()
+    objects = RetainedSampleQuerySet.as_manager()  # type: ignore[misc]  # a manager override
 
     meal = models.ForeignKey(Meal, on_delete=models.PROTECT, related_name="samples")
     batch = models.ForeignKey(
@@ -287,10 +293,10 @@ class RetainedSample(TenantModel):
     )
 
     @property
-    def is_unlinked(self):
+    def is_unlinked(self) -> bool:
         return self.batch is None or self.session is None
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"Mẫu {self.meal} @ {self.storage_slot}"
 
 

@@ -6,6 +6,7 @@ from django.db import transaction
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from kitchentrace.accounts.models import Organization, User
 from kitchentrace.core.enums import Audience, EvidenceKind, HoldState, IncidentState, LotStatus
 from kitchentrace.core.errors import IllegalTransition, NotificationBlocked
 from kitchentrace.core.services import TenantService
@@ -92,7 +93,7 @@ class HoldService(TenantService):
         scope_batch: PreparationBatch | None = None,
         scope_meal: Meal | None = None,
         scope_note: str = "",
-        assignee=None,
+        assignee: User | None = None,
         deadline: datetime | None = None,
     ) -> HoldAction:
         hold = HoldAction.objects.create(
@@ -139,7 +140,7 @@ class HoldService(TenantService):
         incident: Incident,
         result: TraceResult,
         *,
-        assignee,
+        assignee: User | None,
         deadline: datetime | None,
     ) -> list[HoldAction]:
         """One hold for each suspect lot and each exposed batch. A scope that has a hold stays out."""
@@ -220,12 +221,12 @@ class HoldService(TenantService):
 
 
 class NotificationService(TenantService):
-    def __init__(self, *, org, actor, notifier: Notifier | None = None):
+    def __init__(self, *, org: Organization, actor: User, notifier: Notifier | None = None) -> None:
         super().__init__(org=org, actor=actor)
         self.notifier = notifier or SimulatedNotifier()
 
     def preview(self, incident: Incident, audience: Audience) -> tuple[str, str]:
-        return text_for(audience, incident.state)
+        return text_for(audience, IncidentState(incident.state))
 
     @transaction.atomic
     def send(

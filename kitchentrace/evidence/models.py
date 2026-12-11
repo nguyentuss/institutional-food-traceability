@@ -1,3 +1,6 @@
+from collections.abc import Iterable
+from typing import Any, NoReturn
+
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
@@ -48,18 +51,20 @@ class EvidenceItem(TenantModel):
 class AuditQuerySet(TenantQuerySet):
     """An audit entry never changes after its write."""
 
-    def update(self, **kwargs):
+    def update(self, **kwargs: Any) -> NoReturn:
         raise TypeError("An audit entry cannot be updated.")
 
-    def delete(self):
+    def delete(self) -> NoReturn:
         raise TypeError("An audit entry cannot be deleted.")
 
-    def bulk_update(self, objs, fields, batch_size=None):
+    def bulk_update(
+        self, objs: Iterable[Any], fields: Iterable[str], batch_size: int | None = None
+    ) -> NoReturn:
         raise TypeError("An audit entry cannot be updated.")
 
 
 class AuditEntry(TenantModel):
-    objects = AuditQuerySet.as_manager()
+    objects = AuditQuerySet.as_manager()  # type: ignore[misc]  # a manager override
 
     seq = models.PositiveBigIntegerField()  # counts from 1 inside one organization
     actor = models.ForeignKey(
@@ -84,10 +89,10 @@ class AuditEntry(TenantModel):
         ordering = ["timestamp", "id"]
         constraints = [models.UniqueConstraint(fields=["org", "seq"], name="audit_org_seq_unique")]
 
-    def save(self, *args, **kwargs):
+    def save(self, *args: Any, **kwargs: Any) -> None:
         if not self._state.adding:
             raise TypeError("An audit entry cannot be updated.")
         super().save(*args, **kwargs)
 
-    def delete(self, *args, **kwargs):
+    def delete(self, *args: Any, **kwargs: Any) -> NoReturn:
         raise TypeError("An audit entry cannot be deleted.")

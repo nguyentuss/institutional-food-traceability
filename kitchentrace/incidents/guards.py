@@ -1,5 +1,7 @@
 """The ten guards of the incident workflow. Each returns the unmet requirements of one rule."""
 
+from collections.abc import Callable
+
 from django.db.models import Exists, OuterRef, QuerySet
 from django.utils.translation import gettext_lazy as _
 
@@ -20,7 +22,7 @@ def with_guard_facts(incidents: QuerySet[Incident]) -> QuerySet[Incident]:
     )
 
 
-def _fact(incident: Incident, name: str, query) -> bool:
+def _fact(incident: Incident, name: str, query: Callable[[], bool]) -> bool:
     """The annotation of `with_guard_facts` when the incident has it, and the query when not."""
     known = getattr(incident, name, None)
     return query() if known is None else known

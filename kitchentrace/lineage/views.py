@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.shortcuts import get_object_or_404
 from django.views.generic import TemplateView
 
@@ -14,9 +16,10 @@ class ForwardTraceView(PolicyRequiredMixin, TemplateView):
     permission = Permission.TRACE_VIEW
     template_name = "trace/forward.html"
 
-    def get_context_data(self, lot_id, **kwargs):
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         lot = get_object_or_404(
-            Lot.objects.for_org(self.org).select_related("product", "supplier"), pk=lot_id
+            Lot.objects.for_org(self.org).select_related("product", "supplier"),
+            pk=self.kwargs["lot_id"],
         )
         hops = HopTable(TraceService(self.org).forward([lot])).rows()
         return {**super().get_context_data(**kwargs), "lot": lot, "hops": hops}
@@ -26,9 +29,10 @@ class BackwardSessionTraceView(PolicyRequiredMixin, TemplateView):
     permission = Permission.TRACE_VIEW
     template_name = "trace/backward.html"
 
-    def get_context_data(self, session_id, **kwargs):
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         session = get_object_or_404(
-            ServingSession.objects.for_org(self.org).select_related("location"), pk=session_id
+            ServingSession.objects.for_org(self.org).select_related("location"),
+            pk=self.kwargs["session_id"],
         )
         hops = HopTable(TraceService(self.org).backward(sessions=[session])).rows()
         return {**super().get_context_data(**kwargs), "session": session, "hops": hops}
@@ -38,8 +42,8 @@ class BackwardMealTraceView(PolicyRequiredMixin, TemplateView):
     permission = Permission.TRACE_VIEW
     template_name = "trace/backward.html"
 
-    def get_context_data(self, meal_id, **kwargs):
-        meal = get_object_or_404(Meal.objects.for_org(self.org), pk=meal_id)
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        meal = get_object_or_404(Meal.objects.for_org(self.org), pk=self.kwargs["meal_id"])
         hops = HopTable(TraceService(self.org).backward(meals=[meal])).rows()
         return {**super().get_context_data(**kwargs), "meal": meal, "hops": hops}
 
@@ -50,7 +54,7 @@ class ExplorerView(PolicyRequiredMixin, TemplateView):
     permission = Permission.TRACE_VIEW
     template_name = "trace/explorer.html"
 
-    def _selection(self):
+    def _selection(self) -> tuple[Lot | None, ServingSession | None, Meal | None]:
         """The lot, session, or meal that the query string names, or None for each."""
         org = self.org
         get = self.request.GET
@@ -65,7 +69,7 @@ class ExplorerView(PolicyRequiredMixin, TemplateView):
             pass
         return None, None, None
 
-    def _default_lot(self):
+    def _default_lot(self) -> Lot | None:
         from kitchentrace.incidents.models import Incident
 
         incident = (
@@ -77,7 +81,7 @@ class ExplorerView(PolicyRequiredMixin, TemplateView):
         lot = incident.suspect_lots.order_by("pk").first() if incident else None
         return lot or Lot.objects.for_org(self.org).order_by("pk").first()
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         org = self.org
         lot, session, meal = self._selection()
         if lot is None and session is None and meal is None:
@@ -91,12 +95,12 @@ class ExplorerView(PolicyRequiredMixin, TemplateView):
             result = service.backward(meals=[meal])
         else:
             result = None
-        tree = (
+        tree: dict[str, Any] = (
             TreeLayout(result).compute()
             if result
             else {"nodes": [], "edges": [], "width": 600, "height": 120, "root": ""}
         )
-        counts = {}
+        counts: dict[str, int] = {}
         for node in tree["nodes"]:
             counts[node["type"]] = counts.get(node["type"], 0) + 1
         # The keyboard moves between nodes by column and by row, so each node carries both.

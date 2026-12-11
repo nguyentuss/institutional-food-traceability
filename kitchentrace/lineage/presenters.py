@@ -2,6 +2,7 @@
 
 import csv
 from dataclasses import dataclass
+from typing import Protocol
 
 from kitchentrace.core.enums import Provenance
 from kitchentrace.lineage.graph import NodeKey, NodeKind
@@ -19,7 +20,13 @@ class HopRow:
     depth: int
 
 
-def write_hop_csv(rows: list[HopRow], stream) -> None:
+class CsvStream(Protocol):
+    """A file, a buffer, or an HTTP response."""
+
+    def write(self, text: str, /) -> object: ...
+
+
+def write_hop_csv(rows: list[HopRow], stream: CsvStream) -> None:
     writer = csv.writer(stream)
     writer.writerow(["hop_type", "id", "label", "provenance", "basis"])
     for row in rows:
@@ -64,5 +71,5 @@ class HopTable:
     def unresolved(self) -> list[HopRow]:
         return [row for row in self.rows() if row.provenance in GAP_STATES]
 
-    def write_csv(self, stream) -> None:
+    def write_csv(self, stream: CsvStream) -> None:
         write_hop_csv(self.rows(), stream)

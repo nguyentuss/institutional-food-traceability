@@ -1,13 +1,16 @@
 from datetime import timedelta
 from decimal import Decimal
+from typing import Any, cast
 
 from django import forms
 from django.core.exceptions import ValidationError
+from django.db.models import QuerySet
 from django.forms import BaseFormSet, formset_factory
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from kitchentrace.accounts.models import Organization
 from kitchentrace.core.enums import LotStatus
 from kitchentrace.core.forms import TenantFormMixin
 from kitchentrace.evidence.storage import validate_upload
@@ -78,8 +81,8 @@ class DeliveryLineForm(forms.Form):
         widget=forms.FileInput(attrs={"accept": "image/jpeg,image/png", "capture": "environment"}),
     )
 
-    def clean(self):
-        data = super().clean()
+    def clean(self) -> dict[str, Any]:
+        data = super().clean() or {}
         if not (data.get("product_name") or "").strip():
             self.add_error("product_name", _("Cần nhập tên hàng."))
         if data.get("qty_received") is None and "qty_received" not in self.errors:
@@ -104,13 +107,13 @@ class DeliveryLineForm(forms.Form):
 
 class BaseDeliveryLineFormSet(BaseFormSet):
     @classmethod
-    def get_default_prefix(cls):
+    def get_default_prefix(cls) -> str:
         return "lines"
 
     def filled_forms(self) -> list[DeliveryLineForm]:
         return [form for form in self.forms if form.has_changed()]
 
-    def clean(self):
+    def clean(self) -> None:
         if not self.filled_forms():
             raise ValidationError(_("Cần ít nhất một dòng hàng."))
 
@@ -118,12 +121,15 @@ class BaseDeliveryLineFormSet(BaseFormSet):
         return [form.to_input() for form in self.filled_forms()]
 
 
-DeliveryLineFormSet = formset_factory(
-    DeliveryLineForm,
-    formset=BaseDeliveryLineFormSet,
-    extra=DELIVERY_ROWS,
-    max_num=MAX_DELIVERY_ROWS,
-    validate_max=True,
+DeliveryLineFormSet = cast(
+    type[BaseDeliveryLineFormSet],
+    formset_factory(
+        DeliveryLineForm,
+        formset=BaseDeliveryLineFormSet,
+        extra=DELIVERY_ROWS,
+        max_num=MAX_DELIVERY_ROWS,
+        validate_max=True,
+    ),
 )
 
 
@@ -153,7 +159,7 @@ class BatchForm(TenantFormMixin, forms.Form):
     )
     new_meal_name = forms.CharField(max_length=200, required=False, label=_("Hoặc tên món ăn mới"))
 
-    def __init__(self, *args, org, **kwargs):
+    def __init__(self, *args: Any, org: Organization, **kwargs: Any) -> None:
         super().__init__(*args, org=org, **kwargs)
         today = timezone.localdate()
         self.fields["meal"].queryset = self.fields["meal"].queryset.filter(
@@ -166,8 +172,8 @@ class BatchForm(TenantFormMixin, forms.Form):
             self.fields["lots"].queryset.filter(created_at__date=today).values_list("pk", flat=True)
         )
 
-    def clean(self):
-        data = super().clean()
+    def clean(self) -> dict[str, Any]:
+        data = super().clean() or {}
         if data.get("meal") and (data.get("new_meal_name") or "").strip():
             self.add_error(
                 "new_meal_name", _("Chọn món đã có hoặc nhập tên món mới, không điền cả hai.")
@@ -196,7 +202,7 @@ class SessionForm(TenantFormMixin, forms.Form):
         label=_("Món ăn phục vụ"),
     )
 
-    def __init__(self, *args, org, **kwargs):
+    def __init__(self, *args: Any, org: Organization, **kwargs: Any) -> None:
         super().__init__(*args, org=org, **kwargs)
         self.fields["meals"].queryset = self.fields["meals"].queryset.order_by("-date", "name")
         self.fields["date"].widget.attrs.update(
@@ -209,7 +215,7 @@ class SessionForm(TenantFormMixin, forms.Form):
             }
         )
 
-    def meals_of_date(self):
+    def meals_of_date(self) -> QuerySet[Meal]:
         """The meals of the selected date with their dishes. Any meal of the organization is valid."""
         try:
             day = self.fields["date"].to_python(self["date"].value())
@@ -235,7 +241,7 @@ class SampleForm(TenantFormMixin, forms.Form):
     )
     storage_slot = forms.CharField(max_length=100, required=False, label=_("Ô tủ lưu mẫu"))
 
-    def __init__(self, *args, org, **kwargs):
+    def __init__(self, *args: Any, org: Organization, **kwargs: Any) -> None:
         super().__init__(*args, org=org, **kwargs)
         meals = self.fields["meal"].queryset.order_by("-date", "name")
         self.fields["meal"].queryset = meals
@@ -260,8 +266,10 @@ class SampleForm(TenantFormMixin, forms.Form):
         self.fields["batch"].queryset = batches
         self.fields["session"].queryset = sessions
 
-    def _chosen_meal(self, meals):
-        raw = self.data.get(self.add_prefix("meal")) if self.is_bound else self.initial.get("meal")
+    def _chosen_meal(self, meals: QuerySet[Meal]) -> Meal | None:
+        raw: Any = (
+            self.data.get(self.add_prefix("meal")) if self.is_bound else self.initial.get("meal")
+        )
         try:
             return meals.filter(pk=int(raw)).first()
         except (TypeError, ValueError):
@@ -276,7 +284,7 @@ class SampleLinkForm(TenantFormMixin, forms.Form):
     batch = forms.ModelChoiceField(PreparationBatch.objects.all(), label=_("Mẻ chế biến"))
     session = forms.ModelChoiceField(ServingSession.objects.all(), label=_("Buổi ăn"))
 
-    def __init__(self, *args, org, **kwargs):
+    def __init__(self, *args: Any, org: Organization, **kwargs: Any) -> None:
         super().__init__(*args, org=org, **kwargs)
         self.fields["batch"].queryset = self.fields["batch"].queryset.order_by("-started_at")
         self.fields["session"].queryset = (
@@ -310,7 +318,7 @@ class MealBatchLinkForm(TenantFormMixin, forms.Form):
         label=_("Mẻ chế biến của món này"),
     )
 
-    def __init__(self, *args, org, **kwargs):
+    def __init__(self, *args: Any, org: Organization, **kwargs: Any) -> None:
         super().__init__(*args, org=org, **kwargs)
         self.fields["batches"].queryset = self.fields["batches"].queryset.order_by("-started_at")
 

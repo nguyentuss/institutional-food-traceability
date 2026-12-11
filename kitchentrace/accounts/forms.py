@@ -1,9 +1,12 @@
+from typing import Any
+
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.validators import UnicodeUsernameValidator
 from django.utils.translation import gettext_lazy as _
 from django_otp import match_token
 
+from kitchentrace.accounts.models import User
 from kitchentrace.core.enums import Role
 
 
@@ -15,7 +18,7 @@ class UserCreateForm(forms.Form):
     email = forms.EmailField(label="Email", required=False)
     role = forms.ChoiceField(label=_("Vai trò"), choices=Role.choices)
 
-    def clean_username(self):
+    def clean_username(self) -> Any:
         username = self.cleaned_data["username"]
         if get_user_model().objects.filter(username__iexact=username).exists():
             raise forms.ValidationError(_("Tên đăng nhập đã được dùng."))
@@ -34,12 +37,12 @@ class OtpTokenForm(forms.Form):
 
     token = forms.CharField(label=_("Mã xác thực hoặc mã dự phòng"), max_length=16)
 
-    def __init__(self, *args, user, **kwargs):
+    def __init__(self, *args: Any, user: User, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.user = user
-        self.device = None
+        self.device: Any = None
 
-    def clean_token(self):
+    def clean_token(self) -> Any:
         token = self.cleaned_data["token"].replace(" ", "")
         self.device = match_token(self.user, token)
         if self.device is None:
@@ -52,11 +55,11 @@ class OtpSetupForm(forms.Form):
 
     token = forms.CharField(label=_("Mã 6 chữ số từ ứng dụng"), max_length=8)
 
-    def __init__(self, *args, device, **kwargs):
+    def __init__(self, *args: Any, device: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.device = device
 
-    def clean_token(self):
+    def clean_token(self) -> Any:
         token = self.cleaned_data["token"].replace(" ", "")
         if not token.isdigit() or not self.device.verify_token(token):
             raise forms.ValidationError(_("Mã không đúng. Hãy nhập mã hiện tại của ứng dụng."))

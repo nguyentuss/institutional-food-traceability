@@ -3,6 +3,7 @@
 import hashlib
 import json
 from dataclasses import asdict, dataclass
+from datetime import datetime
 
 from kitchentrace.evidence.models import AuditEntry, EvidenceItem
 from kitchentrace.incidents.models import HoldAction, Incident, Notification
@@ -25,7 +26,7 @@ class Dossier:
     digest: str  # SHA-256 of the canonical JSON of the fields above
 
 
-def _when(value) -> str:
+def _when(value: datetime | None) -> str:
     return value.isoformat() if value else ""
 
 
@@ -63,7 +64,16 @@ class DossierBuilder:
             digest=digest,
         )
 
-    def _digest(self, rows, session_labels, hold_counts, holds, notifications, evidence, audit):
+    def _digest(
+        self,
+        rows: list[HopRow],
+        session_labels: list[str],
+        hold_counts: dict[str, int],
+        holds: list[HoldAction],
+        notifications: list[Notification],
+        evidence: list[EvidenceItem],
+        audit: list[AuditEntry],
+    ) -> str:
         """Ids, states, texts, and file hashes only. No render time."""
         incident = self.incident
         content = {

@@ -1,8 +1,9 @@
 """§19 metrics against seed ground truth. Prints score table."""
 
 import time
+from typing import Any
 
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandError
 
 from kitchentrace.accounts.models import Organization
 from kitchentrace.core.enums import HoldState
@@ -17,10 +18,13 @@ from kitchentrace.operations.queries import ExceptionQueue
 class Command(BaseCommand):
     help = "Evaluate trace metrics vs ground truth"
 
-    def handle(self, *args, **opts):
+    def handle(self, *args: Any, **opts: Any) -> None:
         org = Organization.objects.get(name="An Phát Catering")
         pork = Lot.objects.filter(org=org, proxy_code="LOT-HP-0610-A").first()
         s1 = ServingSession.objects.filter(org=org, roster_ref="R-D1").first()
+        inc = Incident.objects.filter(org=org).first()
+        if pork is None or s1 is None or inc is None:
+            raise CommandError("Run seed_demo and seed_incident first.")
         # ground truth: sessions reachable via ORM from pork lot
         gt_sessions = {
             s.pk for b in pork.batches.all() for m in b.meals.all() for s in m.sessions.all()
@@ -40,7 +44,6 @@ class Command(BaseCommand):
         defects = ExceptionQueue(org).counts()
         detected = sum(1 for v in defects.values() if v > 0)
         # dossier reproducibility: two builds give one digest
-        inc = Incident.objects.filter(org=org).first()
         repro = (
             "PASS"
             if DossierBuilder(inc).build().digest == DossierBuilder(inc).build().digest
@@ -74,5 +77,5 @@ class Command(BaseCommand):
         self.stdout.write("metric | value")
         for k, v in rows:
             self.stdout.write(f"{k} | {v}")
-        for k, v in defects.items():
-            self.stdout.write(f"defect_{k} | {v}")
+        for name, count in defects.items():
+            self.stdout.write(f"defect_{name} | {count}")

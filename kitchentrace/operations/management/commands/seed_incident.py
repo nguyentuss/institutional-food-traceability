@@ -1,5 +1,7 @@
 """Open the §14-pattern demo incident to REPORTED."""
 
+from typing import Any
+
 from django.core.management.base import BaseCommand
 
 from kitchentrace.accounts.models import Organization
@@ -11,7 +13,7 @@ from kitchentrace.operations.models import Lot, Meal, ServingSession
 class Command(BaseCommand):
     help = "Open demo incident INC-0610-01 (REPORTED)"
 
-    def handle(self, *args, **opts):
+    def handle(self, *args: Any, **opts: Any) -> None:
         org = Organization.objects.get(name="An Phát Catering")
         pork = Lot.objects.filter(org=org, proxy_code="LOT-HP-0610-A").first()
         s1 = ServingSession.objects.filter(org=org, roster_ref="R-D1").first()

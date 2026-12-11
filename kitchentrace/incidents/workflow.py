@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from datetime import datetime
 from functools import cache
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -12,11 +12,14 @@ from kitchentrace.core.enums import Audience, HoldState, IncidentState
 from kitchentrace.core.errors import IllegalTransition, TransitionBlocked
 from kitchentrace.incidents.models import HoldAction, Incident
 
+if TYPE_CHECKING:
+    from django_stubs_ext import StrOrPromise
+
 
 @dataclass(frozen=True)
 class Requirement:
     code: str  # for example "cause"
-    message: str  # Vietnamese text for the page, may be a lazy translation
+    message: "StrOrPromise"  # Vietnamese text for the page, may be a lazy translation
 
     def __str__(self) -> str:
         return str(self.message)
@@ -78,7 +81,7 @@ def _transitions() -> tuple[Transition, ...]:
 class _LazyTransitions:
     """The guards import this module, so the table is built on first use."""
 
-    def __get__(self, obj, owner=None) -> tuple[Transition, ...]:
+    def __get__(self, obj: object, owner: type | None = None) -> tuple[Transition, ...]:
         return _transitions()
 
 

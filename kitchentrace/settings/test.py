@@ -9,6 +9,6 @@ STORAGES = {
     "private": {"BACKEND": "django.core.files.storage.InMemoryStorage"},
 }
 AXES_ENABLED = False
-KT_OTP_REQUIRED_ROLES: list[str] = []
+KT_OTP_REQUIRED_ROLES = []
 OTP_TOTP_THROTTLE_FACTOR = 0
 OTP_STATIC_THROTTLE_FACTOR = 0

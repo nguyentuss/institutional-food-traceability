@@ -2,27 +2,28 @@
 
 import hashlib
 import json
-from datetime import UTC
+from datetime import UTC, datetime
 
 from django.db import models, transaction
 from django.utils import timezone
 
-from kitchentrace.accounts.models import Organization
+from kitchentrace.accounts.models import Organization, User
 from kitchentrace.evidence.models import AuditEntry
+from kitchentrace.incidents.models import Incident
 
 
 def entry_hash_of(
     *,
-    prev_hash,
-    seq,
-    org_id,
-    actor_id,
-    action,
-    object_type,
-    object_id,
-    detail,
-    incident_id,
-    timestamp,
+    prev_hash: str,
+    seq: int,
+    org_id: int,
+    actor_id: int | None,
+    action: str,
+    object_type: str,
+    object_id: str,
+    detail: str,
+    incident_id: int | None,
+    timestamp: datetime,
 ) -> str:
     """SHA-256 of `prev_hash` and the canonical JSON of the entry. The timestamp is UTC text."""
     payload = json.dumps(
@@ -45,12 +46,17 @@ def entry_hash_of(
 
 
 class AuditLog:
-    def __init__(self, *, org, actor):
+    def __init__(self, *, org: Organization, actor: User | None) -> None:
         self.org = org
         self.actor = actor
 
     def record(
-        self, action: str, obj: models.Model | None = None, *, detail: str = "", incident=None
+        self,
+        action: str,
+        obj: models.Model | None = None,
+        *,
+        detail: str = "",
+        incident: Incident | None = None,
     ) -> AuditEntry:
         """`object_type` is the model name in lower case."""
         with transaction.atomic():
@@ -64,7 +70,7 @@ class AuditLog:
                 actor=self.actor,
                 action=action,
                 timestamp=timezone.now(),
-                object_type=obj._meta.model_name if obj is not None else "",
+                object_type=(obj._meta.model_name or "") if obj is not None else "",
                 object_id=str(obj.pk) if obj is not None else "",
                 detail=detail,
                 incident=incident,

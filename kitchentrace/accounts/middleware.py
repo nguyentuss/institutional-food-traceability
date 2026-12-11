@@ -1,8 +1,12 @@
 import time
+from collections.abc import Callable, Iterable
+from typing import Any, cast
 
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import logout
+from django.http import HttpRequest
+from django.http.response import HttpResponseBase
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.http import urlencode
@@ -15,27 +19,29 @@ LAST_SEEN_WRITE_SECONDS = 60
 
 
 class MembershipMiddleware:
-    def __init__(self, get_response):
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponseBase]) -> None:
         self.get_response = get_response
 
-    def __call__(self, request):
-        request.membership = None
-        request.org = None
+    def __call__(self, request: HttpRequest) -> HttpResponseBase:
+        # The two attributes are the contract with the views and the context processor.
+        target = cast(Any, request)
+        target.membership = None
+        target.org = None
         if request.user.is_authenticated:
             m = Membership.objects.filter(user=request.user).select_related("org").first()
             if m:
-                request.membership = m
-                request.org = m.org
+                target.membership = m
+                target.org = m.org
         return self.get_response(request)
 
 
 class SessionLimitMiddleware:
     """Ends a session after the idle limit, or after the session limit from the login."""
 
-    def __init__(self, get_response):
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponseBase]) -> None:
         self.get_response = get_response
 
-    def __call__(self, request):
+    def __call__(self, request: HttpRequest) -> HttpResponseBase:
         if request.user.is_authenticated:
             now = time.time()
             session = request.session
@@ -52,11 +58,11 @@ class SessionLimitMiddleware:
         return self.get_response(request)
 
 
-def _is_static(request) -> bool:
+def _is_static(request: HttpRequest) -> bool:
     return request.path.startswith("/" + settings.STATIC_URL.lstrip("/"))
 
 
-def _is_exempt(request, names) -> bool:
+def _is_exempt(request: HttpRequest, names: Iterable[str]) -> bool:
     return _is_static(request) or request.path in {reverse(name) for name in names}
 
 
@@ -65,10 +71,10 @@ class PasswordChangeRequiredMiddleware:
 
     allowed = ("password_change", "logout")
 
-    def __init__(self, get_response):
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponseBase]) -> None:
         self.get_response = get_response
 
-    def __call__(self, request):
+    def __call__(self, request: HttpRequest) -> HttpResponseBase:
         user = request.user
         if (
             user.is_authenticated
@@ -84,10 +90,10 @@ class OtpRequiredMiddleware:
 
     allowed = ("otp_verify", "otp_setup", "password_change", "logout")
 
-    def __init__(self, get_response):
+    def __init__(self, get_response: Callable[[HttpRequest], HttpResponseBase]) -> None:
         self.get_response = get_response
 
-    def __call__(self, request):
+    def __call__(self, request: HttpRequest) -> HttpResponseBase:
         user = request.user
         if (
             user.is_authenticated

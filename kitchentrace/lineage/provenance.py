@@ -3,9 +3,10 @@
 from collections.abc import Mapping
 from datetime import date, datetime
 
-from django.db import transaction
+from django.db import models, transaction
 from django.utils import timezone
 
+from kitchentrace.accounts.models import User
 from kitchentrace.core.enums import Provenance
 from kitchentrace.core.errors import ProvenanceError
 from kitchentrace.operations.models import ProvenanceChange
@@ -25,7 +26,7 @@ __all__ = [
 ]
 
 
-def _jsonable(value):
+def _jsonable(value: object) -> object:
     if isinstance(value, datetime | date):
         return value.isoformat()
     if value is None or isinstance(value, bool | int | float | str):
@@ -68,11 +69,11 @@ class ProvenanceMachine:
     @transaction.atomic
     def change(
         cls,
-        obj,
+        obj: models.Model,
         target: Provenance,
         *,
         fields: Mapping[str, object],
-        actor,
+        actor: User | None,
         attr: str | None = "provenance",
         source: Provenance | None = None,
     ) -> ProvenanceChange:
@@ -85,7 +86,7 @@ class ProvenanceMachine:
         if attr is not None:
             setattr(obj, attr, target)
             obj.save(update_fields=[attr])
-        org = obj.org if hasattr(obj, "org") else obj.delivery.org
+        org = obj.org if hasattr(obj, "org") else obj.delivery.org  # type: ignore[attr-defined]  # a child row of a delivery
         return ProvenanceChange.objects.create(
             org=org,
             target=obj,
@@ -96,6 +97,6 @@ class ProvenanceMachine:
         )
 
 
-def confirmed_fields(actor, artifact: str = "logbook") -> dict:
+def confirmed_fields(actor: User | None, artifact: str = "logbook") -> dict[str, object]:
     now = timezone.now()
     return {"author": str(actor), "event_time": now, "entry_time": now, "artifact_ref": artifact}

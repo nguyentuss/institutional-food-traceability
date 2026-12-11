@@ -1,9 +1,10 @@
 """Place the nodes of a trace on a canvas: one column for each kind, one node drawn one time."""
 
 from itertools import pairwise
+from typing import Any
 
 from kitchentrace.core.enums import Provenance
-from kitchentrace.lineage.graph import NodeKey, NodeKind
+from kitchentrace.lineage.graph import Edge, NodeKey, NodeKind
 from kitchentrace.lineage.service import TraceResult
 
 COL_W = 200
@@ -28,7 +29,7 @@ class TreeLayout:
     def __init__(self, result: TraceResult):
         self.result = result
 
-    def compute(self) -> dict:
+    def compute(self) -> dict[str, Any]:
         """Keys: nodes, edges, width, height, root."""
         graph = self.result.graph
         forward = self.result.direction == "forward"
@@ -36,10 +37,10 @@ class TreeLayout:
         if not roots:
             return {"nodes": [], "edges": [], "width": 600, "height": 120, "root": ""}
 
-        def walk_edges(key: NodeKey):
+        def walk_edges(key: NodeKey) -> list[Edge]:
             return graph.children(key) if forward else graph.parents(key)
 
-        def far_end(edge):
+        def far_end(edge: Edge) -> NodeKey:
             return edge.target if forward else edge.source
 
         present = {node.key.kind for node in graph.nodes}

@@ -36,6 +36,7 @@ class Stepper:
         current = MAIN_STATES.index(state) if state in MAIN_STATES else None
         steps = []
         for index, main in enumerate(MAIN_STATES):
+            status: Literal["done", "current", "todo"]
             if current is None or index > current:
                 status = "todo"
             elif index == current:

@@ -1,6 +1,9 @@
+from typing import Any
+
 from django import forms
 from django.utils.translation import gettext_lazy as _
 
+from kitchentrace.accounts.models import Organization
 from kitchentrace.core.enums import EvidenceKind, Provenance
 from kitchentrace.core.errors import ProvenanceError
 from kitchentrace.core.forms import TenantFormMixin
@@ -48,7 +51,7 @@ class EvidenceForm(TenantFormMixin, forms.ModelForm):
             "file": forms.ClearableFileInput(attrs={"id": "f-file"}),
         }
 
-    def __init__(self, *args, org, **kwargs):
+    def __init__(self, *args: Any, org: Organization, **kwargs: Any) -> None:
         super().__init__(*args, org=org, **kwargs)
         self.instance.org = org
         self.fields["kind"].choices = EvidenceKind.choices
@@ -56,7 +59,7 @@ class EvidenceForm(TenantFormMixin, forms.ModelForm):
         self.fields["source"].required = False
         self.fields["file"].validators.append(validate_upload)
 
-    def clean_supersedes(self):
+    def clean_supersedes(self) -> Any:
         old = self.cleaned_data["supersedes"]
         if old is not None:
             try:
@@ -67,7 +70,7 @@ class EvidenceForm(TenantFormMixin, forms.ModelForm):
                 raise forms.ValidationError(str(error)) from error
         return old
 
-    def save(self, commit=True):
+    def save(self, commit: bool = True) -> EvidenceItem:
         upload = self.cleaned_data.get("file")
         if upload and hasattr(upload, "chunks"):
             self.instance.file_name = upload.name[:255]

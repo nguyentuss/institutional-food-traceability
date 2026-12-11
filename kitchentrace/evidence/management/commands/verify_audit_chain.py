@@ -1,4 +1,6 @@
-from django.core.management.base import BaseCommand, CommandError
+from typing import Any
+
+from django.core.management.base import BaseCommand, CommandError, CommandParser
 
 from kitchentrace.accounts.models import Organization
 from kitchentrace.evidence.audit import entry_hash_of
@@ -13,10 +15,10 @@ class Command(BaseCommand):
 
     help = "Make sure that the audit chain of each organization is intact"
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument("--org", type=int, help="Only this organization id")
 
-    def handle(self, *args, **options):
+    def handle(self, *args: Any, **options: Any) -> None:
         orgs = Organization.objects.order_by("pk")
         if options["org"] is not None:
             orgs = orgs.filter(pk=options["org"])
@@ -24,7 +26,7 @@ class Command(BaseCommand):
             count = self.verify_org(org)
             self.stdout.write(f"ok {org.pk} {count}")
 
-    def verify_org(self, org) -> int:
+    def verify_org(self, org: Organization) -> int:
         prev_hash = ""
         count = 0
         for entry in AuditEntry.objects.filter(org=org).order_by("seq").iterator():

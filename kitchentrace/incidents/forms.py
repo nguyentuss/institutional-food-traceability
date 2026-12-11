@@ -1,4 +1,6 @@
-from datetime import timedelta
+from collections.abc import Iterable
+from datetime import date, timedelta
+from typing import Any
 
 from django import forms
 from django.contrib.auth import get_user_model
@@ -8,13 +10,14 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from kitchentrace.accounts.models import Organization
 from kitchentrace.core.enums import Audience, IncidentState
 from kitchentrace.core.forms import TenantFormMixin
 from kitchentrace.core.policy import POLICY, Permission
 from kitchentrace.evidence.storage import validate_upload
 from kitchentrace.incidents.models import HoldAction, Incident
 from kitchentrace.incidents.workflow import IncidentWorkflow
-from kitchentrace.operations.models import Meal, ServingSession
+from kitchentrace.operations.models import Lot, Meal, ServingSession
 from kitchentrace.operations.queries import lot_options
 
 SCOPE_KEYS = ("scope_lot", "scope_batch", "scope_meal")
@@ -22,7 +25,7 @@ RECENT_DAYS = 3
 CHOICE_LIMIT = 60
 
 
-def _digits(values) -> set[int]:
+def _digits(values: Iterable[Any] | None) -> set[int]:
     return {int(value) for value in (values or ()) if str(value).isdigit()}
 
 
@@ -60,7 +63,7 @@ class IncidentReportForm(TenantFormMixin, forms.ModelForm):
         help_text=_("Để trống để xem các buổi 3 ngày gần nhất."),
     )
 
-    def __init__(self, *args, org, **kwargs):
+    def __init__(self, *args: Any, org: Organization, **kwargs: Any) -> None:
         super().__init__(*args, org=org, **kwargs)
         self.instance.org = org
         self.fields["session_date"].widget.attrs.update(
@@ -77,10 +80,10 @@ class IncidentReportForm(TenantFormMixin, forms.ModelForm):
     def _chosen(self, name: str) -> set[int]:
         return _digits(self[name].value())
 
-    def lot_choices(self):
+    def lot_choices(self) -> list[Lot]:
         return lot_options(self.org, selected=self._chosen("suspect_lots"), allow_held=True)
 
-    def _day(self):
+    def _day(self) -> date | None:
         try:
             return self.fields["session_date"].to_python(self["session_date"].value())
         except ValidationError:
@@ -132,7 +135,7 @@ class HoldBulkForm(TenantFormMixin, forms.Form):
         widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
     )
 
-    def __init__(self, *args, org, **kwargs):
+    def __init__(self, *args: Any, org: Organization, **kwargs: Any) -> None:
         super().__init__(*args, org=org, **kwargs)
         roles = POLICY.roles_for(Permission.HOLD_CONFIRM)
         self.fields["assignee"].queryset = (
@@ -159,16 +162,17 @@ class HoldForm(TenantFormMixin, forms.ModelForm):
             "assignee": _("Người phụ trách"),
         }
 
-    def __init__(self, *args, org, **kwargs):
+    def __init__(self, *args: Any, org: Organization, **kwargs: Any) -> None:
         super().__init__(*args, org=org, **kwargs)
         self.instance.org = org
 
-    def _get_validation_exclusions(self):
+    def _get_validation_exclusions(self) -> set[str]:
         # `clean()` owns the two scope rules, so the model constraints must not repeat them.
-        return super()._get_validation_exclusions() | set(SCOPE_KEYS) | {"scope_note"}
+        base: set[str] = super()._get_validation_exclusions()  # type: ignore[misc]  # not in the stubs
+        return base | set(SCOPE_KEYS) | {"scope_note"}
 
-    def clean(self):
-        data = super().clean()
+    def clean(self) -> dict[str, Any]:
+        data = super().clean() or {}
         keys = [k for k in SCOPE_KEYS if data.get(k)]
         if len(keys) > 1:
             raise forms.ValidationError(_("Chỉ chọn một phạm vi: lô, mẻ hoặc món ăn."))
@@ -198,8 +202,8 @@ class HoldConfirmForm(forms.Form):
         ),
     )
 
-    def clean(self):
-        data = super().clean()
+    def clean(self) -> dict[str, Any]:
+        data = super().clean() or {}
         if not (data.get("evidence") or (data.get("evidence_note") or "").strip()):
             raise forms.ValidationError(_("CONFIRMED cần ảnh hoặc xác nhận (photo/ack)."))
         return data
@@ -250,7 +254,7 @@ class AudienceSelect(forms.RadioSelect):
 
     blocked: dict[str, str] = {}
 
-    def create_option(self, name, value, *args, **kwargs):
+    def create_option(self, name: str, value: Any, *args: Any, **kwargs: Any) -> dict[str, Any]:
         option = super().create_option(name, value, *args, **kwargs)
         if str(value) in self.blocked:
             option["attrs"]["disabled"] = True
@@ -289,7 +293,7 @@ class NotificationForm(forms.Form):
         widget=forms.TextInput(attrs={"id": "f-ev"}),
     )
 
-    def __init__(self, *args, incident: Incident | None = None, **kwargs):
+    def __init__(self, *args: Any, incident: Incident | None = None, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
         self.blocked: dict[str, str] = {}
         widget = self.fields["audience"].widget
@@ -310,6 +314,6 @@ class NotificationForm(forms.Form):
             )
         widget.blocked = dict(self.blocked)
 
-    def audience_choices(self):
+    def audience_choices(self) -> list[tuple[Any, str]]:
         """Each radio button of the audience with its gate reason, or an empty text."""
         return [(radio, self.blocked.get(radio.data["value"], "")) for radio in self["audience"]]

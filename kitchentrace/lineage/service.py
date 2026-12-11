@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Literal
 
+from kitchentrace.accounts.models import Organization
 from kitchentrace.core.models import CrossOrgLink
 from kitchentrace.lineage.builder import HEADCOUNT_DETAIL, LineageGraphBuilder
 from kitchentrace.lineage.graph import LineageGraph, NodeKey, NodeKind
@@ -43,7 +44,7 @@ class TraceResult:
 
 
 class TraceService:
-    def __init__(self, org):
+    def __init__(self, org: Organization) -> None:
         self.org = org
         self.builder = LineageGraphBuilder(org)
 

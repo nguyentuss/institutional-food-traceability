@@ -1,9 +1,13 @@
 import base64
+from typing import Any
 
 import segno
 from django.contrib import messages
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.forms import AuthenticationForm
+from django.db.models import QuerySet
+from django.http import HttpRequest, HttpResponse
+from django.http.response import HttpResponseBase
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
@@ -46,19 +50,19 @@ class PasswordChangeView(PolicyRequiredMixin, auth_views.PasswordChangeView):
     template_name = "accounts/password_change.html"
     success_url = reverse_lazy("home")
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
-        context["forced"] = self.request.user.must_change_password
+        context["forced"] = self.actor.must_change_password
         return context
 
-    def form_valid(self, form):
+    def form_valid(self, form: Any) -> HttpResponse:
         form.user.must_change_password = False
         response = super().form_valid(form)
         messages.success(self.request, _("Đã đổi mật khẩu."))
         return response
 
 
-def _safe_next(request) -> str:
+def _safe_next(request: HttpRequest) -> str:
     target = request.GET.get("next", "")
     allowed = url_has_allowed_host_and_scheme(target, {request.get_host()}, request.is_secure())
     return target if allowed else reverse("home")
@@ -71,7 +75,7 @@ class OtpSetupView(PolicyRequiredMixin, FormView):
     form_class = OtpSetupForm
     template_name = "accounts/otp_setup.html"
 
-    def dispatch(self, request, *args, **kwargs):
+    def dispatch(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponseBase:
         if request.user.is_authenticated and user_has_device(request.user):
             if request.user.is_verified():
                 messages.info(request, _("Xác thực hai bước đã được bật."))
@@ -79,7 +83,7 @@ class OtpSetupView(PolicyRequiredMixin, FormView):
             return redirect("otp_verify")
         return super().dispatch(request, *args, **kwargs)
 
-    def _devices(self):
+    def _devices(self) -> tuple[Any, Any]:
         user = self.request.user
         device = TOTPDevice.objects.filter(user=user, confirmed=False).first()
         if device is None:
@@ -94,11 +98,11 @@ class OtpSetupView(PolicyRequiredMixin, FormView):
                 backup.token_set.create(token=StaticToken.random_token())
         return device, backup
 
-    def get_form_kwargs(self):
+    def get_form_kwargs(self) -> dict[str, Any]:
         self.device, self.backup = self._devices()
         return {**super().get_form_kwargs(), "device": self.device}
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         context = super().get_context_data(**kwargs)
         qr = segno.make(self.device.config_url, error="m")
         context["qr_svg"] = mark_safe(_svg(qr))  # noqa: S308
@@ -106,7 +110,7 @@ class OtpSetupView(PolicyRequiredMixin, FormView):
         context["backup_codes"] = list(self.backup.token_set.values_list("token", flat=True))
         return context
 
-    def form_valid(self, form):
+    def form_valid(self, form: Any) -> HttpResponse:
         self.device.confirmed = True
         self.device.save()
         self.backup.confirmed = True
@@ -116,7 +120,7 @@ class OtpSetupView(PolicyRequiredMixin, FormView):
         return redirect("home")
 
 
-def _svg(qr) -> str:
+def _svg(qr: segno.QRCode) -> str:
     return qr.svg_inline(
         scale=5, dark="#1f2933", border=2, title=str(_("Mã QR để thêm khóa vào ứng dụng"))
     )
@@ -129,10 +133,10 @@ class OtpVerifyView(PolicyRequiredMixin, FormView):
     form_class = OtpTokenForm
     template_name = "accounts/otp_verify.html"
 
-    def get_form_kwargs(self):
+    def get_form_kwargs(self) -> dict[str, Any]:
         return {**super().get_form_kwargs(), "user": self.request.user}
 
-    def form_valid(self, form):
+    def form_valid(self, form: Any) -> HttpResponse:
         otp_login(self.request, form.device)
         return redirect(_safe_next(self.request))
 
@@ -142,7 +146,7 @@ class UserListView(PolicyRequiredMixin, ListView):
     template_name = "accounts/user_list.html"
     context_object_name = "users"
 
-    def get_queryset(self):
+    def get_queryset(self) -> QuerySet[Any]:
         return (
             User.objects.filter(membership__org=self.org)
             .select_related("membership")
@@ -150,7 +154,9 @@ class UserListView(PolicyRequiredMixin, ListView):
         )
 
 
-def _show_temporary_password(request, user, password, *, created):
+def _show_temporary_password(
+    request: HttpRequest, user: User, password: str, *, created: bool
+) -> HttpResponse:
     """The only response that holds the password. The browser keeps no copy."""
     response = render(
         request,
@@ -166,11 +172,11 @@ class UserCreateView(PolicyRequiredMixin, FormView):
     form_class = UserCreateForm
     template_name = "accounts/user_form.html"
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         return {**super().get_context_data(**kwargs), "editing": None}
 
-    def form_valid(self, form):
-        service = UserAdminService(org=self.org, actor=self.request.user)
+    def form_valid(self, form: Any) -> HttpResponse:
+        service = UserAdminService(org=self.org, actor=self.actor)
         try:
             user, password = service.create_user(
                 username=form.cleaned_data["username"],
@@ -189,11 +195,11 @@ class UserUpdateView(PolicyRequiredMixin, FormView):
     form_class = UserUpdateForm
     template_name = "accounts/user_form.html"
 
-    def setup(self, request, *args, **kwargs):
+    def setup(self, request: HttpRequest, *args: Any, **kwargs: Any) -> None:
         super().setup(request, *args, **kwargs)
-        self.account = None
+        self.account: User | None = None
 
-    def _account(self):
+    def _account(self) -> User:
         if self.account is None:
             self.account = get_object_or_404(
                 User.objects.filter(membership__org=self.org).select_related("membership"),
@@ -201,7 +207,7 @@ class UserUpdateView(PolicyRequiredMixin, FormView):
             )
         return self.account
 
-    def get_initial(self):
+    def get_initial(self) -> dict[str, Any]:
         account = self._account()
         return {
             "full_name": account.first_name,
@@ -210,11 +216,11 @@ class UserUpdateView(PolicyRequiredMixin, FormView):
             "is_active": account.is_active,
         }
 
-    def get_context_data(self, **kwargs):
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         return {**super().get_context_data(**kwargs), "editing": self._account()}
 
-    def form_valid(self, form):
-        service = UserAdminService(org=self.org, actor=self.request.user)
+    def form_valid(self, form: Any) -> HttpResponse:
+        service = UserAdminService(org=self.org, actor=self.actor)
         try:
             service.update_user(
                 self._account(),
@@ -234,7 +240,7 @@ class UserPasswordResetView(PolicyRequiredMixin, View):
     permission = Permission.USER_MANAGE
     http_method_names = ["post"]
 
-    def post(self, request, pk):
+    def post(self, request: HttpRequest, pk: int) -> HttpResponse:
         account = get_object_or_404(User.objects.filter(membership__org=self.org), pk=pk)
-        password = UserAdminService(org=self.org, actor=request.user).reset_password(account)
+        password = UserAdminService(org=self.org, actor=self.actor).reset_password(account)
         return _show_temporary_password(request, account, password, created=False)

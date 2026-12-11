@@ -29,6 +29,8 @@ dev = [
     "polib>=1.2",
     "pytest-playwright>=0.7",
     "axe-playwright-python>=0.1.4",
+    "mypy>=2.4.1",
+    "django-stubs>=6.1.3",
 ]
 docs = [
     "mkdocs-material>=9.5",
@@ -65,3 +67,17 @@ ignore = ["E501", "RUF001", "RUF002", "RUF003", "RUF012"]
 "kitchentrace/operations/management/commands/seed_demo.py" = ["S311"]  # Seeded demo data needs no secure random
 "kitchentrace/*/models.py" = ["DJ001", "DJ008", "DJ012"]  # PR-07 removes this line
 "kitchentrace/incidents/transitions.py" = ["SIM102"]  # PR-10 removes this line
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["mypy_django_plugin.main"]
+disallow_untyped_defs = true
+warn_unused_ignores = true
+exclude = ["/migrations/", "^tests/"]
+
+[tool.django-stubs]
+django_settings_module = "kitchentrace.settings.test"
+
+[[tool.mypy.overrides]]
+module = ["django_otp", "django_otp.*"]
+ignore_missing_imports = true  # django-otp ships no type information
