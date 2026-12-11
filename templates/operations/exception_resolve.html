@@ -1,17 +1,17 @@
 {% extends "base.html" %}{% block title %}{{ heading }} — KitchenTrace{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Ngoại lệ · xử lý</p><h1>{{ heading }}</h1></div></div>
-<section class="block" aria-label="Hồ sơ">
-<h2>Hồ sơ</h2>
+{% include "components/page_header.html" with eyebrow=_("Ngoại lệ · xử lý") title=heading %}
+<section class="block" aria-label="{% translate "Hồ sơ" %}">
+<h2>{% translate "Hồ sơ" %}</h2>
 <dl>{% for label, value in record %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endfor %}</dl>
 </section>
-<section class="block" aria-label="Vì sao là ngoại lệ">
-<h2>Vì sao là ngoại lệ</h2>
+<section class="block" aria-label="{% translate "Vì sao là ngoại lệ" %}">
+<h2>{% translate "Vì sao là ngoại lệ" %}</h2>
 <p class="help">{{ reason }}</p>
 </section>
 <form method="post">{% csrf_token %}
-<fieldset><legend>Xử lý</legend>
+<fieldset><legend>{% translate "Xử lý" %}</legend>
 {% include "components/form_fields.html" %}
 </fieldset>
-<p><button class="btn-big" type="submit">{{ submit_label }}</button> <a class="btn btn-ghost" href="{% url 'exceptions' %}">Quay lại</a></p>
+<p><button class="btn-big" type="submit">{{ submit_label }}</button> <a class="btn btn-ghost" href="{% url 'exceptions' %}">{% translate "Quay lại" %}</a></p>
 </form>
 {% endblock %}

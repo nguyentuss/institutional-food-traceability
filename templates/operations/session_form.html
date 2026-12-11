@@ -1,9 +1,9 @@
-{% extends "base.html" %}{% block title %}Buổi ăn mới{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Vận hành · mẻ → món → buổi → nhóm</p><h1>Buổi ăn mới</h1></div></div>
+{% extends "base.html" %}{% block title %}{% translate "Buổi ăn mới" %}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+{% include "components/page_header.html" with eyebrow=_("Vận hành · mẻ → món → buổi → nhóm") title=_("Buổi ăn mới") %}
 <form method="post">{% csrf_token %}
-<fieldset><legend>Buổi phục vụ</legend>
+<fieldset><legend>{% translate "Buổi phục vụ" %}</legend>
 {% include "components/form_fields.html" %}
 </fieldset>
-<p><button class="btn-big" type="submit">Lưu buổi</button> <a class="btn btn-ghost" href="{% url 'sessions' %}">Quay lại</a></p>
+<p><button class="btn-big" type="submit">{% translate "Lưu buổi" %}</button> <a class="btn btn-ghost" href="{% url 'sessions' %}">{% translate "Quay lại" %}</a></p>
 </form>
 {% endblock %}

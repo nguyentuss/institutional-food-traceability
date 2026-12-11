@@ -1,17 +1,18 @@
-{% extends "base.html" %}{% block title %}Minh chứng{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Hồ sơ · theo dòng sự việc</p><h1>Minh chứng</h1></div><div class="spacer"></div>{% if can.EVIDENCE_CREATE %}<a class="btn-big" href="{% url 'evidence_new' %}">+ Thêm</a>{% endif %}</div>
-<p class="statusline">Mỗi mục trả lời: cái gì · vì sao quan trọng · ai đưa · lúc nào · gắn với hồ sơ nào.</p>
+{% extends "base.html" %}{% block title %}{% translate "Minh chứng" %}{% endblock %}{% block content %}
+{% page_header eyebrow=_("Hồ sơ · theo dòng sự việc") title=_("Minh chứng") %}{% if can.EVIDENCE_CREATE %}<a class="btn-big" href="{% url 'evidence_new' %}">{% translate "+ Thêm" %}</a>{% endif %}{% endpage_header %}
+<p class="statusline">{% translate "Mỗi mục trả lời: cái gì · vì sao quan trọng · ai đưa · lúc nào · gắn với hồ sơ nào." %}</p>
 {% if items %}
-<table class="resp"><caption>Danh sách minh chứng</caption>
-<thead><tr><th>Mục</th><th>Nguồn</th><th>Vụ việc</th><th>Xác thực</th></tr></thead>
+<table class="resp"><caption>{% translate "Danh sách minh chứng" %}</caption>
+<thead><tr><th>{% translate "Mục" %}</th><th>{% translate "Nguồn" %}</th><th>{% translate "Vụ việc" %}</th><th>{% translate "Xác thực" %}</th></tr></thead>
 <tbody>{% for e in items %}<tr>
-<td class="primary">{{ e.kind }} · {{ e.note|truncatechars:80|default:"(không ghi chú)" }}{% if e.file %} · <a href="{% url 'evidence_file' e.pk %}">{{ e.file_name|default:"tệp đính kèm" }}</a>{% endif %}<br><span class="meta num">{{ e.timestamp|date:"d/m H:i" }}</span></td>
+<td class="primary">{{ e.kind }} · {{ e.note|truncatechars:80|default:_("(không ghi chú)") }}{% if e.file %} · <a href="{% url 'evidence_file' e.pk %}">{{ e.file_name|default:_("tệp đính kèm") }}</a>{% endif %}<br><span class="meta num">{{ e.timestamp|date:"d/m H:i" }}</span></td>
 <td class="meta">{{ e.source|default:"—" }} · {{ e.uploader|default:"?" }}</td>
 <td class="meta">{{ e.incident|default:"—" }}</td>
-<td>{% load kitchen %}<span class="st st-{{ e.provenance }}">{{ e.provenance|prov }}</span></td>
+<td>{% load kitchen %}{% status_chip e.provenance %}</td>
 </tr>{% endfor %}</tbody></table>
 {% else %}
-<div class="empty"><p><strong>Chưa có minh chứng nào.</strong></p>{% if can.EVIDENCE_CREATE %}<p><a class="btn-big" href="{% url 'evidence_new' %}">Thêm mục đầu tiên</a></p>{% endif %}</div>
+{% if can.EVIDENCE_CREATE %}{% url 'evidence_new' as empty_url %}{% endif %}
+{% include "components/empty_state.html" with title=_("Chưa có minh chứng nào.") action_url=empty_url action_label=_("Thêm mục đầu tiên") %}
 {% endif %}
-{% include "components/pager.html" %}
+{% include "components/pagination.html" %}
 {% endblock %}

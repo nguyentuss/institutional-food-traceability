@@ -1,13 +1,14 @@
-{% extends "base.html" %}{% block title %}Người dùng{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Quản trị · tổ chức {{ request.org }}</p><h1>Người dùng</h1></div><div class="spacer"></div><a class="btn-big" href="{% url 'user_new' %}">+ Người dùng mới</a></div>
-<p class="statusline">Chỉ hiện người dùng thuộc tổ chức của bạn. Quản trị viên đặt lại mật khẩu khi người dùng quên.</p>
-<table class="resp"><caption>Danh sách người dùng</caption>
-<thead><tr><th>Tên đăng nhập</th><th>Họ và tên</th><th>Vai trò</th><th>Trạng thái</th><th></th></tr></thead>
+{% extends "base.html" %}{% block title %}{% translate "Người dùng" %}{% endblock %}{% block content %}
+{% blocktranslate with org=request.org trimmed asvar eyebrow_text %}Quản trị · tổ chức {{ org }}{% endblocktranslate %}
+{% page_header eyebrow=eyebrow_text title=_("Người dùng") %}<a class="btn-big" href="{% url 'user_new' %}">{% translate "+ Người dùng mới" %}</a>{% endpage_header %}
+<p class="statusline">{% translate "Chỉ hiện người dùng thuộc tổ chức của bạn. Quản trị viên đặt lại mật khẩu khi người dùng quên." %}</p>
+<table class="resp"><caption>{% translate "Danh sách người dùng" %}</caption>
+<thead><tr><th>{% translate "Tên đăng nhập" %}</th><th>{% translate "Họ và tên" %}</th><th>{% translate "Vai trò" %}</th><th>{% translate "Trạng thái" %}</th><th></th></tr></thead>
 <tbody>{% for u in users %}<tr>
 <td class="primary">{{ u.username }}</td>
 <td class="meta">{{ u.first_name|default:"—" }}</td>
 <td>{{ u.membership.get_role_display }}</td>
-<td>{% if u.is_active %}<span class="hd hd-CONFIRMED">Đang hoạt động</span>{% else %}<span class="hd">Đã khóa</span>{% endif %}{% if u.must_change_password %} <span class="hd hd-ASSIGNED">Chờ đổi mật khẩu</span>{% endif %}</td>
-<td><a class="btn btn-ghost" href="{% url 'user_edit' u.pk %}">Sửa</a></td>
+<td>{% if u.is_active %}{% status_chip "CONFIRMED" label=_("Đang hoạt động") kind="hold" %}{% else %}<span class="hd">{% translate "Đã khóa" %}</span>{% endif %}{% if u.must_change_password %} {% status_chip "ASSIGNED" label=_("Chờ đổi mật khẩu") %}{% endif %}</td>
+<td><a class="btn btn-ghost" href="{% url 'user_edit' u.pk %}">{% translate "Sửa" %}</a></td>
 </tr>{% endfor %}</tbody></table>
 {% endblock %}

@@ -2,6 +2,7 @@ from django.contrib import messages
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import FormView, ListView, TemplateView, View
 
 from kitchentrace.core.enums import IncidentState
@@ -140,7 +141,10 @@ class IncidentTransitionView(IncidentMixin, FormView):
         except DomainError as error:
             form.add_error(None, str(error))
             return self.form_invalid(form)
-        messages.success(self.request, f"Chuyển {data['to_state']} thành công.")
+        messages.success(
+            self.request,
+            _("Chuyển %(state)s thành công.") % {"state": data["to_state"]},
+        )
         return HttpResponseRedirect(reverse("incident_detail", kwargs={"pk": inc.pk}))
 
 
@@ -241,7 +245,7 @@ class HoldConfirmView(HoldPostMixin, FormView):
         except DomainError as error:
             messages.error(self.request, str(error))
             return HttpResponseRedirect(self.get_success_url())
-        messages.success(self.request, "Lệnh giữ đã được xác nhận.")
+        messages.success(self.request, _("Lệnh giữ đã được xác nhận."))
         return super().form_valid(form)
 
 
@@ -257,7 +261,7 @@ class HoldReleaseView(HoldPostMixin, FormView):
         except DomainError as error:
             messages.error(self.request, str(error))
             return HttpResponseRedirect(self.get_success_url())
-        messages.success(self.request, "Đã gỡ lệnh giữ.")
+        messages.success(self.request, _("Đã gỡ lệnh giữ."))
         return super().form_valid(form)
 
 
@@ -284,9 +288,10 @@ class NotifyView(IncidentMixin, FormView):
             for requirement in blocked.unmet:
                 form.add_error(None, requirement.message)
             return self.form_invalid(form)
-        messages.success(
-            self.request,
-            f"Đã gửi {data['audience']}."
-            + (" (Giả lập, không gửi ra ngoài)" if notification.simulated_external else ""),
-        )
+        text = _("Đã gửi %(audience)s.") % {"audience": data["audience"]}
+        if notification.simulated_external:
+            text = _("Đã gửi %(audience)s. (Giả lập, không gửi ra ngoài)") % {
+                "audience": data["audience"]
+            }
+        messages.success(self.request, text)
         return HttpResponseRedirect(reverse("incident_detail", kwargs={"pk": inc.pk}))

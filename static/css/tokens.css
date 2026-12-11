@@ -1,0 +1,56 @@
+/* Design tokens: color, space, type, radius, and focus ring. */
+:root {
+  --paper: #f7f8f7;
+  --surface: #fff;
+  --ink: #1f2933;
+  --muted: #5b6570;
+  --line: #dfe4e8;
+  --line-soft: #edf0f2;
+  --line-strong: #9aa3ab;
+  --field-line: #b9c2c9;
+
+  --acc: #0d5c40;
+  --acc-dark: #09422e;
+  --acc-wash: #e9f1ec;
+  --acc-line: #b9d2c4;
+  --nav-ink: #dcebe2;
+  --nav-muted: #cfe3d6;
+
+  --ok: #0d5c40;
+  --ok-bg: #e9f1ec;
+  --prob: #4d5c1e;
+  --prob-bg: #f0f2df;
+  --prob-line: #c9d189;
+  --unc: #8a5a00;
+  --unc-bg: #fdf3df;
+  --unc-line: #d9b45c;
+  --miss: #5b6570;
+  --miss-bg: #f1f3f4;
+  --conf: #a4261c;
+  --conf-bg: #fbeae7;
+  --conf-line: #d99a94;
+  --out: #6b7280;
+  --out-bg: #eef0f1;
+
+  --r-sm: 6px;
+  --r-md: 8px;
+
+  --s1: 0.25rem;
+  --s2: 0.5rem;
+  --s3: 0.75rem;
+  --s4: 1rem;
+  --s5: 1.5rem;
+  --s6: 2rem;
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --fs-xs: 0.82rem;
+  --fs-sm: 0.95rem;
+  --fs-md: 1.05rem;
+  --fs-lg: 1.35rem;
+
+  --target: 44px;
+  --focus-ring: 2px solid var(--acc);
+  --focus-offset: 2px;
+  --page-width: 1080px;
+  --page-narrow: 860px;
+}

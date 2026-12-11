@@ -2,6 +2,7 @@ import secrets
 
 from django.contrib.auth import get_user_model
 from django.db import transaction
+from django.utils.translation import gettext_lazy as _
 from django_otp import devices_for_user
 
 from kitchentrace.accounts.models import Membership, Organization, User
@@ -20,7 +21,7 @@ class UserAdminService(TenantService):
     def _membership_of(self, user: User) -> Membership:
         membership = Membership.objects.filter(user=user, org=self.org).first()
         if membership is None:
-            raise DomainError("Người dùng không thuộc tổ chức này.")
+            raise DomainError(_("Người dùng không thuộc tổ chức này."))
         return membership
 
     def create_user(
@@ -29,7 +30,7 @@ class UserAdminService(TenantService):
         """Returns the user and a temporary password. Sets must_change_password."""
         model = get_user_model()
         if model.objects.filter(username__iexact=username).exists():
-            raise DomainError("Tên đăng nhập đã được dùng.")
+            raise DomainError(_("Tên đăng nhập đã được dùng."))
         password = _new_temporary_password()
         with transaction.atomic():
             user = model.objects.create_user(
@@ -60,7 +61,9 @@ class UserAdminService(TenantService):
                     .exists()
                 )
                 if not others:
-                    raise DomainError("Tổ chức phải còn ít nhất một quản trị viên đang hoạt động.")
+                    raise DomainError(
+                        _("Tổ chức phải còn ít nhất một quản trị viên đang hoạt động.")
+                    )
             membership.role = role
             membership.save()
             user.is_active = is_active

@@ -3,7 +3,7 @@
 KitchenTrace Respond is a web application for one institutional kitchen in Vietnam.
 It records which lots went into which meals and sessions, and it helps the kitchen to trace, hold, notify, and report after a suspected food safety event.
 
-Screenshot: planned in PR-14, which replaces this line.
+![The home page of KitchenTrace Respond](docs/assets/home.png)
 
 ## Quick start
 

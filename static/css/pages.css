@@ -1,0 +1,389 @@
+/* Rules for one page only: the home page, the incident page, the report, and the explorer. */
+
+/* home and incident: the flow strip */
+.scopeflow {
+  display: flex;
+  align-items: stretch;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 0.7rem 0.9rem;
+  margin-bottom: 1.2rem;
+}
+
+.flowstep {
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 0.35rem 0.8rem;
+  min-width: 5.5rem;
+}
+
+.flowstep.hot {
+  background: var(--conf-bg);
+  border-color: var(--conf-line);
+}
+
+.flowstep .fk {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.flowstep .fv {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.farrow {
+  align-self: center;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.attn {
+  border-left: 4px solid var(--conf);
+}
+
+.attn.calmer {
+  border-left-color: var(--unc-line);
+}
+
+.cmdgrid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 1.2rem;
+}
+
+/* home: the exception bars */
+.healthbar {
+  display: grid;
+  grid-template-columns: 11rem 1fr 3rem;
+  gap: 0.6rem;
+  align-items: center;
+  font-size: 0.86rem;
+  margin-bottom: 0.3rem;
+}
+
+.healthbar progress {
+  appearance: none;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  height: 0.65rem;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--line-soft);
+  color: var(--acc);
+}
+
+.healthbar progress::-webkit-progress-bar {
+  background: var(--line-soft);
+}
+
+.healthbar progress::-webkit-progress-value {
+  background: var(--acc);
+}
+
+.healthbar progress::-moz-progress-bar {
+  background: var(--acc);
+}
+
+.healthbar.warn progress {
+  color: var(--unc-line);
+}
+
+.healthbar.warn progress::-webkit-progress-value {
+  background: var(--unc-line);
+}
+
+.healthbar.warn progress::-moz-progress-bar {
+  background: var(--unc-line);
+}
+
+/* receiving and sessions */
+.daystrip {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+
+.day {
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  padding: 0.3rem 0.7rem;
+  font-size: 0.84rem;
+}
+
+.day b {
+  font-variant-numeric: tabular-nums;
+}
+
+.day.flag {
+  border-color: var(--unc-line);
+  background: var(--unc-bg);
+}
+
+/* user created */
+.code-lg {
+  font-size: 1.25rem;
+}
+
+/* report */
+[data-digest] {
+  overflow-wrap: anywhere;
+}
+
+/* explorer */
+.pickbar {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+  align-items: end;
+  margin-bottom: 0.6rem;
+}
+
+.pickbar label {
+  font-size: 0.85rem;
+}
+
+.pickbar select {
+  max-width: 14rem;
+}
+
+.scopeline {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.8rem;
+}
+
+.scopebit {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 0.15rem 0.6rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.scopebit b {
+  color: var(--ink);
+}
+
+.scopebit.gaps {
+  border-style: dashed;
+}
+
+.xwrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 0.8rem;
+  align-items: start;
+}
+
+.canvas {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  overflow-x: auto;
+  padding: 0.4rem;
+}
+
+.canvas svg {
+  display: block;
+  min-width: 640px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  padding: 0.8rem;
+  position: sticky;
+  top: 70px;
+  max-height: 70vh;
+  overflow: auto;
+}
+
+.panel ul {
+  margin: 0.4rem 0;
+  padding-left: 1.1rem;
+  font-size: 0.86rem;
+}
+
+.edge {
+  fill: none;
+  transition: opacity 0.18s ease-out;
+}
+
+.e-CONFIRMED {
+  stroke: #0d5c40;
+  stroke-width: 2.5;
+}
+
+.e-PROBABLE {
+  stroke: #0d5c40;
+  stroke-width: 1.5;
+  opacity: 0.7;
+}
+
+.e-UNCERTAIN {
+  stroke: #8a5a00;
+  stroke-width: 2;
+  stroke-dasharray: 7 4;
+}
+
+.e-MISSING {
+  stroke: #5b6570;
+  stroke-width: 2;
+  stroke-dasharray: 2 5;
+}
+
+.e-CONFLICTING {
+  stroke: #a4261c;
+  stroke-width: 2.5;
+}
+
+.e-OUTDATED {
+  stroke: #6b7280;
+  stroke-width: 1.5;
+  stroke-dasharray: 1 4;
+  opacity: 0.6;
+}
+
+.node {
+  cursor: pointer;
+}
+
+.node rect {
+  fill: #fff;
+  stroke: #9aa3ab;
+  stroke-width: 1.2;
+  transition: opacity 0.18s ease-out;
+}
+
+.node text {
+  font-family: inherit;
+}
+
+.node .nl {
+  font-size: 12.5px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.node .ns {
+  font-size: 10.5px;
+  fill: var(--muted);
+}
+
+.node .np {
+  font-size: 9px;
+  fill: var(--muted);
+  letter-spacing: 0.03em;
+}
+
+.node .pip {
+  fill: #0d5c40;
+}
+
+.n-MISSING rect {
+  stroke-dasharray: 5 3;
+}
+
+.n-MISSING .pip {
+  fill: #5b6570;
+}
+
+.n-UNCERTAIN .pip {
+  fill: #8a5a00;
+}
+
+.n-CONFLICTING rect {
+  stroke: #a4261c;
+  stroke-width: 2;
+}
+
+.n-CONFLICTING .pip {
+  fill: #a4261c;
+}
+
+.n-PROBABLE .pip {
+  fill: #4d5c1e;
+}
+
+.n-OUTDATED {
+  opacity: 0.6;
+}
+
+.node.root rect {
+  stroke: var(--acc-dark);
+  stroke-width: 2.5;
+}
+
+.node.sel rect {
+  stroke: var(--acc-dark);
+  stroke-width: 3;
+}
+
+.node.dim,
+.edge.dim {
+  opacity: 0.15;
+}
+
+.node:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.legend {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 0.7rem;
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+
+.warnmark polygon {
+  fill: #a4261c;
+}
+
+.warnmark text {
+  pointer-events: none;
+}
+
+body.focus .topbar nav,
+body.focus .userbox,
+body.focus .pagefoot {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .xwrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    position: static;
+    max-height: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .cmdgrid {
+    grid-template-columns: 1fr;
+  }
+
+  .healthbar {
+    grid-template-columns: 8rem 1fr 2.5rem;
+  }
+}

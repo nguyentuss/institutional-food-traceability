@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}{% translate "Yêu cầu không hợp lệ" %}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+{% include "components/page_header.html" with eyebrow="400" title=_("Yêu cầu không hợp lệ") %}
+<div class="empty"><p>{% translate "Máy chủ không hiểu yêu cầu này. Hãy quay lại trang trước và thử lại." %}</p><p><a class="btn" href="{% url 'home' %}">{% translate "Về tổng quan" %}</a></p></div>
+{% endblock %}

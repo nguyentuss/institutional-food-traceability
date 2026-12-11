@@ -23,7 +23,8 @@ PNG = ALLOWED_UPLOADS[".png"] + b"image-body"
 
 
 def _without_csrf(content):
-    return re.sub(rb'name="csrfmiddlewaretoken" value="[^"]+"', b"", content)
+    content = re.sub(rb'name="csrfmiddlewaretoken" value="[^"]+"', b"", content)
+    return re.sub(rb'"X-CSRFToken": "[^"]+"', b"", content)
 
 
 @pytest.mark.django_db

@@ -1,4 +1,4 @@
-{% extends "base.html" %}{% block title %}Không tìm thấy{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">404</p><h1>Không tìm thấy trang</h1></div></div>
-<div class="empty"><p>Địa chỉ này không có gì. Có thể hồ sơ đã bị xóa hoặc bạn nhập sai.</p><p><a class="btn" href="{% url 'home' %}">Về tổng quan</a></p></div>
+{% extends "base.html" %}{% block title %}{% translate "Không tìm thấy" %}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+{% include "components/page_header.html" with eyebrow="404" title=_("Không tìm thấy trang") %}
+<div class="empty"><p>{% translate "Địa chỉ này không có gì. Có thể hồ sơ đã bị xóa hoặc bạn nhập sai." %}</p><p><a class="btn" href="{% url 'home' %}">{% translate "Về tổng quan" %}</a></p></div>
 {% endblock %}

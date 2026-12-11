@@ -7,6 +7,7 @@ import uuid
 from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.core.files.storage import storages
+from django.utils.translation import gettext_lazy as _
 
 ALLOWED_UPLOADS = {
     ".jpg": b"\xff\xd8\xff",
@@ -44,7 +45,7 @@ def validate_upload(file) -> None:
     extension = _extension(file.name)
     magic = ALLOWED_UPLOADS.get(extension)
     if magic is None:
-        raise ValidationError("Chỉ nhận tệp JPG, PNG hoặc PDF.", code="extension")
+        raise ValidationError(_("Chỉ nhận tệp JPG, PNG hoặc PDF."), code="extension")
     if file.size > settings.KT_MAX_UPLOAD_BYTES:
         limit = settings.KT_MAX_UPLOAD_BYTES // (1024 * 1024)
         raise ValidationError(f"Tệp quá lớn (tối đa {limit} MB).", code="size")
@@ -52,7 +53,7 @@ def validate_upload(file) -> None:
     head = file.read(len(magic))
     file.seek(0)
     if head != magic:
-        raise ValidationError("Nội dung tệp không khớp với đuôi tệp.", code="content")
+        raise ValidationError(_("Nội dung tệp không khớp với đuôi tệp."), code="content")
 
 
 def sha256_of(file) -> str:

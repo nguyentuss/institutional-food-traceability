@@ -1,21 +1,22 @@
-{% extends "base.html" %}{% block title %}Chuyển trạng thái{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Sự cố · {{ inc.get_state_display }}</p><h1>Chuyển trạng thái</h1></div></div>
-<p class="statusline">Mỗi bước chuyển đều kiểm tra điều kiện + ghi nhật ký. Thiếu minh chứng thì bị chặn — đó là chủ ý.</p>
+{% extends "base.html" %}{% block title %}{% translate "Chuyển trạng thái" %}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+{% blocktranslate with get_state_display=inc.get_state_display trimmed asvar eyebrow_text %}Sự cố · {{ get_state_display }}{% endblocktranslate %}
+{% include "components/page_header.html" with eyebrow=eyebrow_text title=_("Chuyển trạng thái") %}
+<p class="statusline">{% translate "Mỗi bước chuyển đều kiểm tra điều kiện + ghi nhật ký. Thiếu minh chứng thì bị chặn — đó là chủ ý." %}</p>
 <form method="post">{% csrf_token %}
-<fieldset><legend>Bước tiếp theo</legend>
-{{ form.non_field_errors }}
+<fieldset><legend>{% translate "Bước tiếp theo" %}</legend>
+{% include "components/form_errors.html" %}
 {% include "components/field.html" with field=form.to_state %}
 {% for step in steps %}<div class="help"><strong>{{ step.target.label }}</strong>:
-{% if step.ready %}đủ điều kiện.{% else %}còn thiếu
+{% if step.ready %}{% translate "đủ điều kiện." %}{% else %}{% translate "còn thiếu" %}
 <ul>{% for r in step.unmet %}<li>{{ r.message }}</li>{% endfor %}</ul>{% endif %}</div>
-{% empty %}<p class="help">Sự cố ở trạng thái cuối, không còn bước tiếp theo.</p>{% endfor %}
+{% empty %}<p class="help">{% translate "Sự cố ở trạng thái cuối, không còn bước tiếp theo." %}</p>{% endfor %}
 </fieldset>
-<fieldset><legend>Minh chứng kèm theo</legend>
+<fieldset><legend>{% translate "Minh chứng kèm theo" %}</legend>
 {% include "components/field.html" with field=form.cause %}
 {% include "components/field.html" with field=form.corrective_list %}
 {% include "components/field.html" with field=form.lab_note %}
 {% include "components/field.html" with field=form.false_alarm_reason %}
 </fieldset>
-<p><button class="btn-big" type="submit">Chuyển trạng thái</button> <a class="btn btn-ghost" href="{% url 'incident_detail' inc.pk %}">Quay lại</a></p>
+<p><button class="btn-big" type="submit">{% translate "Chuyển trạng thái" %}</button> <a class="btn btn-ghost" href="{% url 'incident_detail' inc.pk %}">{% translate "Quay lại" %}</a></p>
 </form>
 {% endblock %}

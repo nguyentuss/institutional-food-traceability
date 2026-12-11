@@ -2,9 +2,11 @@ import os
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponseServerError
 from django.shortcuts import render
+from django.template.loader import render_to_string
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import TemplateView, View
 
 from kitchentrace.core.enums import IncidentState, Role
@@ -86,13 +88,13 @@ class HomeView(PolicyRequiredMixin, TemplateView):
         today = timezone.localdate()
         counts = ExceptionQueue(org).counts()
         exc = {
-            "Lô thiếu mã": counts["lots_without_code"],
-            "Mẫu chưa liên kết": counts["unlinked_samples"],
-            "Xung đột số lượng": counts["open_conflicts"],
-            "Trùng phiếu": counts["flagged_duplicates"],
-            "Lệch headcount": counts["headcount_mismatches"],
-            "Nhập trễ": counts["late_batches"],
-            "Món chưa có mẻ": counts["meals_without_batch"],
+            _("Lô thiếu mã"): counts["lots_without_code"],
+            _("Mẫu chưa liên kết"): counts["unlinked_samples"],
+            _("Xung đột số lượng"): counts["open_conflicts"],
+            _("Trùng phiếu"): counts["flagged_duplicates"],
+            _("Lệch headcount"): counts["headcount_mismatches"],
+            _("Nhập trễ"): counts["late_batches"],
+            _("Món chưa có mẻ"): counts["meals_without_batch"],
         }
         context.update(
             {
@@ -128,3 +130,16 @@ def permission_denied(request, exception=None):
 
 def page_not_found(request, exception=None):
     return render(request, "404.html", {}, status=404)
+
+
+def bad_request(request, exception=None):
+    return render(request, "400.html", {}, status=400)
+
+
+def server_error(request):
+    """The 500 page. It uses no context, because the failure can come from the context."""
+    return HttpResponseServerError(render_to_string("500.html"))
+
+
+def csrf_failure(request, reason=""):
+    return render(request, "403_csrf.html", {}, status=403)

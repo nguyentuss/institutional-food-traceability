@@ -3,6 +3,7 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from django import forms
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from kitchentrace.core.enums import LotStatus
 from kitchentrace.core.forms import TenantFormMixin
@@ -23,24 +24,34 @@ def parse_line(number: int, raw: str) -> DeliveryLineInput:
     """Read `product, quantity, unit`. Raises `ValueError` with the line number in the message."""
     parts = [p.strip() for p in raw.split(",")]
     if len(parts) < 2 or not parts[0]:
-        raise ValueError(f"Dòng {number}: cần dạng «tên hàng, số lượng, đơn vị».")
+        raise ValueError(
+            _("Dòng %(number)s: cần dạng «tên hàng, số lượng, đơn vị».") % {"number": number}
+        )
     try:
         qty = Decimal(parts[1]).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     except InvalidOperation:
-        raise ValueError(f"Dòng {number}: số lượng «{parts[1]}» không phải là số.") from None
+        raise ValueError(
+            _("Dòng %(number)s: số lượng «%(value)s» không phải là số.")
+            % {"number": number, "value": parts[1]}
+        ) from None
     if not (Decimal(0) <= qty < MAX_QTY):
-        raise ValueError(f"Dòng {number}: số lượng phải từ 0 đến dưới {MAX_QTY:,.0f}.")
+        raise ValueError(
+            _("Dòng %(number)s: số lượng phải từ 0 đến dưới %(max)s.")
+            % {"number": number, "max": f"{MAX_QTY:,.0f}"}
+        )
     unit = parts[2] if len(parts) > 2 and parts[2] else "kg"
     return DeliveryLineInput(product_name=parts[0], qty_received=qty, unit=unit[:20])
 
 
 class DeliveryForm(TenantFormMixin, forms.Form):
-    supplier = forms.ModelChoiceField(Supplier.objects.all(), label="Nhà cung cấp")
-    invoice_ref = forms.CharField(max_length=200, required=False, label="Số hóa đơn")
+    supplier = forms.ModelChoiceField(Supplier.objects.all(), label=_("Nhà cung cấp"))
+    invoice_ref = forms.CharField(max_length=200, required=False, label=_("Số hóa đơn"))
     lines_text = forms.CharField(
-        label="Các dòng hàng",
+        label=_("Các dòng hàng"),
         widget=forms.Textarea(attrs={"rows": 5}),
-        help_text="Mỗi dòng: tên hàng, số lượng, đơn vị (ví dụ: Thịt heo, 40, kg). Bỏ trống đơn vị thì dùng kg.",
+        help_text=_(
+            "Mỗi dòng: tên hàng, số lượng, đơn vị (ví dụ: Thịt heo, 40, kg). Bỏ trống đơn vị thì dùng kg."
+        ),
     )
 
     def clean_lines_text(self) -> list[DeliveryLineInput]:
@@ -55,31 +66,31 @@ class DeliveryForm(TenantFormMixin, forms.Form):
         if errors:
             raise forms.ValidationError(errors)
         if not lines:
-            raise forms.ValidationError("Cần ít nhất một dòng hàng.")
+            raise forms.ValidationError(_("Cần ít nhất một dòng hàng."))
         return lines
 
 
 class BatchForm(TenantFormMixin, forms.Form):
-    dish = forms.CharField(max_length=200, label="Món")
+    dish = forms.CharField(max_length=200, label=_("Món"))
     kitchen = forms.CharField(max_length=200, initial="Bếp trung tâm", label="Bếp")
     notes = forms.CharField(
-        required=False, widget=forms.Textarea(attrs={"rows": 2}), label="Ghi chú"
+        required=False, widget=forms.Textarea(attrs={"rows": 2}), label=_("Ghi chú")
     )
-    entered_late = forms.BooleanField(required=False, label="Nhập trễ (ghi bù sau ca)")
+    entered_late = forms.BooleanField(required=False, label=_("Nhập trễ (ghi bù sau ca)"))
     lots = forms.ModelMultipleChoiceField(
         Lot.objects.all(),
         required=False,
         widget=forms.CheckboxSelectMultiple,
-        label="Lô nguyên liệu",
-        help_text="Lô hôm nay đã chọn sẵn. Bỏ chọn lô không dùng.",
+        label=_("Lô nguyên liệu"),
+        help_text=_("Lô hôm nay đã chọn sẵn. Bỏ chọn lô không dùng."),
     )
     meal = forms.ModelChoiceField(
         Meal.objects.all(),
         required=False,
-        label="Món ăn đã có",
-        help_text="Món của hôm nay và ngày mai. Bỏ trống nếu chưa biết.",
+        label=_("Món ăn đã có"),
+        help_text=_("Món của hôm nay và ngày mai. Bỏ trống nếu chưa biết."),
     )
-    new_meal_name = forms.CharField(max_length=200, required=False, label="Hoặc tên món ăn mới")
+    new_meal_name = forms.CharField(max_length=200, required=False, label=_("Hoặc tên món ăn mới"))
 
     def __init__(self, *args, org, **kwargs):
         super().__init__(*args, org=org, **kwargs)
@@ -98,30 +109,30 @@ class BatchForm(TenantFormMixin, forms.Form):
         data = super().clean()
         if data.get("meal") and (data.get("new_meal_name") or "").strip():
             self.add_error(
-                "new_meal_name", "Chọn món đã có hoặc nhập tên món mới, không điền cả hai."
+                "new_meal_name", _("Chọn món đã có hoặc nhập tên món mới, không điền cả hai.")
             )
         return data
 
 
 class SessionForm(TenantFormMixin, forms.Form):
-    location = forms.ModelChoiceField(ServingLocation.objects.all(), label="Điểm phục vụ")
+    location = forms.ModelChoiceField(ServingLocation.objects.all(), label=_("Điểm phục vụ"))
     date = forms.DateField(
         initial=timezone.localdate,
         widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
-        label="Ngày",
+        label=_("Ngày"),
     )
     slot = forms.CharField(max_length=50, initial="trưa", label="Ca")
-    roster_ref = forms.CharField(max_length=200, required=False, label="Mã danh sách")
-    headcount = forms.IntegerField(min_value=0, label="Số suất thực tế")
-    roster_count = forms.IntegerField(min_value=0, label="Số người trong danh sách")
+    roster_ref = forms.CharField(max_length=200, required=False, label=_("Mã danh sách"))
+    headcount = forms.IntegerField(min_value=0, label=_("Số suất thực tế"))
+    roster_count = forms.IntegerField(min_value=0, label=_("Số người trong danh sách"))
     notes = forms.CharField(
-        required=False, widget=forms.Textarea(attrs={"rows": 2}), label="Ghi chú"
+        required=False, widget=forms.Textarea(attrs={"rows": 2}), label=_("Ghi chú")
     )
     meals = forms.ModelMultipleChoiceField(
         Meal.objects.all(),
         required=False,
         widget=forms.CheckboxSelectMultiple,
-        label="Món ăn phục vụ",
+        label=_("Món ăn phục vụ"),
     )
 
     def __init__(self, *args, org, **kwargs):
@@ -130,12 +141,14 @@ class SessionForm(TenantFormMixin, forms.Form):
 
 
 class SampleForm(TenantFormMixin, forms.Form):
-    meal = forms.ModelChoiceField(Meal.objects.all(), label="Món ăn")
+    meal = forms.ModelChoiceField(Meal.objects.all(), label=_("Món ăn"))
     batch = forms.ModelChoiceField(
-        PreparationBatch.objects.all(), required=False, label="Mẻ chế biến"
+        PreparationBatch.objects.all(), required=False, label=_("Mẻ chế biến")
     )
-    session = forms.ModelChoiceField(ServingSession.objects.all(), required=False, label="Buổi ăn")
-    storage_slot = forms.CharField(max_length=100, required=False, label="Ô tủ lưu mẫu")
+    session = forms.ModelChoiceField(
+        ServingSession.objects.all(), required=False, label=_("Buổi ăn")
+    )
+    storage_slot = forms.CharField(max_length=100, required=False, label=_("Ô tủ lưu mẫu"))
 
     def __init__(self, *args, org, **kwargs):
         super().__init__(*args, org=org, **kwargs)
@@ -145,12 +158,12 @@ class SampleForm(TenantFormMixin, forms.Form):
 
 
 class LotCodeForm(TenantFormMixin, forms.Form):
-    external_code = forms.CharField(max_length=200, label="Mã lô của nhà cung cấp")
+    external_code = forms.CharField(max_length=200, label=_("Mã lô của nhà cung cấp"))
 
 
 class SampleLinkForm(TenantFormMixin, forms.Form):
-    batch = forms.ModelChoiceField(PreparationBatch.objects.all(), label="Mẻ chế biến")
-    session = forms.ModelChoiceField(ServingSession.objects.all(), label="Buổi ăn")
+    batch = forms.ModelChoiceField(PreparationBatch.objects.all(), label=_("Mẻ chế biến"))
+    session = forms.ModelChoiceField(ServingSession.objects.all(), label=_("Buổi ăn"))
 
     def __init__(self, *args, org, **kwargs):
         super().__init__(*args, org=org, **kwargs)
@@ -162,20 +175,20 @@ class SampleLinkForm(TenantFormMixin, forms.Form):
 
 class LineSettleForm(TenantFormMixin, forms.Form):
     qty_settled = forms.DecimalField(
-        min_value=0, max_value=MAX_QTY, max_digits=10, decimal_places=2, label="Số lượng chốt"
+        min_value=0, max_value=MAX_QTY, max_digits=10, decimal_places=2, label=_("Số lượng chốt")
     )
-    note = forms.CharField(max_length=300, label="Lý do chốt số lượng")
+    note = forms.CharField(max_length=300, label=_("Lý do chốt số lượng"))
 
 
 class DuplicateResolveForm(TenantFormMixin, forms.Form):
     ACTIONS = [
-        ("dismiss", "Không trùng: giữ cả hai phiếu"),
-        ("merge", "Trùng thật: gộp vào phiếu gốc và hủy các lô của phiếu này"),
+        ("dismiss", _("Không trùng: giữ cả hai phiếu")),
+        ("merge", _("Trùng thật: gộp vào phiếu gốc và hủy các lô của phiếu này")),
     ]
 
-    action = forms.ChoiceField(choices=ACTIONS, widget=forms.RadioSelect, label="Cách xử lý")
+    action = forms.ChoiceField(choices=ACTIONS, widget=forms.RadioSelect, label=_("Cách xử lý"))
     note = forms.CharField(
-        max_length=500, widget=forms.Textarea(attrs={"rows": 2}), label="Ghi chú"
+        max_length=500, widget=forms.Textarea(attrs={"rows": 2}), label=_("Ghi chú")
     )
 
 
@@ -183,7 +196,7 @@ class MealBatchLinkForm(TenantFormMixin, forms.Form):
     batches = forms.ModelMultipleChoiceField(
         PreparationBatch.objects.all(),
         widget=forms.CheckboxSelectMultiple,
-        label="Mẻ chế biến của món này",
+        label=_("Mẻ chế biến của món này"),
     )
 
     def __init__(self, *args, org, **kwargs):
@@ -192,6 +205,6 @@ class MealBatchLinkForm(TenantFormMixin, forms.Form):
 
 
 class SessionCountsForm(TenantFormMixin, forms.Form):
-    headcount = forms.IntegerField(min_value=0, label="Số suất thực tế")
-    roster_count = forms.IntegerField(min_value=0, label="Số người trong danh sách")
-    note = forms.CharField(max_length=500, label="Lý do điều chỉnh")
+    headcount = forms.IntegerField(min_value=0, label=_("Số suất thực tế"))
+    roster_count = forms.IntegerField(min_value=0, label=_("Số người trong danh sách"))
+    note = forms.CharField(max_length=500, label=_("Lý do điều chỉnh"))

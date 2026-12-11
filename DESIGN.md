@@ -49,3 +49,13 @@ Incident command: scope flow strip (lô→mẻ→món→buổi→người), acti
 columns, checklist glyphs ✓/!/○. Evidence uses time-rail; dashboard shows flow
 strip + per-category health bars (counts only, no fake KPIs). Motion: 180ms
 opacity fades on highlight; reduced-motion disables.
+
+## Where the styles and texts live (PR-14)
+
+- `static/css/tokens.css` holds the colors, space, type, radius, and focus ring.
+- `static/css/base.css` holds the reset, the page layout, the header, the menu, and the footer.
+- `static/css/components.css` holds the button, field, table, chip, alert, pagination, and lineage list.
+- `static/css/pages.css` holds the rules for one page only, such as the explorer drawing.
+- A page holds no `style` element, no `style` attribute, and no inline script.
+- Shared markup lives in `templates/components/`.
+- The source text is Vietnamese, and `locale/en/LC_MESSAGES/django.po` holds the English text.

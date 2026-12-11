@@ -1,10 +1,10 @@
-{% extends "base.html" %}{% block title %}Mẻ mới{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Vận hành · một chạm mỗi lô</p><h1>Mẻ mới</h1></div></div>
-<p class="statusline">Nguyên liệu → lô → mẻ nấu. Lô hôm nay đã chọn sẵn — chỉ chạm để bỏ bớt.</p>
+{% extends "base.html" %}{% block title %}{% translate "Mẻ mới" %}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+{% include "components/page_header.html" with eyebrow=_("Vận hành · một chạm mỗi lô") title=_("Mẻ mới") %}
+<p class="statusline">{% translate "Nguyên liệu → lô → mẻ nấu. Lô hôm nay đã chọn sẵn — chỉ chạm để bỏ bớt." %}</p>
 <form method="post">{% csrf_token %}
-<fieldset><legend>Mẻ nấu</legend>
+<fieldset><legend>{% translate "Mẻ nấu" %}</legend>
 {% include "components/form_fields.html" %}
 </fieldset>
-<p><button class="btn-big" type="submit">Lưu mẻ</button> <a class="btn btn-ghost" href="{% url 'batches' %}">Quay lại</a></p>
+<p><button class="btn-big" type="submit">{% translate "Lưu mẻ" %}</button> <a class="btn btn-ghost" href="{% url 'batches' %}">{% translate "Quay lại" %}</a></p>
 </form>
 {% endblock %}

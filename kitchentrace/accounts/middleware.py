@@ -6,6 +6,7 @@ from django.contrib.auth import logout
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.http import urlencode
+from django.utils.translation import gettext_lazy as _
 from django_otp import user_has_device
 
 from kitchentrace.accounts.models import Membership
@@ -44,7 +45,7 @@ class SessionLimitMiddleware:
             too_old = now - login_at > settings.KT_SESSION_MAX_SECONDS
             if idle or too_old:
                 logout(request)
-                messages.info(request, "Phiên làm việc đã hết hạn. Hãy đăng nhập lại.")
+                messages.info(request, _("Phiên làm việc đã hết hạn. Hãy đăng nhập lại."))
                 return redirect(settings.LOGIN_URL)
             if now - last_seen >= LAST_SEEN_WRITE_SECONDS or "kt_last_seen" not in session:
                 session["kt_last_seen"] = now

@@ -9,6 +9,7 @@ from django.urls import reverse, reverse_lazy
 from django.utils.decorators import method_decorator
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.safestring import mark_safe
+from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.generic import FormView, ListView, View
 from django_otp import login as otp_login
@@ -53,7 +54,7 @@ class PasswordChangeView(PolicyRequiredMixin, auth_views.PasswordChangeView):
     def form_valid(self, form):
         form.user.must_change_password = False
         response = super().form_valid(form)
-        messages.success(self.request, "Đã đổi mật khẩu.")
+        messages.success(self.request, _("Đã đổi mật khẩu."))
         return response
 
 
@@ -73,7 +74,7 @@ class OtpSetupView(PolicyRequiredMixin, FormView):
     def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated and user_has_device(request.user):
             if request.user.is_verified():
-                messages.info(request, "Xác thực hai bước đã được bật.")
+                messages.info(request, _("Xác thực hai bước đã được bật."))
                 return redirect("home")
             return redirect("otp_verify")
         return super().dispatch(request, *args, **kwargs)
@@ -89,7 +90,7 @@ class OtpSetupView(PolicyRequiredMixin, FormView):
         if fresh:
             StaticDevice.objects.filter(user=user, confirmed=False).delete()
             backup = StaticDevice.objects.create(user=user, name=BACKUP_NAME, confirmed=False)
-            for _ in range(BACKUP_CODE_COUNT):
+            for __ in range(BACKUP_CODE_COUNT):
                 backup.token_set.create(token=StaticToken.random_token())
         return device, backup
 
@@ -111,12 +112,14 @@ class OtpSetupView(PolicyRequiredMixin, FormView):
         self.backup.confirmed = True
         self.backup.save()
         otp_login(self.request, self.device)
-        messages.success(self.request, "Đã bật xác thực hai bước.")
+        messages.success(self.request, _("Đã bật xác thực hai bước."))
         return redirect("home")
 
 
 def _svg(qr) -> str:
-    return qr.svg_inline(scale=5, dark="#1f2933", border=2, title="Mã QR để thêm khóa vào ứng dụng")
+    return qr.svg_inline(
+        scale=5, dark="#1f2933", border=2, title=str(_("Mã QR để thêm khóa vào ứng dụng"))
+    )
 
 
 @method_decorator(never_cache, name="dispatch")
@@ -223,7 +226,7 @@ class UserUpdateView(PolicyRequiredMixin, FormView):
         except DomainError as error:
             form.add_error(None, str(error))
             return self.form_invalid(form)
-        messages.success(self.request, "Đã lưu người dùng.")
+        messages.success(self.request, _("Đã lưu người dùng."))
         return redirect("user_list")
 
 

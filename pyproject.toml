@@ -23,6 +23,9 @@ dev = [
     "factory-boy>=3.3",
     "time-machine>=2.14",
     "hypothesis>=6.173.0",
+    "polib>=1.2",
+    "pytest-playwright>=0.7",
+    "axe-playwright-python>=0.1.4",
 ]
 docs = [
     "mkdocs-material>=9.5",
@@ -34,7 +37,8 @@ package = false
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "kitchentrace.settings.test"
 python_files = ["test_*.py"]
-addopts = "--strict-markers --cov --cov-report=term-missing:skip-covered"
+addopts = "--strict-markers -m \"not e2e\" --cov --cov-report=term-missing:skip-covered"
+markers = ["e2e: browser tests that need Chromium and a live server"]
 
 [tool.coverage.run]
 source = ["kitchentrace"]

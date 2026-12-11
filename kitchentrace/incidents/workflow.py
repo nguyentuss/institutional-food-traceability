@@ -6,6 +6,7 @@ from functools import cache
 from typing import Protocol
 
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from kitchentrace.core.enums import Audience, HoldState, IncidentState
 from kitchentrace.core.errors import IllegalTransition, TransitionBlocked
@@ -15,10 +16,10 @@ from kitchentrace.incidents.models import HoldAction, Incident
 @dataclass(frozen=True)
 class Requirement:
     code: str  # for example "cause"
-    message: str  # Vietnamese text for the page
+    message: str  # Vietnamese text for the page, may be a lazy translation
 
     def __str__(self) -> str:
-        return self.message
+        return str(self.message)
 
 
 class Guard(Protocol):
@@ -94,7 +95,10 @@ class IncidentWorkflow:
         for transition in self.TRANSITIONS:
             if transition.source == self.incident.state and transition.target == target:
                 return transition
-        raise IllegalTransition(f"Không thể chuyển từ {self.incident.state} sang {target}.")
+        raise IllegalTransition(
+            _("Không thể chuyển từ %(source)s sang %(target)s.")
+            % {"source": self.incident.state, "target": target}
+        )
 
     def available(self) -> list[TransitionStatus]:
         return [
@@ -118,8 +122,10 @@ class IncidentWorkflow:
             return [
                 Requirement(
                     "external_notify",
-                    "Chưa thể gửi thông báo ra ngoài khi sự cố còn ở trạng thái Đã báo. "
-                    "Cần chuyển sang Điều tra trước.",
+                    _(
+                        "Chưa thể gửi thông báo ra ngoài khi sự cố còn ở trạng thái Đã báo. "
+                        "Cần chuyển sang Điều tra trước."
+                    ),
                 )
             ]
         return []
@@ -157,6 +163,7 @@ class HoldWorkflow:
     def apply(self, target: HoldState) -> None:
         if not self.can(target):
             raise IllegalTransition(
-                f"Không thể chuyển lệnh giữ từ {self.hold.state} sang {target}."
+                _("Không thể chuyển lệnh giữ từ %(source)s sang %(target)s.")
+                % {"source": self.hold.state, "target": target}
             )
         self.hold.state = target

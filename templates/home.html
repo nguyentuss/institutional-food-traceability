@@ -1,55 +1,55 @@
-{% extends "base.html" %}{% block title %}Tổng quan — KitchenTrace{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Tổng quan vận hành</p><h1>Hôm nay bếp thế nào?</h1></div></div>
+{% extends "base.html" %}{% block title %}{% translate "Tổng quan — KitchenTrace" %}{% endblock %}{% block content %}
+{% include "components/page_header.html" with eyebrow=_("Tổng quan vận hành") title=_("Hôm nay bếp thế nào?") %}
 {% if not authed %}
-<div class="empty"><p><strong>Đăng nhập để làm việc với ca của bạn.</strong></p><p class="help">Tiếp nhận → chế biến → buổi ăn → sự cố → truy vết → giữ hàng → hồ sơ.</p><p><a class="btn-big" href="{% url 'login' %}">Đăng nhập</a></p></div>
+<div class="empty"><p><strong>{% translate "Đăng nhập để làm việc với ca của bạn." %}</strong></p><p class="help">{% translate "Tiếp nhận → chế biến → buổi ăn → sự cố → truy vết → giữ hàng → hồ sơ." %}</p><p><a class="btn-big" href="{% url 'login' %}">{% translate "Đăng nhập" %}</a></p></div>
 {% else %}
 
 {% if incidents or overdue_holds %}
-<section class="block attn" aria-label="Cần chú ý ngay">
-<h2>Cần chú ý ngay</h2>
+<section class="block attn" aria-label="{% translate "Cần chú ý ngay" %}">
+<h2>{% translate "Cần chú ý ngay" %}</h2>
 <ul>
-{% for i in incidents %}<li><a href="{% url 'incident_detail' i.pk %}"><strong>{{ i.title }}</strong></a> — {{ i.get_state_display }} · <span class="num">{{ i.case_count }} ca</span></li>{% endfor %}
-{% for h in overdue_holds %}<li>Lệnh giữ quá hạn: <a href="{% url 'incident_holds' h.incident.pk %}">{{ h.scope_kind }} {{ h.scope_label }}</a> [{{ h.get_state_display }}]</li>{% endfor %}
+{% for i in incidents %}<li><a href="{% url 'incident_detail' i.pk %}"><strong>{{ i.title }}</strong></a> — {{ i.get_state_display }} · <span class="num">{% blocktranslate count counter=i.case_count trimmed %}{{ counter }} ca{% plural %}{{ counter }} ca{% endblocktranslate %}</span></li>{% endfor %}
+{% for h in overdue_holds %}<li>{% translate "Lệnh giữ quá hạn:" %} <a href="{% url 'incident_holds' h.incident.pk %}">{{ h.scope_kind }} {{ h.scope_label }}</a> [{{ h.get_state_display }}]</li>{% endfor %}
 </ul>
 </section>
 {% endif %}
 
-<section class="scopeflow" aria-label="Dòng vận hành hôm nay">
-<div class="flowstep"><span class="fk">Tiếp nhận</span><span class="fv num">{{ today_deliveries }}</span></div>
+<section class="scopeflow" aria-label="{% translate "Dòng vận hành hôm nay" %}">
+<div class="flowstep"><span class="fk">{% translate "Tiếp nhận" %}</span><span class="fv num">{{ today_deliveries }}</span></div>
 <span class="farrow" aria-hidden="true">→</span>
-<div class="flowstep"><span class="fk">Chế biến</span><span class="fv num">{{ today_batches }}</span></div>
+<div class="flowstep"><span class="fk">{% translate "Chế biến" %}</span><span class="fv num">{{ today_batches }}</span></div>
 <span class="farrow" aria-hidden="true">→</span>
-<div class="flowstep"><span class="fk">Phục vụ</span><span class="fv num">{{ today_sessions }}</span></div>
+<div class="flowstep"><span class="fk">{% translate "Phục vụ" %}</span><span class="fv num">{{ today_sessions }}</span></div>
 </section>
-<section class="block" aria-label="Trạng thái trong ngày">
+<section class="block" aria-label="{% translate "Trạng thái trong ngày" %}">
 <div class="kv">
-<div><div class="k">Phiếu tiếp nhận hôm nay</div><div class="v">{{ today_deliveries }}</div></div>
-<div><div class="k">Mẻ chế biến hôm nay</div><div class="v">{{ today_batches }}</div></div>
-<div><div class="k">Buổi ăn hôm nay</div><div class="v">{{ today_sessions }}</div></div>
-<div><div class="k">Lệnh giữ đang mở</div><div class="v">{{ open_holds }}</div></div>
-<div><div class="k">Ngoại lệ chưa xử lý</div><div class="v">{{ exc_total }}</div></div>
+<div><div class="k">{% translate "Phiếu tiếp nhận hôm nay" %}</div><div class="v">{{ today_deliveries }}</div></div>
+<div><div class="k">{% translate "Mẻ chế biến hôm nay" %}</div><div class="v">{{ today_batches }}</div></div>
+<div><div class="k">{% translate "Buổi ăn hôm nay" %}</div><div class="v">{{ today_sessions }}</div></div>
+<div><div class="k">{% translate "Lệnh giữ đang mở" %}</div><div class="v">{{ open_holds }}</div></div>
+<div><div class="k">{% translate "Ngoại lệ chưa xử lý" %}</div><div class="v">{{ exc_total }}</div></div>
 </div>
 </section>
 
-<section class="block {% if exc_total %}attn calmer{% endif %}" aria-label="Ngoại lệ">
-<h2>Ngoại lệ chưa xử lý ({{ exc_total }})</h2>
+<section class="block {% if exc_total %}attn calmer{% endif %}" aria-label="{% translate "Ngoại lệ" %}">
+<h2>{% blocktranslate trimmed %}Ngoại lệ chưa xử lý ({{ exc_total }}){% endblocktranslate %}</h2>
 {% if exc_total %}
 <ul>{% for k,v in exc.items %}{% if v %}<li>{% if can.EXCEPTION_VIEW %}<a href="{% url 'exceptions' %}">{{ k }}</a>{% else %}{{ k }}{% endif %} — <span class="num">{{ v }}</span></li>{% endif %}{% endfor %}</ul>
-{% else %}<div class="empty">Không có ngoại lệ tồn đọng. Mọi liên kết đều rõ ràng.</div>{% endif %}
-<div role="img" aria-label="Sức khỏe truy vết: các nhóm ngoại lệ theo số lượng">
-{% for k,v in exc.items %}<div class="healthbar{% if v %} warn{% endif %}"><span>{{ k }}</span><span class="bar"><i style="width:{% if exc_total %}{% widthratio v exc_total 100 %}{% else %}0{% endif %}%"></i></span><b class="num">{{ v }}</b></div>{% endfor %}
+{% else %}<div class="empty">{% translate "Không có ngoại lệ tồn đọng. Mọi liên kết đều rõ ràng." %}</div>{% endif %}
+<div role="img" aria-label="{% translate "Sức khỏe truy vết: các nhóm ngoại lệ theo số lượng" %}">
+{% for k,v in exc.items %}<div class="healthbar{% if v %} warn{% endif %}"><span>{{ k }}</span><progress max="100" value="{% if exc_total %}{% widthratio v exc_total 100 %}{% else %}0{% endif %}" aria-label="{{ k }}"></progress><b class="num">{{ v }}</b></div>{% endfor %}
 </div>
 </section>
 
-<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem">
-{% if can.RECEIVING_CREATE %}<a class="btn-big" href="{% url 'receiving_new' %}">+ Phiếu tiếp nhận</a>{% endif %}
-{% if can.BATCH_CREATE %}<a class="btn-big btn-ghost" href="{% url 'batch_new' %}">+ Mẻ chế biến</a>{% endif %}
-{% if can.INCIDENT_CREATE %}<a class="btn-big btn-ghost" href="{% url 'incident_new' %}">Báo nghi ngờ</a>{% endif %}
+<div class="actions">
+{% if can.RECEIVING_CREATE %}<a class="btn-big" href="{% url 'receiving_new' %}">{% translate "+ Phiếu tiếp nhận" %}</a>{% endif %}
+{% if can.BATCH_CREATE %}<a class="btn-big btn-ghost" href="{% url 'batch_new' %}">{% translate "+ Mẻ chế biến" %}</a>{% endif %}
+{% if can.INCIDENT_CREATE %}<a class="btn-big btn-ghost" href="{% url 'incident_new' %}">{% translate "Báo nghi ngờ" %}</a>{% endif %}
 </div>
 
 {% if recent %}
-<section class="block" aria-label="Hoạt động gần đây">
-<h2>Hoạt động gần đây</h2>
+<section class="block" aria-label="{% translate "Hoạt động gần đây" %}">
+<h2>{% translate "Hoạt động gần đây" %}</h2>
 <ul class="timeline">{% for a in recent %}<li><time>{{ a.timestamp|date:"d/m H:i" }}</time>{{ a.action }} — {{ a.detail|truncatechars:90 }}</li>{% endfor %}</ul>
 </section>
 {% endif %}

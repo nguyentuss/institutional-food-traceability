@@ -1,10 +1,10 @@
-{% extends "base.html" %}{% block title %}Mẫu lưu mới{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Vận hành · gắn ngay lúc chia suất</p><h1>Mẫu lưu mới</h1></div></div>
-<p class="statusline">Gắn mẻ + buổi ngay — mẫu thiếu liên kết sẽ vào ngoại lệ.</p>
+{% extends "base.html" %}{% block title %}{% translate "Mẫu lưu mới" %}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+{% include "components/page_header.html" with eyebrow=_("Vận hành · gắn ngay lúc chia suất") title=_("Mẫu lưu mới") %}
+<p class="statusline">{% translate "Gắn mẻ + buổi ngay — mẫu thiếu liên kết sẽ vào ngoại lệ." %}</p>
 <form method="post">{% csrf_token %}
-<fieldset><legend>Hũ mẫu</legend>
+<fieldset><legend>{% translate "Hũ mẫu" %}</legend>
 {% include "components/form_fields.html" %}
 </fieldset>
-<p><button class="btn-big" type="submit">Lưu mẫu</button> <a class="btn btn-ghost" href="{% url 'samples' %}">Quay lại</a></p>
+<p><button class="btn-big" type="submit">{% translate "Lưu mẫu" %}</button> <a class="btn btn-ghost" href="{% url 'samples' %}">{% translate "Quay lại" %}</a></p>
 </form>
 {% endblock %}

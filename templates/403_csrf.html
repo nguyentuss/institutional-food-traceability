@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% block title %}{% translate "Phiên làm việc không hợp lệ" %}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+{% include "components/page_header.html" with eyebrow="403" title=_("Phiên làm việc không hợp lệ") %}
+<div class="empty"><p>{% translate "Biểu mẫu đã hết hạn hoặc thiếu mã bảo vệ. Hãy tải lại trang và gửi lại." %}</p><p class="help">{% translate "Dữ liệu bạn nhập chưa được lưu." %}</p><p><a class="btn" href="{% url 'home' %}">{% translate "Về tổng quan" %}</a></p></div>
+{% endblock %}

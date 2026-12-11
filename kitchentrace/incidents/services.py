@@ -4,6 +4,7 @@ from datetime import datetime
 from django.core.files.uploadedfile import UploadedFile
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from kitchentrace.core.enums import Audience, EvidenceKind, HoldState, IncidentState, LotStatus
 from kitchentrace.core.errors import IllegalTransition, NotificationBlocked
@@ -118,7 +119,7 @@ class HoldService(TenantService):
     ) -> HoldAction:
         note = note.strip()
         if not (note or file):
-            raise IllegalTransition("Cần ghi chú hoặc ảnh minh chứng để xác nhận lệnh giữ.")
+            raise IllegalTransition(_("Cần ghi chú hoặc ảnh minh chứng để xác nhận lệnh giữ."))
         HoldWorkflow(hold).apply(HoldState.CONFIRMED)
         if file:
             hold.evidence_file = file
@@ -133,7 +134,7 @@ class HoldService(TenantService):
     def release(self, hold: HoldAction, *, note: str) -> HoldAction:
         note = note.strip()
         if not note:
-            raise IllegalTransition("Cần ghi chú khi gỡ lệnh giữ.")
+            raise IllegalTransition(_("Cần ghi chú khi gỡ lệnh giữ."))
         HoldWorkflow(hold).apply(HoldState.RESOLVED)
         hold.save(update_fields=["state"])
         lot = hold.scope_lot

@@ -20,6 +20,10 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run python tools/unescape_unicode.py --check .
+      - run: sudo apt-get update && sudo apt-get install -y gettext
+      - run: uv run python manage.py makemessages -l en --no-location --no-obsolete -i ".venv" -i "site" -i "docs"
+      - run: uv run python manage.py compilemessages -i ".venv"
+      - run: git diff --exit-code locale/
   test:
     runs-on: ubuntu-latest
     strategy:

@@ -1,19 +1,19 @@
-{% extends "base.html" %}{% block title %}Báo nghi ngờ{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Sự cố · bước 1</p><h1>Báo nghi ngờ</h1></div></div>
-<p class="statusline">Báo cáo này chỉ đi nội bộ. Thông báo ra ngoài bị chặn cho đến khi có xác minh.</p>
+{% extends "base.html" %}{% block title %}{% translate "Báo nghi ngờ" %}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+{% include "components/page_header.html" with eyebrow=_("Sự cố · bước 1") title=_("Báo nghi ngờ") %}
+<p class="statusline">{% translate "Báo cáo này chỉ đi nội bộ. Thông báo ra ngoài bị chặn cho đến khi có xác minh." %}</p>
 <form method="post" novalidate>{% csrf_token %}
-{{ form.non_field_errors }}
-<fieldset><legend>Chuyện gì xảy ra</legend>
-<p><label class="req" for="{{ form.title.id_for_label }}">Tiêu đề</label>{{ form.title }}{{ form.title.errors }}</p>
-<p><label class="req" for="{{ form.case_count.id_for_label }}">Số ca</label>{{ form.case_count }}{{ form.case_count.errors }}</p>
+{% include "components/form_errors.html" %}
+<fieldset><legend>{% translate "Chuyện gì xảy ra" %}</legend>
+{% include "components/field.html" with field=form.title %}
+{% include "components/field.html" with field=form.case_count %}
 </fieldset>
-<fieldset><legend>Điểm chung đã biết</legend>
-<p><label for="{{ form.suspect_lots.id_for_label }}">Lô nghi ngờ</label>{{ form.suspect_lots }}{{ form.suspect_lots.errors }}</p>
-<p><label for="{{ form.common_sessions.id_for_label }}">Buổi chung</label>{{ form.common_sessions }}{{ form.common_sessions.errors }}</p>
-<p><label for="{{ form.common_meals.id_for_label }}">Món chung</label>{{ form.common_meals }}{{ form.common_meals.errors }}</p>
-<p><label for="{{ form.common_meals_note.id_for_label }}">Ghi chú món chung</label>{{ form.common_meals_note }}{{ form.common_meals_note.errors }}<span class="help">Bỏ trống cũng là thông tin — sẽ hiện là khoảng trống.</span></p>
-<p><label for="{{ form.sample_status.id_for_label }}">Tình trạng mẫu lưu</label>{{ form.sample_status }}{{ form.sample_status.errors }}<span class="help">Ghi rõ cả khi không còn mẫu.</span></p>
+<fieldset><legend>{% translate "Điểm chung đã biết" %}</legend>
+{% include "components/field.html" with field=form.suspect_lots %}
+{% include "components/field.html" with field=form.common_sessions %}
+{% include "components/field.html" with field=form.common_meals %}
+{% include "components/field.html" with field=form.common_meals_note %}
+{% include "components/field.html" with field=form.sample_status %}
 </fieldset>
-<p><button class="btn-big" type="submit">Báo cáo nội bộ</button></p>
+<p><button class="btn-big" type="submit">{% translate "Báo cáo nội bộ" %}</button></p>
 </form>
 {% endblock %}

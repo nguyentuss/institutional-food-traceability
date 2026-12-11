@@ -1,17 +1,18 @@
-{% extends "base.html" %}{% block title %}{% if editing %}Sửa {{ editing.username }}{% else %}Người dùng mới{% endif %}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Quản trị · người dùng</p><h1>{% if editing %}Sửa {{ editing.username }}{% else %}Người dùng mới{% endif %}</h1></div></div>
-{% if not editing %}<p class="statusline">Hệ thống tạo mật khẩu tạm thời và chỉ hiện một lần. Người dùng phải đổi mật khẩu ở lần đăng nhập đầu.</p>{% endif %}
+{% extends "base.html" %}{% block title %}{% if editing %}{% blocktranslate with username=editing.username trimmed %}Sửa {{ username }}{% endblocktranslate %}{% else %}{% translate "Người dùng mới" %}{% endif %}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+{% if editing %}{% blocktranslate with username=editing.username trimmed asvar title_text %}Sửa {{ username }}{% endblocktranslate %}{% else %}{% translate "Người dùng mới" as title_text %}{% endif %}
+{% include "components/page_header.html" with eyebrow=_("Quản trị · người dùng") title=title_text %}
+{% if not editing %}<p class="statusline">{% translate "Hệ thống tạo mật khẩu tạm thời và chỉ hiện một lần. Người dùng phải đổi mật khẩu ở lần đăng nhập đầu." %}</p>{% endif %}
 <form method="post">{% csrf_token %}
-<fieldset><legend>Thông tin</legend>
+<fieldset><legend>{% translate "Thông tin" %}</legend>
 {% include "components/form_fields.html" %}
 </fieldset>
-<p><button class="btn-big" type="submit">Lưu</button> <a class="btn btn-ghost" href="{% url 'user_list' %}">Quay lại</a></p>
+<p><button class="btn-big" type="submit">{% translate "Lưu" %}</button> <a class="btn btn-ghost" href="{% url 'user_list' %}">{% translate "Quay lại" %}</a></p>
 </form>
 {% if editing %}
 <form method="post" action="{% url 'user_reset_password' editing.pk %}">{% csrf_token %}
-<fieldset><legend>Đặt lại mật khẩu</legend>
-<p class="help">Tạo mật khẩu tạm thời mới và gỡ mọi thiết bị xác thực hai bước của người dùng này.</p>
-<button class="btn-danger" type="submit">Đặt lại mật khẩu</button>
+<fieldset><legend>{% translate "Đặt lại mật khẩu" %}</legend>
+<p class="help">{% translate "Tạo mật khẩu tạm thời mới và gỡ mọi thiết bị xác thực hai bước của người dùng này." %}</p>
+<button class="btn-danger" type="submit">{% translate "Đặt lại mật khẩu" %}</button>
 </fieldset>
 </form>
 {% endif %}

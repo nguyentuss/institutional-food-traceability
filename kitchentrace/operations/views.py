@@ -2,7 +2,7 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils.functional import cached_property
-from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy as _
 from django.views.generic import FormView, ListView, TemplateView, View
 
 from kitchentrace.core.enums import DeliveryState
@@ -191,8 +191,8 @@ class ResolveView(PolicyRequiredMixin, OrgFormMixin, FormView):
     related: tuple[str, ...] = ()
     heading = ""
     reason = ""
-    submit_label = "Lưu"
-    success_message = "Đã xử lý ngoại lệ."
+    submit_label = _("Lưu")
+    success_message = _("Đã xử lý ngoại lệ.")
 
     def dispatch(self, request, *args, **kwargs):
         self.record_pk = kwargs["pk"]
@@ -238,21 +238,21 @@ class LotCodeView(ResolveView):
     model = Lot
     related = ("product", "supplier")
     form_class = LotCodeForm
-    heading = "Nhập mã lô của nhà cung cấp"
-    reason = (
+    heading = _("Nhập mã lô của nhà cung cấp")
+    reason = _(
         "Lô chỉ có mã nội bộ nên chuỗi truy vết dừng ở mức proxy. "
         "Mã nội bộ vẫn được giữ sau khi nhập mã nhà cung cấp."
     )
-    submit_label = "Lưu mã lô"
-    success_message = "Đã lưu mã lô của nhà cung cấp."
+    submit_label = _("Lưu mã lô")
+    success_message = _("Đã lưu mã lô của nhà cung cấp.")
 
     def describe(self):
         lot = self.object
         return [
-            ("Lô", lot),
-            ("Mặt hàng", lot.product),
-            ("Nhà cung cấp", lot.supplier or "NCC chưa rõ"),
-            ("Mã nội bộ", lot.proxy_code or "-"),
+            (_("Lô"), lot),
+            (_("Mặt hàng"), lot.product),
+            (_("Nhà cung cấp"), lot.supplier or _("NCC chưa rõ")),
+            (_("Mã nội bộ"), lot.proxy_code or "-"),
         ]
 
     def act(self, form):
@@ -265,19 +265,19 @@ class SampleLinkView(ResolveView):
     model = RetainedSample
     related = ("meal", "batch", "session__location")
     form_class = SampleLinkForm
-    heading = "Gắn mẫu với mẻ và buổi ăn"
-    reason = "Mẫu chưa gắn mẻ hoặc buổi ăn thì không quy được về món khi thu giữ."
-    submit_label = "Gắn mẫu"
-    success_message = "Đã gắn mẫu với mẻ và buổi ăn."
+    heading = _("Gắn mẫu với mẻ và buổi ăn")
+    reason = _("Mẫu chưa gắn mẻ hoặc buổi ăn thì không quy được về món khi thu giữ.")
+    submit_label = _("Gắn mẫu")
+    success_message = _("Đã gắn mẫu với mẻ và buổi ăn.")
 
     def describe(self):
         sample = self.object
         return [
-            ("Mẫu", sample.pk),
-            ("Món ăn", sample.meal),
-            ("Ô tủ lưu mẫu", sample.storage_slot or "?"),
-            ("Mẻ hiện có", sample.batch or "chưa có"),
-            ("Buổi ăn hiện có", sample.session or "chưa có"),
+            (_("Mẫu"), sample.pk),
+            (_("Món ăn"), sample.meal),
+            (_("Ô tủ lưu mẫu"), sample.storage_slot or "?"),
+            (_("Mẻ hiện có"), sample.batch or _("chưa có")),
+            (_("Buổi ăn hiện có"), sample.session or _("chưa có")),
         ]
 
     def act(self, form):
@@ -290,18 +290,20 @@ class LineSettleView(ResolveView):
     model = DeliveryLine
     related = ("product", "delivery")
     form_class = LineSettleForm
-    heading = "Chốt số lượng của dòng hàng"
-    reason = "Số nhận và số trên hóa đơn khác nhau. Cả hai số đều được giữ, số chốt được ghi thêm."
-    submit_label = "Chốt số lượng"
-    success_message = "Đã chốt số lượng."
+    heading = _("Chốt số lượng của dòng hàng")
+    reason = _(
+        "Số nhận và số trên hóa đơn khác nhau. Cả hai số đều được giữ, số chốt được ghi thêm."
+    )
+    submit_label = _("Chốt số lượng")
+    success_message = _("Đã chốt số lượng.")
 
     def describe(self):
         line = self.object
         return [
-            ("Phiếu giao", line.delivery),
-            ("Mặt hàng", line.product),
-            ("Số nhận", f"{line.qty_received} {line.unit}"),
-            ("Số trên hóa đơn", f"{line.qty_invoiced} {line.unit}"),
+            (_("Phiếu giao"), line.delivery),
+            (_("Mặt hàng"), line.product),
+            (_("Số nhận"), f"{line.qty_received} {line.unit}"),
+            (_("Số trên hóa đơn"), f"{line.qty_invoiced} {line.unit}"),
         ]
 
     def act(self, form):
@@ -316,17 +318,17 @@ class DuplicateResolveView(ResolveView):
     model = Delivery
     related = ("supplier", "duplicate_of")
     form_class = DuplicateResolveForm
-    heading = "Xử lý phiếu nghi trùng"
-    reason = "Cùng nhà cung cấp, cùng ngày và cùng mặt hàng với một phiếu đã có."
-    submit_label = "Lưu xử lý"
-    success_message = "Đã xử lý phiếu nghi trùng."
+    heading = _("Xử lý phiếu nghi trùng")
+    reason = _("Cùng nhà cung cấp, cùng ngày và cùng mặt hàng với một phiếu đã có.")
+    submit_label = _("Lưu xử lý")
+    success_message = _("Đã xử lý phiếu nghi trùng.")
 
     def describe(self):
         delivery = self.object
         return [
-            ("Phiếu", delivery),
-            ("Nhà cung cấp", delivery.supplier),
-            ("Phiếu gốc", delivery.duplicate_of or "không rõ"),
+            (_("Phiếu"), delivery),
+            (_("Nhà cung cấp"), delivery.supplier),
+            (_("Phiếu gốc"), delivery.duplicate_of or _("không rõ")),
         ]
 
     def act(self, form):
@@ -341,13 +343,13 @@ class DuplicateResolveView(ResolveView):
 class MealBatchLinkView(ResolveView):
     model = Meal
     form_class = MealBatchLinkForm
-    heading = "Gắn món ăn với mẻ chế biến"
-    reason = "Món ăn không gắn mẻ nào nên truy ngược sẽ dừng ở khoảng trống."
-    submit_label = "Gắn mẻ"
-    success_message = "Đã gắn món ăn với mẻ chế biến."
+    heading = _("Gắn món ăn với mẻ chế biến")
+    reason = _("Món ăn không gắn mẻ nào nên truy ngược sẽ dừng ở khoảng trống.")
+    submit_label = _("Gắn mẻ")
+    success_message = _("Đã gắn món ăn với mẻ chế biến.")
 
     def describe(self):
-        return [("Món ăn", self.object), ("Ngày", self.object.date)]
+        return [(_("Món ăn"), self.object), (_("Ngày"), self.object.date)]
 
     def act(self, form):
         self.service(BatchService).link_meal(self.object, batches=form.cleaned_data["batches"])
@@ -357,17 +359,17 @@ class SessionCountsView(ResolveView):
     model = ServingSession
     related = ("location",)
     form_class = SessionCountsForm
-    heading = "Điều chỉnh sĩ số buổi ăn"
-    reason = "Số suất thực tế lệch khỏi danh sách quá ngưỡng. Số cũ được giữ trong nhật ký."
-    submit_label = "Lưu sĩ số"
-    success_message = "Đã điều chỉnh sĩ số."
+    heading = _("Điều chỉnh sĩ số buổi ăn")
+    reason = _("Số suất thực tế lệch khỏi danh sách quá ngưỡng. Số cũ được giữ trong nhật ký.")
+    submit_label = _("Lưu sĩ số")
+    success_message = _("Đã điều chỉnh sĩ số.")
 
     def describe(self):
         session = self.object
         return [
-            ("Buổi ăn", session),
-            ("Số suất thực tế", session.headcount),
-            ("Số người trong danh sách", session.roster_count),
+            (_("Buổi ăn"), session),
+            (_("Số suất thực tế"), session.headcount),
+            (_("Số người trong danh sách"), session.roster_count),
         ]
 
     def get_initial(self):

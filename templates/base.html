@@ -1,227 +1,74 @@
-<!DOCTYPE html>
-<html lang="vi">
+{% load static %}{% get_current_language as LANGUAGE_CODE %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="KitchenTrace Respond — truy xuất nguồn gốc bếp ăn và ứng phó sự cố.">
+<meta name="description" content="{% translate "KitchenTrace Respond — truy xuất nguồn gốc bếp ăn và ứng phó sự cố." %}">
+<meta name="htmx-config" content='{"includeIndicatorStyles":false}'>
 <title>{% block title %}KitchenTrace Respond{% endblock %}</title>
-<style>
-:root{
-  --paper:#f7f8f7; --surface:#ffffff; --ink:#1f2933; --muted:#5b6570;
-  --line:#dfe4e8; --line-soft:#edf0f2;
-  --acc:#0d5c40; --acc-dark:#09422e; --acc-wash:#e9f1ec;
-  --ok:#0d5c40; --ok-bg:#e9f1ec;
-  --prob:#4d5c1e; --prob-bg:#f0f2df;
-  --unc:#8a5a00; --unc-bg:#fdf3df; --unc-line:#d9b45c;
-  --miss:#5b6570; --miss-bg:#f1f3f4;
-  --conf:#a4261c; --conf-bg:#fbeae7; --conf-line:#d99a94;
-  --out:#6b7280; --out-bg:#eef0f1;
-  --r-sm:6px; --r-md:8px;
-  --s1:.25rem; --s2:.5rem; --s3:.75rem; --s4:1rem; --s5:1.5rem; --s6:2rem;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;margin:0;
-  background:var(--paper);color:var(--ink);line-height:1.55;font-size:.95rem}
-h1,h2,h3{text-wrap:balance;line-height:1.25;margin:0 0 var(--s3)}
-h1{font-size:1.35rem;letter-spacing:-.01em}
-h2{font-size:1.05rem}
-h3{font-size:.95rem}
-p{margin:0 0 var(--s3);max-width:70ch}
-.num,.stat b,td.n{font-variant-numeric:tabular-nums}
-.skip{position:absolute;left:-999px;top:0;background:var(--acc);color:#fff;padding:var(--s2) var(--s4);z-index:50}
-.st-OUTDATED{background:var(--out-bg);color:var(--out);text-decoration:line-through}
-/* work-state chips: outline vocabulary, visually distinct from provenance fills */
-.hd{display:inline-block;font-size:.78rem;font-weight:600;padding:.1rem .55rem;border-radius:var(--r-sm);
-  background:var(--surface);border:1px solid #9aa3ab;color:var(--ink);white-space:nowrap}
-.hd-CONFIRMED,.hd-RESOLVED{border-color:var(--acc);color:var(--acc-dark)}
-.hd-ESCALATED{border-color:var(--conf);color:var(--conf);border-width:2px}
-.hd-ASSIGNED{border-color:var(--acc);color:var(--acc-dark);border-style:dashed}
-.topbar{background:var(--acc-dark);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 1px 0 rgba(0,0,0,.2)}
-.topbar-inner{max-width:1080px;margin:0 auto;padding:0 var(--s4);display:flex;align-items:center;gap:var(--s1);flex-wrap:wrap;min-height:56px}
-.brand{color:#fff;text-decoration:none;font-weight:700;font-size:1rem;margin-right:var(--s3);padding:var(--s2) 0}
-.brand small{font-weight:400;opacity:.75;font-size:.78rem;margin-left:.35rem}
-.navgroup{display:flex;align-items:center;gap:var(--s1)}
-.navgroup + .navgroup{border-left:1px solid rgba(255,255,255,.22);padding-left:var(--s2);margin-left:var(--s1)}
-.nav{color:#dcebe2;text-decoration:none;font-size:.88rem;padding:.5rem .6rem;border-radius:var(--r-sm);min-height:44px;display:inline-flex;align-items:center}
-.nav:hover{background:rgba(255,255,255,.12);color:#fff}
-.nav[aria-current="page"]{background:rgba(255,255,255,.18);color:#fff;font-weight:600}
-.userbox{margin-left:auto;font-size:.82rem;color:#cfe3d6;display:flex;align-items:center;gap:var(--s2)}
-.userbox a{color:#fff}
-.logout-form{display:inline;margin:0}
-.navlink-button{background:none;border:0;color:#fff;font:inherit;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 .4rem}
-/* page */
-main{max-width:1080px;margin:0 auto;padding:var(--s5) var(--s4) var(--s6)}
-main.narrow{max-width:860px}
-.pagehead{display:flex;align-items:baseline;gap:var(--s3);flex-wrap:wrap;margin-bottom:var(--s4)}
-.pagehead .spacer{flex:1}
-.eyebrow{font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 var(--s1)}
-.statusline{color:var(--muted);font-size:.88rem;margin:-.25rem 0 var(--s4)}
-section.block{margin-bottom:var(--s5)}
-section.block > h2{border-bottom:1px solid var(--line);padding-bottom:var(--s2)}
-/* status chips: label always present in markup, never color-alone */
-.st{display:inline-block;font-size:.78rem;font-weight:600;padding:.1rem .55rem;border-radius:var(--r-sm);
-  border:1px solid transparent;white-space:nowrap}
-.st-CONFIRMED{background:var(--ok-bg);color:var(--ok);border-color:#b9d2c4}
-.st-PROBABLE{background:var(--prob-bg);color:var(--prob);border-color:#c9d189}
-.st-UNCERTAIN{background:var(--unc-bg);color:var(--unc);border-color:var(--unc-line)}
-.st-MISSING{background:var(--miss-bg);color:var(--miss);border:1px dashed #9aa3ab}
-.st-CONFLICTING{background:var(--conf-bg);color:var(--conf);border-color:var(--conf-line)}
-.st-OUTDATED{background:var(--out-bg);color:var(--out);text-decoration:line-through}
-/* tables */
-table{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--surface)}
-caption{text-align:left;font-weight:600;padding-bottom:var(--s2)}
-th,td{text-align:left;padding:.5rem .65rem;border-bottom:1px solid var(--line-soft);vertical-align:top}
-thead th,table tr:first-child th{background:var(--acc-wash);color:var(--acc-dark);border-bottom:1px solid var(--line);font-size:.82rem}
-tbody tr:hover{background:#f2f6f3}
-td.primary{font-weight:600}
-td.meta{color:var(--muted);font-size:.84rem}
-.empty{border:1px dashed var(--line);border-radius:var(--r-md);padding:var(--s4);color:var(--muted);background:var(--surface)}
-.empty a{color:var(--acc);font-weight:600}
-/* lineage stepper */
-.lineage{list-style:none;margin:0;padding:0}
-.lineage > li{position:relative;padding:0 0 var(--s4) var(--s5)}
-.lineage > li::before{content:"";position:absolute;left:9px;top:22px;bottom:-2px;width:2px;background:var(--line)}
-.lineage > li:last-child::before{display:none}
-.lineage > li::after{content:"";position:absolute;left:4px;top:6px;width:12px;height:12px;border-radius:50%;
-  background:var(--surface);border:2px solid var(--acc)}
-.lineage > li.gap::after{border-color:var(--miss);border-style:dashed}
-.lineage > li.bad::after{border-color:var(--conf)}
-.lineage .stage{font-size:.76rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
-.lineage .lbl{font-weight:600}
-.lineage .basis{color:var(--muted);font-size:.84rem}
-/* state stepper */
-.states{list-style:none;display:flex;gap:0;margin:0 0 var(--s4);padding:0;flex-wrap:wrap}
-.states li{font-size:.82rem;padding:.3rem .7rem;border:1px solid var(--line);background:var(--surface);color:var(--muted)}
-.states li:first-child{border-radius:var(--r-sm) 0 0 var(--r-sm)}
-.states li:last-child{border-radius:0 var(--r-sm) var(--r-sm) 0}
-.states li.done{background:var(--acc-wash);color:var(--acc-dark);border-color:#b9d2c4}
-.states li.now{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
-/* actions + forms */
-.btn,.btn-big,button{display:inline-flex;align-items:center;justify-content:center;background:var(--acc);color:#fff;border:1px solid var(--acc);
-  border-radius:var(--r-sm);padding:.55rem 1.1rem;font-size:.92rem;font-weight:600;cursor:pointer;text-decoration:none;min-height:44px;transition:background .15s ease-out,transform .1s ease-out}
-.btn:hover,.btn-big:hover,button:hover{background:var(--acc-dark)}
-.btn:active,.btn-big:active,button:active{transform:translateY(1px)}
-.btn-big{font-size:1.05rem;padding:.75rem 1.4rem}
-.btn-ghost{background:var(--surface);color:var(--acc-dark);border:1px solid var(--acc)}
-.btn-ghost:hover{background:var(--acc-wash)}
-.btn-danger{background:var(--surface);color:var(--conf);border:1px solid var(--conf-line)}
-a{color:var(--acc-dark)}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
-fieldset{border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s4);margin:0 0 var(--s4);background:var(--surface);max-width:46rem}
-legend{font-weight:700;padding:0 var(--s2)}
-label{display:block;font-weight:600;font-size:.88rem;margin-bottom:var(--s1)}
-.req::after{content:" *";color:var(--conf)}
-.help{color:var(--muted);font-size:.83rem;margin:.15rem 0 var(--s2)}
-input,select,textarea{font:inherit;padding:.55rem .65rem;border:1px solid #b9c2c9;border-radius:var(--r-sm);width:100%;max-width:30rem;background:#fff;color:var(--ink)}
-textarea{min-height:4.5rem}
-.errorlist{color:var(--conf);font-size:.86rem;margin:.25rem 0;padding-left:1.1rem}
-.alert{background:var(--unc-bg);border:1px solid var(--unc-line);border-radius:var(--r-sm);padding:.6rem .9rem;margin-bottom:var(--s3)}
-.alert.ok{background:var(--ok-bg);border-color:#b9d2c4}
-/* ops overview */
-.attn{border-left:4px solid var(--conf)}
-.attn.calmer{border-left-color:var(--unc-line)}
-.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--s2);margin-bottom:var(--s4)}
-.kv > div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:var(--s3)}
-.kv .k{font-size:.78rem;color:var(--muted)}
-.kv .v{font-size:1.35rem;font-weight:700;font-variant-numeric:tabular-nums}
-.timeline{list-style:none;margin:0;padding:0}
-.timeline li{padding:.4rem 0;border-bottom:1px solid var(--line-soft);font-size:.88rem}
-.timeline time{color:var(--muted);font-variant-numeric:tabular-nums;margin-right:var(--s2)}
-scopeflow,.scopeflow{display:flex;align-items:stretch;gap:.4rem;flex-wrap:wrap;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.7rem .9rem;margin-bottom:1.2rem}
-.flowstep{display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:.35rem .8rem;min-width:5.5rem}
-.flowstep.hot{background:var(--conf-bg);border-color:var(--conf-line)}
-.flowstep .fk{font-size:.74rem;color:var(--muted)}
-.flowstep .fv{font-size:1.25rem;font-weight:700}
-.farrow{align-self:center;color:var(--muted);font-weight:700}
-.cmdgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:1.2rem}
-.checklist{list-style:none;margin:0 0 .8rem;padding:0}
-.checklist li{padding:.4rem 0;border-bottom:1px solid var(--line-soft);font-size:.9rem}
-.checklist .box{display:inline-block;width:1.4em;font-weight:700;color:var(--acc-dark)}
-.timeline.rail{position:relative;margin-left:.4rem;padding-left:1.2rem;border-left:2px solid var(--line)}
-.timeline.rail li{position:relative}
-.timeline.rail li::before{content:"";position:absolute;left:-1.55rem;top:.45rem;width:.6rem;height:.6rem;border-radius:50%;background:var(--surface);border:2px solid var(--acc)}
-.healthbar{display:grid;grid-template-columns:11rem 1fr 3rem;gap:.6rem;align-items:center;font-size:.86rem;margin-bottom:.3rem}
-.healthbar .bar{height:.65rem;background:var(--line-soft);border-radius:4px;overflow:hidden}
-.healthbar .bar i{display:block;height:100%;background:var(--acc)}
-.healthbar.warn .bar i{background:var(--unc-line)}
-.healthbar.bad .bar i{background:var(--conf)}
-.daystrip{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
-.day{border:1px solid var(--line);border-radius:6px;background:var(--surface);padding:.3rem .7rem;font-size:.84rem}
-.day b{font-variant-numeric:tabular-nums}
-.day.flag{border-color:var(--unc-line);background:var(--unc-bg)}
-.chain{font-size:.82rem;color:var(--muted)}
-.chain b{color:var(--ink)}
-@media (max-width:720px){.cmdgrid{grid-template-columns:1fr}.healthbar{grid-template-columns:8rem 1fr 2.5rem}}
-footer.pagefoot{max-width:1080px;margin:0 auto;padding:var(--s4);color:var(--muted);font-size:.8rem;border-top:1px solid var(--line)}
-@media (max-width:720px){
-  .navgroup + .navgroup{border-left:none;padding-left:0;margin-left:0}
-  .topbar-inner{gap:0}
-  table.resp{display:block;overflow-x:auto}
-  .btn-big{width:100%}
-  input,select,textarea,fieldset{max-width:100%}
-}
-@media print{
-  .topbar,.pagefoot,.skip,.btn,.btn-big,button{display:none !important}
-  body{background:#fff}
-  main{max-width:100%}
-  .st,.hd{background:#fff !important;color:#000 !important;border:1px solid #000 !important;text-decoration:none !important}
-  .lineage > li::before{background:#000}
-  a{color:#000;text-decoration:none}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
-  *{transition:none !important}
-}
-</style>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+<link rel="stylesheet" href="{% static 'css/base.css' %}">
+<link rel="stylesheet" href="{% static 'css/components.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages.css' %}">
+<script src="{% static 'js/htmx.min.js' %}" defer></script>
+{% block head %}{% endblock %}
 </head>
-<body>
-<a class="skip" href="#main">Bỏ qua tới nội dung</a>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+<a class="skip" href="#main">{% translate "Bỏ qua tới nội dung" %}</a>
 <header class="topbar"><div class="topbar-inner">
 <a class="brand" href="{% url 'home' %}">KitchenTrace <small>Respond</small></a>
 {% with role=request.membership.role n=request.resolver_match.url_name %}
-<nav aria-label="Điều hướng chính" style="display:contents">
+<nav class="menu" aria-label="{% translate "Điều hướng chính" %}">
 <span class="navgroup">
-<a class="nav" href="{% url 'home' %}" {% if n == "home" %}aria-current="page"{% endif %}>Tổng quan</a>
+<a class="nav" href="{% url 'home' %}" {% if n == "home" %}aria-current="page"{% endif %}>{% translate "Tổng quan" %}</a>
 </span>
 {% if can.RECEIVING_VIEW or can.BATCH_VIEW or can.SESSION_VIEW or can.SAMPLE_VIEW %}
-<span class="navgroup" aria-label="Vận hành">
-{% if can.RECEIVING_VIEW %}<a class="nav" href="{% url 'receiving' %}" {% if n == "receiving" or n == "receiving_new" %}aria-current="page"{% endif %}>Tiếp nhận</a>{% endif %}
-{% if can.BATCH_VIEW %}<a class="nav" href="{% url 'batches' %}" {% if n == "batches" or n == "batch_new" %}aria-current="page"{% endif %}>Chế biến</a>{% endif %}
-{% if can.SESSION_VIEW %}<a class="nav" href="{% url 'sessions' %}" {% if n == "sessions" or n == "session_new" %}aria-current="page"{% endif %}>Buổi ăn</a>{% endif %}
-{% if can.SAMPLE_VIEW %}<a class="nav" href="{% url 'samples' %}" {% if n == "samples" or n == "sample_new" %}aria-current="page"{% endif %}>Lưu mẫu</a>{% endif %}
+<span class="navgroup" role="group" aria-label="{% translate "Vận hành" %}">
+{% if can.RECEIVING_VIEW %}<a class="nav" href="{% url 'receiving' %}" {% if n == "receiving" or n == "receiving_new" %}aria-current="page"{% endif %}>{% translate "Tiếp nhận" %}</a>{% endif %}
+{% if can.BATCH_VIEW %}<a class="nav" href="{% url 'batches' %}" {% if n == "batches" or n == "batch_new" %}aria-current="page"{% endif %}>{% translate "Chế biến" %}</a>{% endif %}
+{% if can.SESSION_VIEW %}<a class="nav" href="{% url 'sessions' %}" {% if n == "sessions" or n == "session_new" %}aria-current="page"{% endif %}>{% translate "Buổi ăn" %}</a>{% endif %}
+{% if can.SAMPLE_VIEW %}<a class="nav" href="{% url 'samples' %}" {% if n == "samples" or n == "sample_new" %}aria-current="page"{% endif %}>{% translate "Lưu mẫu" %}</a>{% endif %}
 </span>
 {% endif %}
 {% if can.TRACE_VIEW or can.EXCEPTION_VIEW %}
-<span class="navgroup" aria-label="Truy vết">
-{% if can.TRACE_VIEW %}<a class="nav" href="{% url 'trace_explorer' %}" {% if n == "trace_explorer" %}aria-current="page"{% endif %}>Explorer</a>{% endif %}
-{% if can.EXCEPTION_VIEW %}<a class="nav" href="{% url 'exceptions' %}" {% if n == "exceptions" %}aria-current="page"{% endif %}>Ngoại lệ</a>{% endif %}
+<span class="navgroup" role="group" aria-label="{% translate "Truy vết" %}">
+{% if can.TRACE_VIEW %}<a class="nav" href="{% url 'trace_explorer' %}" {% if n == "trace_explorer" %}aria-current="page"{% endif %}>{% translate "Explorer" %}</a>{% endif %}
+{% if can.EXCEPTION_VIEW %}<a class="nav" href="{% url 'exceptions' %}" {% if n == "exceptions" %}aria-current="page"{% endif %}>{% translate "Ngoại lệ" %}</a>{% endif %}
 </span>
 {% endif %}
 {% if can.INCIDENT_VIEW %}
-<span class="navgroup" aria-label="Sự cố">
-<a class="nav" href="{% url 'incident_list' %}" {% if n == "incident_list" or n == "incident_new" or n == "incident_detail" or n == "incident_transition" or n == "incident_trace" or n == "incident_holds" or n == "hold_new" or n == "incident_notify" %}aria-current="page"{% endif %}>Sự cố</a>
+<span class="navgroup" role="group" aria-label="{% translate "Sự cố" %}">
+<a class="nav" href="{% url 'incident_list' %}" {% if n == "incident_list" or n == "incident_new" or n == "incident_detail" or n == "incident_transition" or n == "incident_trace" or n == "incident_holds" or n == "hold_new" or n == "incident_notify" %}aria-current="page"{% endif %}>{% translate "Sự cố" %}</a>
 </span>
 {% endif %}
 {% if can.EVIDENCE_VIEW or can.AUDIT_VIEW %}
-<span class="navgroup" aria-label="Hồ sơ">
-{% if can.EVIDENCE_VIEW %}<a class="nav" href="{% url 'evidence_list' %}" {% if n == "evidence_list" or n == "evidence_new" %}aria-current="page"{% endif %}>Minh chứng</a>{% endif %}
-{% if can.AUDIT_VIEW %}<a class="nav" href="{% url 'audit_list' %}" {% if n == "audit_list" %}aria-current="page"{% endif %}>Nhật ký</a>{% endif %}
+<span class="navgroup" role="group" aria-label="{% translate "Hồ sơ" %}">
+{% if can.EVIDENCE_VIEW %}<a class="nav" href="{% url 'evidence_list' %}" {% if n == "evidence_list" or n == "evidence_new" %}aria-current="page"{% endif %}>{% translate "Minh chứng" %}</a>{% endif %}
+{% if can.AUDIT_VIEW %}<a class="nav" href="{% url 'audit_list' %}" {% if n == "audit_list" %}aria-current="page"{% endif %}>{% translate "Nhật ký" %}</a>{% endif %}
 </span>
 {% endif %}
 </nav>
 <span class="userbox">
-{% if user.is_authenticated %}{{ user.username }} · {{ role|default:"" }} · <a href="{% url 'password_change' %}" {% if n == "password_change" %}aria-current="page"{% endif %}>Mật khẩu</a> · <a href="{% url 'otp_setup' %}" {% if n == "otp_setup" or n == "otp_verify" %}aria-current="page"{% endif %}>Xác thực hai bước</a> · {% if can.USER_MANAGE %}<a href="{% url 'user_list' %}" {% if n == "user_list" or n == "user_new" or n == "user_edit" %}aria-current="page"{% endif %}>Người dùng</a> · {% endif %}<form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}
-  <button type="submit" class="navlink-button">Đăng xuất</button>
+{% if user.is_authenticated %}{{ user.username }} · {{ role|default:"" }} · <a href="{% url 'password_change' %}" {% if n == "password_change" %}aria-current="page"{% endif %}>{% translate "Mật khẩu" %}</a> · <a href="{% url 'otp_setup' %}" {% if n == "otp_setup" or n == "otp_verify" %}aria-current="page"{% endif %}>{% translate "Xác thực hai bước" %}</a> · {% if can.USER_MANAGE %}<a href="{% url 'user_list' %}" {% if n == "user_list" or n == "user_new" or n == "user_edit" %}aria-current="page"{% endif %}>{% translate "Người dùng" %}</a> · {% endif %}<form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}
+  <button type="submit" class="navlink-button">{% translate "Đăng xuất" %}</button>
 </form>
-{% else %}<a href="{% url 'login' %}">Đăng nhập</a>{% endif %}
+{% else %}<a href="{% url 'login' %}">{% translate "Đăng nhập" %}</a>{% endif %}
 </span>
 {% endwith %}
 </div></header>
-<main id="main" {% block mainclass %}{% endblock %}>
-{% if messages %}{% for m in messages %}<div class="alert">{{ m }}</div>{% endfor %}{% endif %}
+<main id="main" tabindex="-1" {% block mainclass %}{% endblock %}>
+{% include "components/messages.html" %}
 {% block content %}{% endblock %}
 </main>
-<footer class="pagefoot">KitchenTrace Respond · biên bản thay giấy, khoảng trống hiện rõ — không suy đoán an toàn.</footer>
+<footer class="pagefoot">
+<p>{% translate "KitchenTrace Respond · biên bản thay giấy, khoảng trống hiện rõ — không suy đoán an toàn." %}</p>
+<form method="post" action="{% url 'set_language' %}" class="lang-form">{% csrf_token %}
+<input type="hidden" name="next" value="{{ request.get_full_path }}">
+<span id="lang-label">{% translate "Ngôn ngữ" %}:</span>
+{% get_available_languages as LANGUAGES %}{% get_language_info_list for LANGUAGES as languages %}{% for language in languages %}<button type="submit" name="language" value="{{ language.code }}" lang="{{ language.code }}" class="btn-ghost"{% if language.code == LANGUAGE_CODE %} aria-current="true"{% endif %} aria-describedby="lang-label">{{ language.name_local|capfirst }}</button>{% endfor %}
+</form>
+</footer>
+{% block scripts %}{% endblock %}
 </body>
 </html>

@@ -7,7 +7,7 @@ from kitchentrace.core.views import PolicyRequiredMixin
 from kitchentrace.operations.models import Delivery
 from tests.views.routes import ROUTES
 
-OUTSIDE_THE_TABLE = {"login", "logout"}
+OUTSIDE_THE_TABLE = {"login", "logout", "set_language"}
 READABLE = [r for r in ROUTES if not r.post_only]
 REFUSED_POSTS = [
     (r, role)

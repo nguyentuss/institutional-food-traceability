@@ -4,13 +4,13 @@
 <ol class="lineage">
 {% for h in hops %}
 <li class="{% if h.provenance == Provenance.MISSING %}gap{% elif h.provenance == Provenance.CONFLICTING %}bad{% endif %}">
-<span class="stage">{% if h.kind == "lot" %}Lô{% elif h.kind == "batch" %}Mẻ chế biến{% elif h.kind == "meal" %}Món ăn{% elif h.kind == "session" %}Buổi ăn{% elif h.kind == "group" %}Nhóm ăn{% elif h.kind == "delivery" %}Phiếu giao{% elif h.kind == "supplier" %}Nhà cung cấp{% elif h.kind == "gap" %}Khoảng trống{% else %}{{ h.kind }}{% endif %}</span><br>
+<span class="stage">{% if h.kind == "lot" %}{% translate "Lô" %}{% elif h.kind == "batch" %}{% translate "Mẻ chế biến" %}{% elif h.kind == "meal" %}{% translate "Món ăn" %}{% elif h.kind == "session" %}{% translate "Buổi ăn" %}{% elif h.kind == "group" %}{% translate "Nhóm ăn" %}{% elif h.kind == "delivery" %}{% translate "Phiếu giao" %}{% elif h.kind == "supplier" %}{% translate "Nhà cung cấp" %}{% elif h.kind == "gap" %}{% translate "Khoảng trống" %}{% else %}{{ h.kind }}{% endif %}</span><br>
 <span class="lbl">{{ h.label }}</span>
-<span class="st st-{{ h.provenance }}">{{ h.provenance|prov }}</span><br>
+{% status_chip h.provenance %}<br>
 <span class="basis">{{ h.basis }}</span>
 </li>
 {% endfor %}
 </ol>
 {% else %}
-<div class="empty">Chưa có mắt xích nào. <span class="help">Truy vết sẽ hiện từng chặng kèm nguồn gốc ngay khi có dữ liệu.</span></div>
+<div class="empty">{% translate "Chưa có mắt xích nào." %} <span class="help">{% translate "Truy vết sẽ hiện từng chặng kèm nguồn gốc ngay khi có dữ liệu." %}</span></div>
 {% endif %}

@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
 from kitchentrace.core.enums import EvidenceKind, Provenance
 from kitchentrace.core.errors import ProvenanceError
@@ -24,22 +25,24 @@ class EvidenceForm(TenantFormMixin, forms.ModelForm):
             "supersedes",
         ]
         labels = {
-            "kind": "Loại",
-            "source": "Nguồn",
-            "note": "Ghi chú (vì sao mục này quan trọng)",
-            "file": "Tệp đính kèm",
-            "incident": "Vụ việc",
-            "delivery": "Phiếu giao",
-            "batch": "Mẻ chế biến",
-            "sample": "Mẫu lưu",
-            "hold": "Lệnh giữ",
-            "supersedes": "Thay thế mục cũ",
+            "kind": _("Loại"),
+            "source": _("Nguồn"),
+            "note": _("Ghi chú (vì sao mục này quan trọng)"),
+            "file": _("Tệp đính kèm"),
+            "incident": _("Vụ việc"),
+            "delivery": _("Phiếu giao"),
+            "batch": _("Mẻ chế biến"),
+            "sample": _("Mẫu lưu"),
+            "hold": _("Lệnh giữ"),
+            "supersedes": _("Thay thế mục cũ"),
         }
-        help_texts = {"supersedes": "Mục cũ sẽ chuyển sang trạng thái Cũ. Cả hai mục vẫn được giữ."}
+        help_texts = {
+            "supersedes": _("Mục cũ sẽ chuyển sang trạng thái Cũ. Cả hai mục vẫn được giữ.")
+        }
         widgets = {
             "kind": forms.Select(attrs={"id": "f-kind"}),
             "source": forms.TextInput(
-                attrs={"id": "f-src", "placeholder": "VD: kho, line 1, trạm y tế"}
+                attrs={"id": "f-src", "placeholder": _("VD: kho, line 1, trạm y tế")}
             ),
             "note": forms.TextInput(attrs={"id": "f-note"}),
             "file": forms.ClearableFileInput(attrs={"id": "f-file"}),

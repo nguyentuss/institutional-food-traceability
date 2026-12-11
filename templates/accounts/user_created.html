@@ -1,10 +1,11 @@
-{% extends "base.html" %}{% block title %}Mật khẩu tạm thời{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Quản trị · người dùng</p><h1>{% if created %}Đã tạo người dùng{% else %}Đã đặt lại mật khẩu{% endif %}</h1></div></div>
-<div class="alert"><strong>Mật khẩu tạm thời chỉ hiện một lần.</strong> Hãy chuyển cho người dùng ngay. Trang này không thể mở lại.</div>
+{% extends "base.html" %}{% block title %}{% translate "Mật khẩu tạm thời" %}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+{% if created %}{% translate "Đã tạo người dùng" as title_text %}{% else %}{% translate "Đã đặt lại mật khẩu" as title_text %}{% endif %}
+{% include "components/page_header.html" with eyebrow=_("Quản trị · người dùng") title=title_text %}
+<div class="alert"><strong>{% translate "Mật khẩu tạm thời chỉ hiện một lần." %}</strong> {% translate "Hãy chuyển cho người dùng ngay. Trang này không thể mở lại." %}</div>
 <fieldset><legend>{{ account.username }}</legend>
-<p>Mật khẩu tạm thời</p>
-<p><code id="temporary-password" style="font-size:1.25rem">{{ password }}</code></p>
-<p class="help">Người dùng phải đổi mật khẩu ngay sau khi đăng nhập.</p>
+<p>{% translate "Mật khẩu tạm thời" %}</p>
+<p><code id="temporary-password" class="code-lg">{{ password }}</code></p>
+<p class="help">{% translate "Người dùng phải đổi mật khẩu ngay sau khi đăng nhập." %}</p>
 </fieldset>
-<p><a class="btn-big" href="{% url 'user_list' %}">Về danh sách người dùng</a></p>
+<p><a class="btn-big" href="{% url 'user_list' %}">{% translate "Về danh sách người dùng" %}</a></p>
 {% endblock %}

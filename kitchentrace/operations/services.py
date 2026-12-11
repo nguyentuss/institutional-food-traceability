@@ -7,6 +7,7 @@ from decimal import Decimal
 from django.core.files.uploadedfile import UploadedFile
 from django.db import transaction
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 
 from kitchentrace.core.enums import DeliveryState, LotStatus, Provenance
 from kitchentrace.core.errors import DomainError, HeldLotError
@@ -119,16 +120,19 @@ class ReceivingService(TenantService):
         """Sets the supplier code. The proxy code stays."""
         code = external_code.strip()
         if lot.has_supplier_code:
-            raise DomainError("Lô này đã có mã nhà cung cấp.")
+            raise DomainError(_("Lô này đã có mã nhà cung cấp."))
         if not code:
-            raise DomainError("Cần nhập mã lô của nhà cung cấp.")
+            raise DomainError(_("Cần nhập mã lô của nhà cung cấp."))
         taken = (
             Lot.objects.for_org(self.org)
             .filter(supplier=lot.supplier, product=lot.product, external_code=code)
             .exclude(pk=lot.pk)
         )
         if taken.exists():
-            raise DomainError(f"Mã «{code}» đã dùng cho lô khác của cùng nhà cung cấp và mặt hàng.")
+            raise DomainError(
+                _("Mã «%(code)s» đã dùng cho lô khác của cùng nhà cung cấp và mặt hàng.")
+                % {"code": code}
+            )
         lot.external_code = code
         lot.save(update_fields=["external_code"])
         ProvenanceMachine.change(
@@ -148,7 +152,7 @@ class ReceivingService(TenantService):
     ) -> DeliveryLine:
         """Sets the settled quantity. Both old quantities stay."""
         if not line.has_open_conflict:
-            raise DomainError("Dòng này không có xung đột số lượng chưa giải quyết.")
+            raise DomainError(_("Dòng này không có xung đột số lượng chưa giải quyết."))
         line.qty_settled = qty_settled
         line.settle_note = note[:300]
         line.save(update_fields=["qty_settled", "settle_note"])
@@ -172,7 +176,7 @@ class ReceivingService(TenantService):
 
     def _close_duplicate(self, delivery: Delivery, state: str, note: str) -> None:
         if delivery.state != DeliveryState.DUPLICATE_FLAGGED:
-            raise DomainError("Phiếu này không còn ở trạng thái nghi trùng.")
+            raise DomainError(_("Phiếu này không còn ở trạng thái nghi trùng."))
         old_state, original = delivery.state, delivery.duplicate_of_id
         delivery.state = state
         delivery.duplicate_note = note
@@ -203,9 +207,12 @@ class ReceivingService(TenantService):
         lots = Lot.objects.for_org(self.org).filter(delivery_lines__delivery=delivery).distinct()
         used = [str(lot) for lot in lots.filter(batch_uses__isnull=False).distinct()]
         if used:
-            raise DomainError(f"Không thể gộp vì lô đã dùng trong mẻ chế biến: {', '.join(used)}.")
+            raise DomainError(
+                _("Không thể gộp vì lô đã dùng trong mẻ chế biến: %(batches)s.")
+                % {"batches": ", ".join(used)}
+            )
         if delivery.duplicate_of_id is None:
-            raise DomainError("Phiếu này không có phiếu gốc để gộp vào.")
+            raise DomainError(_("Phiếu này không có phiếu gốc để gộp vào."))
         self._close_duplicate(delivery, DeliveryState.DUPLICATE_MERGED, note)
         lots.update(status=LotStatus.DISCARDED)
         ProvenanceMachine.change(
@@ -240,7 +247,9 @@ class BatchService(TenantService):
         )
         if held.exists():
             codes = ", ".join(str(lot) for lot in held)
-            raise HeldLotError(f"Lô đang bị giữ, không thể dùng cho mẻ chế biến: {codes}.")
+            raise HeldLotError(
+                _("Lô đang bị giữ, không thể dùng cho mẻ chế biến: %(codes)s.") % {"codes": codes}
+            )
         batch = PreparationBatch.objects.create(
             org=self.org,
             dish=dish,
@@ -266,7 +275,7 @@ class BatchService(TenantService):
     @transaction.atomic
     def link_meal(self, meal: Meal, *, batches: Sequence[PreparationBatch]) -> Meal:
         if not batches:
-            raise DomainError("Cần chọn ít nhất một mẻ chế biến.")
+            raise DomainError(_("Cần chọn ít nhất một mẻ chế biến."))
         before = list(meal.meal_batches.values_list("batch_id", flat=True))
         for batch in batches:
             MealBatch.objects.get_or_create(meal=meal, batch=batch)

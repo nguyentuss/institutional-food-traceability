@@ -1,8 +1,9 @@
-{% extends "base.html" %}{% block title %}Truy xuôi — {{ lot.code }}{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Truy xuôi · forward trace</p><h1>Lô {{ lot.code }} đi về đâu?</h1></div></div>
-<p class="statusline">{{ lot.product }} · {{ lot.supplier|default:"NCC chưa rõ" }} · {% if lot.external_code %}mã NCC <span class="num">{{ lot.external_code }}</span>{% else %}mã nội bộ <span class="num">{{ lot.proxy_code }}</span> <span class="st st-MISSING">MISSING</span> — vẫn truy được, nhưng dựa trên mã nội bộ thay vì mã của nhà cung cấp{% endif %}</p>
-<section class="block" aria-label="Chuỗi liên kết xuôi">
+{% extends "base.html" %}{% block title %}{% blocktranslate with code=lot.code trimmed %}Truy xuôi — {{ code }}{% endblocktranslate %}{% endblock %}{% block content %}
+{% blocktranslate with code=lot.code trimmed asvar title_text %}Lô {{ code }} đi về đâu?{% endblocktranslate %}
+{% include "components/page_header.html" with eyebrow=_("Truy xuôi · forward trace") title=title_text %}
+<p class="statusline">{{ lot.product }} · {{ lot.supplier|default:_("NCC chưa rõ") }} · {% if lot.external_code %}{% translate "mã NCC" %} <span class="num">{{ lot.external_code }}</span>{% else %}{% translate "mã nội bộ" %} <span class="num">{{ lot.proxy_code }}</span> <span class="st st-MISSING">MISSING</span> — {% translate "vẫn truy được, nhưng dựa trên mã nội bộ thay vì mã của nhà cung cấp" %}{% endif %}</p>
+<section class="block" aria-label="{% translate "Chuỗi liên kết xuôi" %}">
 {% include "trace/_lineage.html" with hops=hops %}
 </section>
-{% if can.EXCEPTION_VIEW %}<p><a href="{% url 'exceptions' %}">Mở ngoại lệ liên quan →</a></p>{% endif %}
+{% if can.EXCEPTION_VIEW %}<p><a href="{% url 'exceptions' %}">{% translate "Mở ngoại lệ liên quan" %} →</a></p>{% endif %}
 {% endblock %}
