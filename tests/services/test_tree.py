@@ -24,8 +24,10 @@ def test_forward_tree_structure(seeded):
         for ch in n["children"]:
             assert ch["x"] > n["x"]
     for e in t["edges"]:
-        assert e["fkey"] in keys and e["tkey"] in keys
-    assert t["width"] > 400 and t["height"] > 60
+        assert e["fkey"] in keys
+        assert e["tkey"] in keys
+    assert t["width"] > 400
+    assert t["height"] > 60
 
 
 @pytest.mark.django_db
@@ -41,21 +43,23 @@ def test_backward_tree_gaps(seeded):
 
 
 @pytest.mark.django_db
-def test_explorer_renders(client, seeded):
-    from django.contrib.auth.models import User
+def test_explorer_renders(client_for, seeded):
+    from django.contrib.auth import get_user_model
 
     from kitchentrace.operations.models import Lot
-    from tests.conftest import login
 
-    c = login(client, User.objects.get(username="demo_incident_manager"))
+    c = client_for(get_user_model().objects.get(username="demo_incident_manager"))
     pork = Lot.objects.get(proxy_code="LOT-HP-0610-A")
     r = c.get(f"/trace/?lot={pork.pk}")
     assert r.status_code == 200
     h = r.content.decode()
-    assert "<svg" in h and "treedata" in h and "lineage" in h.lower()
+    assert "<svg" in h
+    assert "treedata" in h
+    assert "lineage" in h.lower()
     assert f"lot:{pork.pk}" in h
     r2 = c.get("/trace/")
-    assert r2.status_code == 200 and "<svg" in r2.content.decode()
+    assert r2.status_code == 200
+    assert "<svg" in r2.content.decode()
 
 
 @pytest.mark.django_db

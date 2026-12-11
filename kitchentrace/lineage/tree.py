@@ -1,5 +1,7 @@
 """Nested lineage trees for the visual Explorer. Additive over engine.py; same gap-node discipline."""
 
+from kitchentrace.core.enums import DeliveryState, Provenance
+
 COL_W = 200
 ROW_H = 64
 TOP = 30
@@ -32,7 +34,7 @@ def forward_tree(lot_id):
 
     lot = Lot.objects.select_related("product", "supplier").get(pk=lot_id)
     code = _lot_code(lot)
-    lprov = "MISSING" if not lot.external_code else "CONFIRMED"
+    lprov = Provenance.MISSING if not lot.external_code else Provenance.CONFIRMED
     dl = lot.delivery_lines.select_related("delivery").first()
     root = _node(
         f"lot:{lot.pk}",
@@ -40,7 +42,7 @@ def forward_tree(lot_id):
         code,
         str(lot.product),
         lprov,
-        "proxy nội bộ" if lprov == "MISSING" else f"mã NCC {lot.external_code}",
+        "proxy nội bộ" if lprov == Provenance.MISSING else f"mã NCC {lot.external_code}",
         {
             "Sản phẩm": str(lot.product),
             "Nhà cung cấp": str(lot.supplier) if lot.supplier else "chưa rõ",
@@ -55,7 +57,7 @@ def forward_tree(lot_id):
                 "gap",
                 "Chưa vào mẻ nào",
                 "",
-                "MISSING",
+                Provenance.MISSING,
                 "lô chưa được dùng",
                 {"Gợi ý": "kiểm tra phiếu tiếp nhận"},
             )
@@ -83,14 +85,14 @@ def forward_tree(lot_id):
                     "gap",
                     "Mẻ chưa gắn món",
                     "",
-                    "MISSING",
+                    Provenance.MISSING,
                     "thiếu liên kết mẻ→món",
                     {"Gợi ý": "gắn mẻ vào món ăn"},
                 )
             )
         for mb in mbs:
             m = mb.meal
-            mprov = "PROBABLE" if b.entered_late else "CONFIRMED"
+            mprov = Provenance.PROBABLE if b.entered_late else Provenance.CONFIRMED
             mn = _node(
                 f"meal:{m.pk}",
                 "meal",
@@ -108,14 +110,14 @@ def forward_tree(lot_id):
                         "gap",
                         "Món chưa phục vụ",
                         "",
-                        "MISSING",
+                        Provenance.MISSING,
                         "chưa gắn buổi ăn",
                         {"Gợi ý": "tạo buổi ăn"},
                     )
                 )
             for sm in sms:
                 s = sm.session
-                sprov = "UNCERTAIN" if s.headcount_mismatch else "CONFIRMED"
+                sprov = Provenance.UNCERTAIN if s.headcount_mismatch else Provenance.CONFIRMED
                 sn = _node(
                     f"session:{s.pk}",
                     "session",
@@ -136,7 +138,7 @@ def forward_tree(lot_id):
                     "group",
                     s.roster_ref or f"{s.headcount} người",
                     "nhóm ăn",
-                    "MISSING" if not s.roster_ref else sprov,
+                    Provenance.MISSING if not s.roster_ref else sprov,
                     "chỉ đếm đầu người" if not s.roster_ref else "danh sách điểm danh",
                     {"Quy mô": str(s.headcount)},
                 )
@@ -163,7 +165,7 @@ def backward_tree(session_id=None, meal_id=None):
             "session",
             f"{s.location.name} · {s.slot}",
             f"{s.date} · {s.headcount} suất",
-            "UNCERTAIN" if s.headcount_mismatch else "CONFIRMED",
+            Provenance.UNCERTAIN if s.headcount_mismatch else Provenance.CONFIRMED,
             "buổi mục tiêu",
             {"Điểm": s.location.name, "Ngày": str(s.date), "Danh sách": s.roster_ref or "—"},
         )
@@ -171,7 +173,7 @@ def backward_tree(session_id=None, meal_id=None):
         m0 = Meal.objects.get(pk=meal_id)
         meals = [m0]
         root = _node(
-            f"meal:{m0.pk}", "meal", m0.name, str(m0.date), "CONFIRMED", "món mục tiêu", {}
+            f"meal:{m0.pk}", "meal", m0.name, str(m0.date), Provenance.CONFIRMED, "món mục tiêu", {}
         )
     else:
         raise ValueError("session_id or meal_id required")
@@ -182,7 +184,7 @@ def backward_tree(session_id=None, meal_id=None):
                 "gap",
                 "Buổi chưa gắn món",
                 "",
-                "MISSING",
+                Provenance.MISSING,
                 "session has no meals",
                 {"Gợi ý": "gắn món vào buổi"},
             )
@@ -193,7 +195,7 @@ def backward_tree(session_id=None, meal_id=None):
             "meal",
             m.name,
             str(m.date),
-            "CONFIRMED",
+            Provenance.CONFIRMED,
             "trong buổi" if session_id else "mục tiêu",
             {},
         )
@@ -209,7 +211,7 @@ def backward_tree(session_id=None, meal_id=None):
                     "gap",
                     "Món chưa rõ mẻ nấu",
                     "",
-                    "MISSING",
+                    Provenance.MISSING,
                     "thiếu liên kết món→mẻ",
                     {"Gợi ý": "ghi bù mẻ (PROBABLE)"},
                 )
@@ -221,7 +223,7 @@ def backward_tree(session_id=None, meal_id=None):
                 "batch",
                 b.dish,
                 b.started_at.strftime("%d/%m %H:%M"),
-                bu.provenance if bu else "MISSING",
+                bu.provenance if bu else Provenance.MISSING,
                 (bu.basis if bu else "") or "dùng lô",
                 {"Bếp": b.kitchen},
             )
@@ -233,7 +235,7 @@ def backward_tree(session_id=None, meal_id=None):
                         "gap",
                         "Mẻ mất dấu nguyên liệu",
                         "",
-                        "MISSING",
+                        Provenance.MISSING,
                         "không rõ lô đã dùng",
                         {},
                     )
@@ -243,8 +245,8 @@ def backward_tree(session_id=None, meal_id=None):
                 code = _lot_code(lot)
                 lprov = (
                     u.provenance
-                    if u.provenance != "CONFIRMED"
-                    else ("MISSING" if not lot.external_code else "CONFIRMED")
+                    if u.provenance != Provenance.CONFIRMED
+                    else (Provenance.MISSING if not lot.external_code else Provenance.CONFIRMED)
                 )
                 ln = _node(
                     f"lot:{lot.pk}",
@@ -263,7 +265,7 @@ def backward_tree(session_id=None, meal_id=None):
                             "gap",
                             "Lô không rõ phiếu giao",
                             "",
-                            "MISSING",
+                            Provenance.MISSING,
                             "no delivery line",
                             {},
                         )
@@ -271,9 +273,10 @@ def backward_tree(session_id=None, meal_id=None):
                 else:
                     d = dl.delivery
                     cprov = (
-                        "CONFLICTING"
-                        if dl.resolution == "UNRESOLVED" or d.state == "DUPLICATE_FLAGGED"
-                        else "CONFIRMED"
+                        Provenance.CONFLICTING
+                        if dl.resolution == "UNRESOLVED"
+                        or d.state == DeliveryState.DUPLICATE_FLAGGED
+                        else Provenance.CONFIRMED
                     )
                     dn = _node(
                         f"delivery:{d.pk}",
@@ -290,7 +293,7 @@ def backward_tree(session_id=None, meal_id=None):
                             "supplier",
                             d.supplier.canonical_name,
                             "nguồn",
-                            "CONFIRMED",
+                            Provenance.CONFIRMED,
                             "đầu mối",
                             {},
                         )

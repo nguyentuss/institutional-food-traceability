@@ -4,9 +4,11 @@ from django.contrib import messages
 from django.shortcuts import get_object_or_404, redirect, render
 
 from kitchentrace.accounts.decorators import require
+from kitchentrace.core.enums import Audience, EvidenceKind, HoldState, IncidentState
 from kitchentrace.evidence.models import AuditEntry, EvidenceItem
-from kitchentrace.incidents.models import HoldAction, Incident, IncidentTask, Notification
+from kitchentrace.incidents.models import HoldAction, Incident, Notification
 from kitchentrace.incidents.transitions import TransitionError, apply_transition, check_notify
+from kitchentrace.lineage.provenance import GAP_STATES, UNKNOWN_STATES
 
 log = logging.getLogger(__name__)
 
@@ -27,18 +29,13 @@ def _audit(request, action, oid, detail="", incident=None):
 def incident_list(request):
     incs = Incident.objects.for_org(request.org).order_by("-reported_at")
     # on-view evaluation: escalate overdue holds (no broker)
-    for h in HoldAction.objects.for_org(request.org).exclude(state__in=("CONFIRMED", "RESOLVED")):
+    for h in HoldAction.objects.for_org(request.org).filter(state__in=HoldState.OPEN):
         if h.maybe_escalate():
             _audit(request, "hold.escalated", h.pk, "overdue -> ESCALATED", incident=h.incident)
     return render(
         request,
         "incidents/list.html",
-        {
-            "incidents": incs,
-            "tasks": IncidentTask.objects.for_org(request.org).filter(
-                assignee=request.user, state__in=["PENDING", "ASSIGNED", "IN_PROGRESS"]
-            )[:20],
-        },
+        {"incidents": incs},
     )
 
 
@@ -85,12 +82,10 @@ def incident_detail(request, pk):
             "meals": len(mids),
             "sessions": len(sids),
             "people": people,
-            "gaps": sum(
-                1 for h in hops if h["provenance"] in ("MISSING", "UNCERTAIN", "CONFLICTING")
-            ),
+            "gaps": sum(1 for h in hops if h["provenance"] in GAP_STATES),
         }
-        unknowns = [h for h in hops if h["provenance"] in ("MISSING", "CONFLICTING")][:8]
-    open_holds = inc.holds.exclude(state__in=("CONFIRMED", "RESOLVED")).count()
+        unknowns = [h for h in hops if h["provenance"] in UNKNOWN_STATES][:8]
+    open_holds = inc.holds.filter(state__in=HoldState.OPEN).count()
     return render(
         request,
         "incidents/detail.html",
@@ -137,7 +132,7 @@ def incident_transition(request, pk):
                 org=request.org,
                 source="lab",
                 uploader=request.user,
-                kind="LAB",
+                kind=EvidenceKind.LAB,
                 incident=inc,
                 note=request.POST["lab_note"],
             )
@@ -179,9 +174,9 @@ def incident_trace(request, pk):
                     back.extend(backward_trace(session_id=s.pk))
                 except Exception:
                     continue
-    fwd_gaps = sum(1 for h in hops if h["provenance"] in ("MISSING", "UNCERTAIN", "CONFLICTING"))
+    fwd_gaps = sum(1 for h in hops if h["provenance"] in GAP_STATES)
     fwd_sessions = len({h["node"][1] for h in hops if h["node"][0] == "session"})
-    back_gaps = sum(1 for h in back if h["provenance"] in ("MISSING", "UNCERTAIN", "CONFLICTING"))
+    back_gaps = sum(1 for h in back if h["provenance"] in GAP_STATES)
     return render(
         request,
         "incidents/trace.html",
@@ -218,7 +213,7 @@ def hold_new(request, pk):
             scope_lot=lot,
             scope_text=request.POST.get("scope_text", "")[:300],
             deadline=deadline if deadline else None,
-            state="ASSIGNED" if request.POST.get("assignee") else "PENDING",
+            state=HoldState.ASSIGNED if request.POST.get("assignee") else HoldState.PENDING,
         )
         _audit(request, "hold.create", h.pk, h.scope_text or h.scope_type, incident=inc)
         return redirect("incident_holds", pk=pk)
@@ -231,7 +226,7 @@ def hold_new(request, pk):
 @require("trace.view")
 def incident_holds(request, pk):
     inc = get_object_or_404(Incident, pk=pk, org=request.org)
-    for h in inc.holds.exclude(state__in=("CONFIRMED", "RESOLVED")):
+    for h in inc.holds.filter(state__in=HoldState.OPEN):
         if h.maybe_escalate():
             _audit(request, "hold.escalated", h.pk, "overdue", incident=inc)
     return render(request, "incidents/holds.html", {"inc": inc, "holds": inc.holds.all()})
@@ -250,7 +245,7 @@ def hold_confirm(request, pk, hid):
         if has_file:
             h.evidence = request.FILES["evidence"]
         h.evidence_note = note
-        h.state = "CONFIRMED"
+        h.state = HoldState.CONFIRMED
         h.save()
         _audit(request, "hold.confirmed", h.pk, note[:200], incident=inc)
         messages.success(request, "Hold đã CONFIRMED.")
@@ -258,23 +253,23 @@ def hold_confirm(request, pk, hid):
 
 
 NOTIF_TEMPLATES = {
-    ("INTERNAL", "REPORTED"): (
+    (Audience.INTERNAL, IncidentState.REPORTED): (
         "[Nội bộ] Ghi nhận nghi ngờ]",
         "Mô tả sự việc, số ca, bữa ăn chung.",
     ),
-    ("SITE", "CONTAINED"): (
+    (Audience.SITE, IncidentState.CONTAINED): (
         "[Site] Giữ hàng tạm thời]",
         "Danh sách món/lô bị giữ + hạn xử lý.",
     ),
-    ("SUPPLIER", "CONTAINED"): (
+    (Audience.SUPPLIER, IncidentState.CONTAINED): (
         "[NCC] Yêu cầu giữ lô]",
         "Mã lô, hóa đơn, yêu cầu xác nhận.",
     ),
-    ("AUTHORITY", "CONTAINED"): (
+    (Audience.AUTHORITY, IncidentState.CONTAINED): (
         "[Báo cáo] Nghi ngờf ATTP]",
         "Số ca, bữa ăn, mẫu lưu, phạm vi.",
     ),
-    ("GROUP_REPS", "CONTAINED"): (
+    (Audience.GROUP_REPS, IncidentState.CONTAINED): (
         "[Đại diện] Thông báo]",
         "Bữa ăn liên quan, hướng dẫn theo dõi.",
     ),
@@ -285,7 +280,7 @@ NOTIF_TEMPLATES = {
 def incident_notify(request, pk):
     inc = get_object_or_404(Incident, pk=pk, org=request.org)
     if request.method == "POST":
-        audience = request.POST.get("audience", "INTERNAL")
+        audience = request.POST.get("audience", Audience.INTERNAL)
         try:
             check_notify(inc, audience)
         except TransitionError as e:
@@ -295,7 +290,10 @@ def incident_notify(request, pk):
             (audience, inc.state),
             (request.POST.get("subject", "Thông báo"), request.POST.get("body", "")),
         )
-        simulated = audience in ("SUPPLIER", "AUTHORITY")  # SIMULATED external endpoint for demo
+        simulated = audience in (
+            Audience.SUPPLIER,
+            Audience.AUTHORITY,
+        )  # SIMULATED external endpoint for demo
         Notification.objects.create(
             org=request.org,
             incident=inc,

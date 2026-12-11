@@ -5,15 +5,11 @@
 <thead><tr><th>Tiêu đề</th><th>Trạng thái</th><th>Ca</th><th>Báo lúc</th></tr></thead>
 <tbody>{% for i in incidents %}<tr>
 <td class="primary"><a href="/incidents/{{ i.pk }}/">{{ i.title }}</a></td>
-<td>{{ i.state }}</td>
+<td>{{ i.get_state_display }}</td>
 <td class="n">{{ i.case_count }}</td>
 <td class="meta num">{{ i.reported_at|date:"d/m H:i" }}</td>
 </tr>{% endfor %}</tbody></table>
 {% else %}
 <div class="empty"><p><strong>Chưa có sự cố nào.</strong></p><p class="help">Khi có nghi ngờ (cụm ca bệnh, mẫu bất thường, báo từ nhà cung cấp), báo ngay — chỉ thông báo nội bộ ở bước này.</p><p><a class="btn-big" href="/incidents/new/">Báo nghi ngờ</a></p></div>
-{% endif %}
-{% if tasks %}
-<section class="block" aria-label="Việc của tôi"><h2>Việc của tôi</h2>
-<ul>{% for t in tasks %}<li>{{ t.title }} — {{ t.state }}</li>{% endfor %}</ul></section>
 {% endif %}
 {% endblock %}

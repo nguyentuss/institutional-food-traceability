@@ -1,5 +1,8 @@
 """Pure-Python lineage traversal. Never drops Missing links — emits gap nodes."""
 
+from kitchentrace.core.enums import DeliveryState, Provenance
+from kitchentrace.lineage.provenance import GAP_STATES
+
 
 def _hop(node, provenance, basis):
     return {"node": node, "provenance": provenance, "basis": basis}
@@ -7,7 +10,7 @@ def _hop(node, provenance, basis):
 
 def lot_label(lot):
     code = lot.external_code or lot.proxy_code or f"LOT-{lot.pk}"
-    prov = "MISSING" if not lot.external_code else "CONFIRMED"
+    prov = Provenance.MISSING if not lot.external_code else Provenance.CONFIRMED
     return code, prov
 
 
@@ -21,7 +24,7 @@ def forward_trace(lot_id):
         _hop(
             ("lot", lot.pk, code),
             prov,
-            "proxy (no supplier lot)" if prov == "MISSING" else "supplier lot",
+            "proxy (no supplier lot)" if prov == Provenance.MISSING else "supplier lot",
         )
     ]
     for use in lot.batch_uses.select_related("batch").all():
@@ -31,16 +34,16 @@ def forward_trace(lot_id):
         )
         for mb in b.meal_batches.select_related("meal").all():
             m = mb.meal
-            mprov = "PROBABLE" if b.entered_late else "CONFIRMED"
+            mprov = Provenance.PROBABLE if b.entered_late else Provenance.CONFIRMED
             hops.append(_hop(("meal", m.pk, m.name), mprov, f"batch {b.dish} in meal"))
             for sm in m.session_meals.select_related("session", "session__location").all():
                 s = sm.session
-                sprov = "UNCERTAIN" if s.headcount_mismatch else "CONFIRMED"
+                sprov = Provenance.UNCERTAIN if s.headcount_mismatch else Provenance.CONFIRMED
                 hops.append(_hop(("session", s.pk, str(s)), sprov, f"meal {m.name} served"))
                 hops.append(
                     _hop(
                         ("group", s.pk, s.roster_ref or f"headcount:{s.headcount}"),
-                        "MISSING" if not s.roster_ref else sprov,
+                        Provenance.MISSING if not s.roster_ref else sprov,
                         "roster link" if s.roster_ref else "headcount-only, no roster",
                     )
                 )
@@ -60,25 +63,33 @@ def backward_trace(session_id=None, meal_id=None):
         hops.append(
             _hop(
                 ("session", session.pk, str(session)),
-                "UNCERTAIN" if session.headcount_mismatch else "CONFIRMED",
+                Provenance.UNCERTAIN if session.headcount_mismatch else Provenance.CONFIRMED,
                 "starting session",
             )
         )
     elif meal_id is not None:
         meals = [Meal.objects.get(pk=meal_id)]
-        hops.append(_hop(("meal", meals[0].pk, meals[0].name), "CONFIRMED", "starting meal"))
+        hops.append(
+            _hop(("meal", meals[0].pk, meals[0].name), Provenance.CONFIRMED, "starting meal")
+        )
     else:
         raise ValueError("session_id or meal_id required")
     if not meals:
-        hops.append(_hop(("gap", 0, "no meals bound"), "MISSING", "session has no meals"))
+        hops.append(_hop(("gap", 0, "no meals bound"), Provenance.MISSING, "session has no meals"))
     for m in meals:
         hops.append(
-            _hop(("meal", m.pk, m.name), "CONFIRMED", "in session" if session else "target")
+            _hop(
+                ("meal", m.pk, m.name), Provenance.CONFIRMED, "in session" if session else "target"
+            )
         )
         batches = list(m.batches.all())
         if not batches:
             hops.append(
-                _hop(("gap", m.pk, f"meal {m.name} has no batches"), "MISSING", "unlinked meal")
+                _hop(
+                    ("gap", m.pk, f"meal {m.name} has no batches"),
+                    Provenance.MISSING,
+                    "unlinked meal",
+                )
             )
         for b in batches:
             uses = list(b.lot_uses.select_related("lot", "lot__supplier", "lot__product").all())
@@ -86,7 +97,7 @@ def backward_trace(session_id=None, meal_id=None):
                 hops.append(
                     _hop(
                         ("gap", b.pk, f"batch {b.dish} has no lots"),
-                        "MISSING",
+                        Provenance.MISSING,
                         "missing transfer/use",
                     )
                 )
@@ -94,31 +105,32 @@ def backward_trace(session_id=None, meal_id=None):
             for use in uses:
                 lot = use.lot
                 code, lprov = lot_label(lot)
-                prov = use.provenance if use.provenance != "CONFIRMED" else lprov
-                if b.entered_late and prov == "CONFIRMED":
-                    prov = "PROBABLE"
+                prov = use.provenance if use.provenance != Provenance.CONFIRMED else lprov
+                if b.entered_late and prov == Provenance.CONFIRMED:
+                    prov = Provenance.PROBABLE
                 hops.append(_hop(("lot", lot.pk, code), prov, use.basis or "batch use"))
                 dl = lot.delivery_lines.select_related("delivery", "delivery__supplier").first()
                 if dl is None:
                     hops.append(
                         _hop(
                             ("gap", lot.pk, f"lot {code} has no delivery"),
-                            "MISSING",
+                            Provenance.MISSING,
                             "no delivery line",
                         )
                     )
                 else:
                     d = dl.delivery
                     cprov = (
-                        "CONFLICTING"
-                        if dl.resolution == "UNRESOLVED" or d.state == "DUPLICATE_FLAGGED"
-                        else "CONFIRMED"
+                        Provenance.CONFLICTING
+                        if dl.resolution == "UNRESOLVED"
+                        or d.state == DeliveryState.DUPLICATE_FLAGGED
+                        else Provenance.CONFIRMED
                     )
                     hops.append(_hop(("delivery", d.pk, str(d)), cprov, f"invoice {d.invoice_ref}"))
                     hops.append(
                         _hop(
                             ("supplier", d.supplier.pk, d.supplier.canonical_name),
-                            "CONFIRMED",
+                            Provenance.CONFIRMED,
                             "delivery source",
                         )
                     )
@@ -132,5 +144,5 @@ def exposure_scope(lot_id):
     return {
         "sessions": sessions,
         "hop_count": len(hops),
-        "has_gaps": any(h["provenance"] in ("MISSING", "UNCERTAIN", "CONFLICTING") for h in hops),
+        "has_gaps": any(h["provenance"] in GAP_STATES for h in hops),
     }

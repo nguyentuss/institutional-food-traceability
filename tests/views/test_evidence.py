@@ -4,30 +4,30 @@ import re
 
 import pytest
 
-from tests.conftest import login
-
 
 def _without_csrf(content):
     return re.sub(rb'name="csrfmiddlewaretoken" value="[^"]+"', b"", content)
 
 
 @pytest.mark.django_db
-def test_dossier_reproducible_and_missing(client, seeded):
-    from django.contrib.auth.models import User
+def test_dossier_reproducible_and_missing(client_for, seeded):
+    from django.contrib.auth import get_user_model
 
     from kitchentrace.incidents.models import Incident
 
     inc = Incident.objects.first()
-    u = User.objects.get(username="demo_food_service_manager")
-    c = login(client, u)
+    u = get_user_model().objects.get(username="demo_food_service_manager")
+    c = client_for(u)
     r1 = c.get(f"/incidents/{inc.pk}/report/")
     r2 = c.get(f"/incidents/{inc.pk}/report/")
-    assert r1.status_code == 200 and _without_csrf(r1.content) == _without_csrf(r2.content)
+    assert r1.status_code == 200
+    assert _without_csrf(r1.content) == _without_csrf(r2.content)
     # seeded gaps render explicit MISSING
     assert b"MISSING" in r1.content
     # CSV edges
     r3 = c.get(f"/incidents/{inc.pk}/report/?format=csv")
-    assert r3.status_code == 200 and b"provenance" in r3.content
+    assert r3.status_code == 200
+    assert b"provenance" in r3.content
 
 
 @pytest.mark.django_db

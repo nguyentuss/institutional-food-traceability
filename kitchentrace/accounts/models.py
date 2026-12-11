@@ -1,20 +1,12 @@
 from django.conf import settings
+from django.contrib.auth.models import AbstractUser
 from django.db import models
 
-from kitchentrace.core.literals import ROLES
+from kitchentrace.core.enums import Role
 
 
-class OrgQuerySet(models.QuerySet):
-    def for_org(self, org):
-        return self.filter(org=org)
-
-
-class OrgManager(models.Manager):
-    def get_queryset(self):
-        return OrgQuerySet(self.model, using=self._db)
-
-    def for_org(self, org):
-        return self.get_queryset().for_org(org)
+class User(AbstractUser):
+    pass
 
 
 class Organization(models.Model):
@@ -26,15 +18,11 @@ class Organization(models.Model):
 
 
 class Membership(models.Model):
-    ROLE_CHOICES = [(r, r) for r in ROLES]
-    user = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="memberships"
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="membership"
     )
-    org = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="memberships")
-    role = models.CharField(max_length=32, choices=ROLE_CHOICES)
-
-    class Meta:
-        unique_together = [("user", "org")]
+    org = models.ForeignKey(Organization, on_delete=models.PROTECT, related_name="memberships")
+    role = models.CharField(max_length=32, choices=Role.choices)
 
     def __str__(self):
         return f"{self.user}@{self.org}:{self.role}"

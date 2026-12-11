@@ -7,7 +7,7 @@
 <td class="primary">{{ d.supplier }}</td>
 <td class="meta num">{{ d.received_at|date:"d/m H:i" }}</td>
 <td class="num">{{ d.invoice_ref|default:"—" }}</td>
-<td>{% if d.state == "DUPLICATE_FLAGGED" %}<span class="st st-UNCERTAIN">Trùng phiếu — cần xác nhận</span>{% else %}Đã nhận{% endif %}</td>
+<td>{% if d.state == DeliveryState.DUPLICATE_FLAGGED %}<span class="st st-UNCERTAIN">Trùng phiếu — cần xác nhận</span>{% else %}Đã nhận{% endif %}</td>
 </tr>{% endfor %}</tbody></table>
 {% else %}
 <div class="empty"><p><strong>Chưa có phiếu giao nào hôm nay.</strong></p><p><a class="btn-big" href="/receiving/new/">Nhập phiếu đầu tiên</a></p></div>

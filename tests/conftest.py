@@ -1,43 +1,45 @@
 import pytest
-from django.contrib.auth.models import User
+from django.core.management import call_command
 
-from kitchentrace.accounts.models import Membership, Organization
+from kitchentrace.accounts.models import Organization
+from tests.factories import MembershipFactory, OrganizationFactory, UserFactory
 
 
 @pytest.fixture
 def org(db):
-    return Organization.objects.create(name="Test Org")
+    return OrganizationFactory(name="Test Org")
 
 
 @pytest.fixture
-def users(db, org):
-    out = {}
-    for r in [
-        "KITCHEN_STAFF",
-        "STOREKEEPER",
-        "SITE_MANAGER",
-        "FOOD_SERVICE_MANAGER",
-        "INCIDENT_MANAGER",
-        "AUTHORITY_READONLY",
-        "ORG_ADMIN",
-    ]:
-        u = User.objects.create_user(username=f"t_{r.lower()}", password="TestPass123!")
-        Membership.objects.create(user=u, org=org, role=r)
-        out[r] = u
-    return out
+def other_org(db):
+    return OrganizationFactory(name="Other Org")
+
+
+@pytest.fixture
+def member(db, org):
+    """Returns make(role, org=org) -> User with a membership."""
+
+    def make(role, org=org):
+        user = UserFactory()
+        MembershipFactory(user=user, org=org, role=role)
+        return user
+
+    return make
+
+
+@pytest.fixture
+def client_for(client):
+    """Returns login(user) -> a test client with that user."""
+
+    def login(user):
+        client.force_login(user)
+        return client
+
+    return login
 
 
 @pytest.fixture
 def seeded(db):
-    from django.core.management import call_command
-
     call_command("seed_demo", seed=42)
     call_command("seed_incident")
-    from kitchentrace.accounts.models import Organization
-
     return Organization.objects.get(name="An Phát Catering")
-
-
-def login(client, user):
-    client.force_login(user)
-    return client

@@ -1,6 +1,7 @@
 from django.shortcuts import get_object_or_404, render
 
 from kitchentrace.accounts.decorators import require
+from kitchentrace.core.enums import DeliveryState, HoldState, IncidentState
 from kitchentrace.operations.models import Lot, Meal, ServingSession
 
 
@@ -25,19 +26,15 @@ def home(request):
         today = timezone.now().date()
         active = (
             Incident.objects.for_org(org)
-            .exclude(state__in=("RESOLVED", "DOCUMENTED", "FALSE_ALARM"))
+            .filter(state__in=IncidentState.ACTIVE)
             .order_by("-reported_at")[:5]
         )
         overdue = [
             h
-            for h in HoldAction.objects.for_org(org).exclude(state__in=("CONFIRMED", "RESOLVED"))[
-                :50
-            ]
+            for h in HoldAction.objects.for_org(org).filter(state__in=HoldState.OPEN)[:50]
             if h.is_overdue()
         ]
-        open_holds = (
-            HoldAction.objects.for_org(org).exclude(state__in=("CONFIRMED", "RESOLVED")).count()
-        )
+        open_holds = HoldAction.objects.for_org(org).filter(state__in=HoldState.OPEN).count()
         exc = {
             "Lô thiếu mã": Lot.objects.for_org(org).filter(external_code__isnull=True).count(),
             "Mẫu chưa liên kết": RetainedSample.objects.for_org(org)
@@ -47,10 +44,12 @@ def home(request):
             .filter(session__isnull=True)
             .exclude(batch__isnull=True)
             .count(),
-            "Xung đột số lượng": DeliveryLine.objects.filter(
-                delivery__org=org, resolution="UNRESOLVED"
-            ).count(),
-            "Trùng phiếu": Delivery.objects.for_org(org).filter(state="DUPLICATE_FLAGGED").count(),
+            "Xung đột số lượng": DeliveryLine.objects.for_org(org)
+            .filter(resolution="UNRESOLVED")
+            .count(),
+            "Trùng phiếu": Delivery.objects.for_org(org)
+            .filter(state=DeliveryState.DUPLICATE_FLAGGED)
+            .count(),
             "Lệch headcount": ServingSession.objects.for_org(org)
             .filter(headcount_mismatch=True)
             .count(),
@@ -135,7 +134,7 @@ def explorer(request):
 
         inc = (
             Incident.objects.for_org(org)
-            .exclude(state__in=("DOCUMENTED", "FALSE_ALARM"))
+            .exclude(state__in=(IncidentState.DOCUMENTED, IncidentState.FALSE_ALARM))
             .order_by("-reported_at")
             .first()
         )

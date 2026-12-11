@@ -35,8 +35,8 @@ p{margin:0 0 var(--s3);max-width:70ch}
 .hd{display:inline-block;font-size:.78rem;font-weight:600;padding:.1rem .55rem;border-radius:var(--r-sm);
   background:var(--surface);border:1px solid #9aa3ab;color:var(--ink);white-space:nowrap}
 .hd-CONFIRMED,.hd-RESOLVED{border-color:var(--acc);color:var(--acc-dark)}
-.hd-ESCALATED,.hd-BLOCKED{border-color:var(--conf);color:var(--conf);border-width:2px}
-.hd-ASSIGNED,.hd-IN_PROGRESS{border-color:var(--acc);color:var(--acc-dark);border-style:dashed}
+.hd-ESCALATED{border-color:var(--conf);color:var(--conf);border-width:2px}
+.hd-ASSIGNED{border-color:var(--acc);color:var(--acc-dark);border-style:dashed}
 .topbar{background:var(--acc-dark);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 1px 0 rgba(0,0,0,.2)}
 .topbar-inner{max-width:1080px;margin:0 auto;padding:0 var(--s4);display:flex;align-items:center;gap:var(--s1);flex-wrap:wrap;min-height:56px}
 .brand{color:#fff;text-decoration:none;font-weight:700;font-size:1rem;margin-right:var(--s3);padding:var(--s2) 0}
@@ -184,7 +184,7 @@ footer.pagefoot{max-width:1080px;margin:0 auto;padding:var(--s4);color:var(--mut
 <span class="navgroup">
 <a class="nav" href="/" {% if p == "/" %}aria-current="page"{% endif %}>Tổng quan</a>
 </span>
-{% if role != "AUTHORITY_READONLY" %}
+{% if role != Role.AUTHORITY_READONLY %}
 <span class="navgroup" aria-label="Vận hành">
 <a class="nav" href="/receiving/" {% if p|slice:":11" == "/receiving/" %}aria-current="page"{% endif %}>Tiếp nhận</a>
 <a class="nav" href="/batches/" {% if p|slice:":9" == "/batches/" %}aria-current="page"{% endif %}>Chế biến</a>
@@ -194,7 +194,7 @@ footer.pagefoot{max-width:1080px;margin:0 auto;padding:var(--s4);color:var(--mut
 {% endif %}
 <span class="navgroup" aria-label="Truy vết">
 <a class="nav" href="/trace/" {% if p == "/trace/" %}aria-current="page"{% endif %}>Explorer</a>
-{% if role == "STOREKEEPER" or role == "SITE_MANAGER" or role == "FOOD_SERVICE_MANAGER" or role == "INCIDENT_MANAGER" or role == "ORG_ADMIN" %}
+{% if role == Role.STOREKEEPER or role == Role.SITE_MANAGER or role == Role.FOOD_SERVICE_MANAGER or role == Role.INCIDENT_MANAGER or role == Role.ORG_ADMIN %}
 <a class="nav" href="/exceptions/" {% if p|slice:":12" == "/exceptions/" %}aria-current="page"{% endif %}>Ngoại lệ</a>
 {% endif %}
 </span>
@@ -203,7 +203,7 @@ footer.pagefoot{max-width:1080px;margin:0 auto;padding:var(--s4);color:var(--mut
 </span>
 <span class="navgroup" aria-label="Hồ sơ">
 <a class="nav" href="/evidence/" {% if p|slice:":10" == "/evidence/" %}aria-current="page"{% endif %}>Minh chứng</a>
-{% if role == "SITE_MANAGER" or role == "FOOD_SERVICE_MANAGER" or role == "INCIDENT_MANAGER" or role == "AUTHORITY_READONLY" or role == "ORG_ADMIN" %}
+{% if role == Role.SITE_MANAGER or role == Role.FOOD_SERVICE_MANAGER or role == Role.INCIDENT_MANAGER or role == Role.AUTHORITY_READONLY or role == Role.ORG_ADMIN %}
 <a class="nav" href="/audit/" {% if p|slice:":7" == "/audit/" %}aria-current="page"{% endif %}>Nhật ký</a>
 {% endif %}
 </span>

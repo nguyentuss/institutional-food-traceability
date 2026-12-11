@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block title %}Chuyển trạng thái{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Sự cố · {{ inc.state }}</p><h1>Chuyển trạng thái</h1></div></div>
+<div class="pagehead"><div><p class="eyebrow">Sự cố · {{ inc.get_state_display }}</p><h1>Chuyển trạng thái</h1></div></div>
 <p class="statusline">Mỗi bước chuyển đều kiểm tra điều kiện + ghi nhật ký. Thiếu minh chứng thì bị chặn — đó là chủ ý.</p>
 <form method="post">{% csrf_token %}
 <fieldset><legend>Bước tiếp theo</legend>

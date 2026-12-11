@@ -9,7 +9,7 @@
 <td>{% if s.batch %}{{ s.batch }}{% else %}<span class="st st-MISSING">Chưa gắn mẻ</span>{% endif %}</td>
 <td>{% if s.session %}{{ s.session }}{% else %}<span class="st st-MISSING">Chưa gắn buổi</span>{% endif %}</td>
 <td class="num">{{ s.storage_slot|default:"—" }}</td>
-<td>{% load kitchen %}<span class="st st-{{ s.verification_state }}">{{ s.verification_state|prov }}</span></td>
+<td>{% load kitchen %}<span class="st st-{{ s.provenance }}">{{ s.provenance|prov }}</span></td>
 </tr>{% endfor %}</tbody></table>
 {% else %}
 <div class="empty"><p><strong>Chưa có mẫu nào.</strong></p><p><a class="btn-big" href="/samples/new/">Lưu mẫu đầu tiên</a></p></div>

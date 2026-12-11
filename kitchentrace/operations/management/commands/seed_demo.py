@@ -4,11 +4,12 @@ import random
 from datetime import timedelta
 from decimal import Decimal
 
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from kitchentrace.accounts.models import Membership, Organization
+from kitchentrace.core.enums import DeliveryState, Provenance, Role
 from kitchentrace.operations.models import (
     BatchLotUse,
     Delivery,
@@ -37,20 +38,21 @@ class Command(BaseCommand):
         seed = opts["seed"]
         rng = random.Random(seed)
         now = timezone.now()
+        user_model = get_user_model()
         org, _ = Organization.objects.get_or_create(name="An Phát Catering")
         # users per role
         roles = [
-            "KITCHEN_STAFF",
-            "STOREKEEPER",
-            "SITE_MANAGER",
-            "FOOD_SERVICE_MANAGER",
-            "INCIDENT_MANAGER",
-            "AUTHORITY_READONLY",
-            "ORG_ADMIN",
+            Role.KITCHEN_STAFF,
+            Role.STOREKEEPER,
+            Role.SITE_MANAGER,
+            Role.FOOD_SERVICE_MANAGER,
+            Role.INCIDENT_MANAGER,
+            Role.AUTHORITY_READONLY,
+            Role.ORG_ADMIN,
         ]
         users = {}
         for r in roles:
-            u, _ = User.objects.get_or_create(username=f"demo_{r.lower()}")
+            u, _ = user_model.objects.get_or_create(username=f"demo_{r.lower()}")
             u.set_password("DemoPass123!")
             u.save()
             Membership.objects.get_or_create(user=u, org=org, defaults={"role": r})
@@ -103,7 +105,7 @@ class Command(BaseCommand):
             org=org,
             supplier=pork_sup,
             received_at=now - timedelta(days=1, hours=3),
-            receiver=users["KITCHEN_STAFF"],
+            receiver=users[Role.KITCHEN_STAFF],
             invoice_ref="HD-0610-HP",
         )
         DeliveryLine.objects.create(
@@ -113,7 +115,7 @@ class Command(BaseCommand):
             org=org,
             supplier=greens_sup,
             received_at=now - timedelta(days=1, hours=2),
-            receiver=users["KITCHEN_STAFF"],
+            receiver=users[Role.KITCHEN_STAFF],
             invoice_ref="HD-0610-X",
         )
         DeliveryLine.objects.create(
@@ -138,7 +140,7 @@ class Command(BaseCommand):
                 org=org,
                 supplier=s,
                 received_at=now - timedelta(days=rng.randint(0, 6), hours=rng.randint(0, 10)),
-                receiver=users["STOREKEEPER"],
+                receiver=users[Role.STOREKEEPER],
                 invoice_ref=f"HD-{seed}-{i:04d}",
             )
             line = DeliveryLine.objects.create(
@@ -157,9 +159,9 @@ class Command(BaseCommand):
             org=org,
             supplier=pork_sup,
             received_at=d0.received_at,
-            receiver=users["KITCHEN_STAFF"],
+            receiver=users[Role.KITCHEN_STAFF],
             invoice_ref="HD-0610-HP-DUP",
-            state="DUPLICATE_FLAGGED",
+            state=DeliveryState.DUPLICATE_FLAGGED,
             duplicate_of=d0,
             resolution="UNRESOLVED",
         )
@@ -172,13 +174,13 @@ class Command(BaseCommand):
             dish="B-0610-THIT (thịt kho)",
             kitchen="Bếp trung tâm",
             started_at=now - timedelta(days=1, hours=1),
-            cook=users["KITCHEN_STAFF"],
+            cook=users[Role.KITCHEN_STAFF],
         )
         BatchLotUse.objects.create(
             batch=b_pork,
             lot=pork_lot,
             qty_used=Decimal("25"),
-            provenance="CONFIRMED",
+            provenance=Provenance.CONFIRMED,
             basis="entered at prep",
         )
         b_soup = PreparationBatch.objects.create(
@@ -186,13 +188,13 @@ class Command(BaseCommand):
             dish="B-0610-CANH (canh cải)",
             kitchen="Bếp trung tâm",
             started_at=now - timedelta(days=1),
-            cook=users["KITCHEN_STAFF"],
+            cook=users[Role.KITCHEN_STAFF],
         )
         BatchLotUse.objects.create(
             batch=b_soup,
             lot=greens_lot,
             qty_used=Decimal("20"),
-            provenance="CONFIRMED",
+            provenance=Provenance.CONFIRMED,
             basis="entered at prep",
         )
         all_lots = list(Lot.objects.filter(org=org))
@@ -202,14 +204,18 @@ class Command(BaseCommand):
                 dish=f"Món {i:02d}",
                 kitchen="Bếp trung tâm",
                 started_at=now - timedelta(days=rng.randint(0, 6), hours=rng.randint(0, 12)),
-                cook=users["KITCHEN_STAFF"],
+                cook=users[Role.KITCHEN_STAFF],
                 entered_late=(i == 7),
             )
             for lot in rng.sample(all_lots, k=rng.randint(1, 3)):
                 prov = (
-                    "PROBABLE"
+                    Provenance.PROBABLE
                     if (i == 7)
-                    else ("UNCERTAIN" if (i == 9 and lot == all_lots[0]) else "CONFIRMED")
+                    else (
+                        Provenance.UNCERTAIN
+                        if (i == 9 and lot == all_lots[0])
+                        else Provenance.CONFIRMED
+                    )
                 )
                 BatchLotUse.objects.get_or_create(
                     batch=b,
@@ -226,7 +232,7 @@ class Command(BaseCommand):
             dish="Món mất liên kết",
             kitchen="Bếp trung tâm",
             started_at=now - timedelta(days=2),
-            cook=users["KITCHEN_STAFF"],
+            cook=users[Role.KITCHEN_STAFF],
             notes="missing transfer",
         )
         # --- meals 12+ (anchor: lunch S1/S2 share pork; night holdover reuses pork batch) ---
@@ -311,18 +317,18 @@ class Command(BaseCommand):
             meal=lunch1,
             batch=b_pork,
             session=s1,
-            keeper=users["KITCHEN_STAFF"],
+            keeper=users[Role.KITCHEN_STAFF],
             storage_slot="T1-01",
-            verification_state="CONFIRMED",
+            provenance=Provenance.CONFIRMED,
         )
         RetainedSample.objects.create(
             org=org,
             meal=lunch1,
             batch=None,
             session=None,
-            keeper=users["KITCHEN_STAFF"],
+            keeper=users[Role.KITCHEN_STAFF],
             storage_slot="T1-99",
-            verification_state="UNCERTAIN",
+            provenance=Provenance.UNCERTAIN,
         )
         for i in range(5):
             m = rng.choice(meals)
@@ -330,8 +336,8 @@ class Command(BaseCommand):
                 org=org,
                 meal=m,
                 storage_slot=f"T{i}",
-                keeper=users["KITCHEN_STAFF"],
-                verification_state="UNCERTAIN",
+                keeper=users[Role.KITCHEN_STAFF],
+                provenance=Provenance.UNCERTAIN,
             )
         self.stdout.write(
             self.style.SUCCESS(

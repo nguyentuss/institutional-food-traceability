@@ -3,7 +3,7 @@ from pathlib import Path
 
 from django.urls import reverse
 
-ROOT = Path(__file__).resolve().parent.parent
+ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 def _load_tool():

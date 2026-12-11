@@ -13,20 +13,14 @@ def test_provenance_transitions():
         "CONFIRMED",
         {"author": "a", "event_time": 1, "entry_time": 1, "artifact_ref": "r"},
     )
-    try:
+    with pytest.raises(pv.ProvenanceError):
         pv.check_transition(
             "OUTDATED",
             "CONFIRMED",
             {"author": "a", "event_time": 1, "entry_time": 1, "artifact_ref": "r"},
         )
-        assert False, "should reject"
-    except pv.ProvenanceError:
-        pass
-    try:
+    with pytest.raises(pv.ProvenanceError):
         pv.check_transition(None, "CONFIRMED", {"author": "a"})
-        assert False, "missing fields"
-    except pv.ProvenanceError:
-        pass
 
 
 @pytest.mark.django_db
@@ -53,13 +47,11 @@ def test_forward_backward_correct(seeded):
 
 
 @pytest.mark.django_db
-def test_exceptions_surface(client, seeded):
-    from django.contrib.auth.models import User
+def test_exceptions_surface(client_for, seeded):
+    from django.contrib.auth import get_user_model
 
-    from tests.conftest import login
-
-    u = User.objects.get(username="demo_incident_manager")
-    c = login(client, u)
+    u = get_user_model().objects.get(username="demo_incident_manager")
+    c = client_for(u)
     r = c.get("/exceptions/")
     html = r.content.decode()
     for section in [

@@ -8,8 +8,8 @@
 <section class="block attn" aria-label="Cần chú ý ngay">
 <h2>Cần chú ý ngay</h2>
 <ul>
-{% for i in incidents %}<li><a href="/incidents/{{ i.pk }}/"><strong>{{ i.title }}</strong></a> — {{ i.state }} · <span class="num">{{ i.case_count }} ca</span></li>{% endfor %}
-{% for h in overdue_holds %}<li>Lệnh giữ quá hạn: <a href="/incidents/{{ h.incident.pk }}/holds/">{{ h.scope_text|default:h.scope_type }}</a> [{{ h.state }}]</li>{% endfor %}
+{% for i in incidents %}<li><a href="/incidents/{{ i.pk }}/"><strong>{{ i.title }}</strong></a> — {{ i.get_state_display }} · <span class="num">{{ i.case_count }} ca</span></li>{% endfor %}
+{% for h in overdue_holds %}<li>Lệnh giữ quá hạn: <a href="/incidents/{{ h.incident.pk }}/holds/">{{ h.scope_text|default:h.scope_type }}</a> [{{ h.get_state_display }}]</li>{% endfor %}
 </ul>
 </section>
 {% endif %}
@@ -34,7 +34,7 @@
 <section class="block {% if exc_total %}attn calmer{% endif %}" aria-label="Ngoại lệ">
 <h2>Ngoại lệ chưa xử lý ({{ exc_total }})</h2>
 {% if exc_total %}
-{% with role=request.membership.role %}<ul>{% for k,v in exc.items %}{% if v %}<li>{% if role == "STOREKEEPER" or role == "SITE_MANAGER" or role == "FOOD_SERVICE_MANAGER" or role == "INCIDENT_MANAGER" or role == "ORG_ADMIN" %}<a href="/exceptions/">{{ k }}</a>{% else %}{{ k }}{% endif %} — <span class="num">{{ v }}</span></li>{% endif %}{% endfor %}</ul>{% endwith %}
+{% with role=request.membership.role %}<ul>{% for k,v in exc.items %}{% if v %}<li>{% if role == Role.STOREKEEPER or role == Role.SITE_MANAGER or role == Role.FOOD_SERVICE_MANAGER or role == Role.INCIDENT_MANAGER or role == Role.ORG_ADMIN %}<a href="/exceptions/">{{ k }}</a>{% else %}{{ k }}{% endif %} — <span class="num">{{ v }}</span></li>{% endif %}{% endfor %}</ul>{% endwith %}
 {% else %}<div class="empty">Không có ngoại lệ tồn đọng. Mọi liên kết đều rõ ràng.</div>{% endif %}
 <div role="img" aria-label="Sức khỏe truy vết: các nhóm ngoại lệ theo số lượng">
 {% for k,v in exc.items %}<div class="healthbar{% if v %} warn{% endif %}"><span>{{ k }}</span><span class="bar"><i style="width:{% if exc_total %}{% widthratio v exc_total 100 %}{% else %}0{% endif %}%"></i></span><b class="num">{{ v }}</b></div>{% endfor %}

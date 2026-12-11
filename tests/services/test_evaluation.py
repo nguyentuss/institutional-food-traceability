@@ -2,6 +2,8 @@
 
 import pytest
 
+from kitchentrace.core.wording import BANNED_PHRASES
+
 
 @pytest.mark.django_db
 def test_seed_trace_matches_ground_truth(seeded):
@@ -10,9 +12,10 @@ def test_seed_trace_matches_ground_truth(seeded):
 
     pork = Lot.objects.get(proxy_code="LOT-HP-0610-A")
     s1 = ServingSession.objects.get(roster_ref="R-D1")
-    gt = set(s.pk for b in pork.batches.all() for m in b.meals.all() for s in m.sessions.all())
+    gt = {s.pk for b in pork.batches.all() for m in b.meals.all() for s in m.sessions.all()}
     found = {h["node"][1] for h in forward_trace(pork.pk) if h["node"][0] == "session"}
-    assert gt <= found and s1.pk in found
+    assert gt <= found
+    assert s1.pk in found
     back_lots = {h["node"][1] for h in backward_trace(session_id=s1.pk) if h["node"][0] == "lot"}
     assert pork.pk in back_lots
 
@@ -37,13 +40,12 @@ def test_evaluation_command_outputs_scores(seeded, capsys):
 def test_banned_phrasing_absent():
     import pathlib
 
-    bad = ["contaminated", "safe to eat", "food poisoning confirmed", "guilty"]
     hits = []
     for p in list(pathlib.Path("templates").rglob("*.html")) + list(
         pathlib.Path("operations").rglob("*.py")
     ):
         t = p.read_text(encoding="utf-8", errors="ignore").lower()
-        for b in bad:
+        for b in BANNED_PHRASES:
             if b in t:
                 hits.append(f"{p}:{b}")
     assert not hits, hits

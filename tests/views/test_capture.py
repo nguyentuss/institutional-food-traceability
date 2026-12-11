@@ -2,18 +2,18 @@
 
 import pytest
 
+from kitchentrace.core.enums import Role
 from kitchentrace.operations.models import Lot, Meal, Product, ServingLocation, Supplier
-from tests.conftest import login
 
 
 @pytest.mark.django_db
-def test_batch_session_sample(client, org, users):
+def test_batch_session_sample(org, member, client_for):
     s = Supplier.objects.create(org=org, canonical_name="S")
     p = Product.objects.create(org=org, name="P")
     lots = [
         Lot.objects.create(org=org, supplier=s, product=p, proxy_code=f"PX-{i}") for i in range(3)
     ]
-    c = login(client, users["KITCHEN_STAFF"])
+    c = client_for(member(Role.KITCHEN_STAFF))
     r = c.post(
         "/batches/new/",
         {"dish": "Canh", "kitchen": "Bếp", "lot_ids": ",".join(str(lot.pk) for lot in lots)},
@@ -29,7 +29,8 @@ def test_batch_session_sample(client, org, users):
         {"dish": "Trễ", "kitchen": "B", "lot_ids": str(lots[0].pk), "entered_late": "on"},
     )
     b2 = PreparationBatch.objects.get(org=org, dish="Trễ")
-    assert b2.entered_late and b2.lot_uses.first().provenance == "PROBABLE"
+    assert b2.entered_late
+    assert b2.lot_uses.first().provenance == "PROBABLE"
     # session binds 2 meals + headcount mismatch flagged
     loc = ServingLocation.objects.create(org=org, name="L1")
     m1 = Meal.objects.create(org=org, name="M1")
@@ -49,7 +50,8 @@ def test_batch_session_sample(client, org, users):
     from kitchentrace.operations.models import ServingSession
 
     sess = ServingSession.objects.get(org=org, roster_ref="R-1")
-    assert sess.headcount_mismatch and sess.meals.count() == 2
+    assert sess.headcount_mismatch
+    assert sess.meals.count() == 2
     # unlinked sample -> exception queue
     c.post("/samples/new/", {"meal": m1.pk, "storage_slot": "T9"})
     from kitchentrace.operations.models import RetainedSample

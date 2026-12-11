@@ -2,19 +2,17 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
-from kitchentrace.accounts.models import Organization, OrgManager
-from kitchentrace.core.literals import EVIDENCE_KINDS, PROVENANCE
+from kitchentrace.core.enums import EvidenceKind, Provenance
+from kitchentrace.core.models import TenantModel
 
 
-class EvidenceItem(models.Model):
-    objects = OrgManager()
-    org = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="evidence")
+class EvidenceItem(TenantModel):
     source = models.CharField(max_length=200, default="")
     uploader = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True
     )
     timestamp = models.DateTimeField(default=timezone.now)
-    kind = models.CharField(max_length=20, choices=[(k, k) for k in EVIDENCE_KINDS])
+    kind = models.CharField(max_length=20, choices=EvidenceKind.choices)
     delivery = models.ForeignKey(
         "operations.Delivery", on_delete=models.SET_NULL, null=True, blank=True
     )
@@ -36,17 +34,15 @@ class EvidenceItem(models.Model):
     )
     file = models.FileField(upload_to="evidence/", null=True, blank=True)
     note = models.TextField(blank=True)
-    verification_status = models.CharField(
-        max_length=20, choices=[(p, p) for p in PROVENANCE], default="UNCERTAIN"
+    provenance = models.CharField(
+        max_length=20, choices=Provenance.choices, default=Provenance.UNCERTAIN
     )
     supersedes = models.ForeignKey(
         "self", on_delete=models.SET_NULL, null=True, blank=True, related_name="superseded_by"
     )
 
 
-class AuditEntry(models.Model):
-    objects = OrgManager()
-    org = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="audit")
+class AuditEntry(TenantModel):
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True
     )

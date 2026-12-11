@@ -4,8 +4,10 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from kitchentrace.accounts.decorators import require
+from kitchentrace.core.enums import EvidenceKind
 from kitchentrace.evidence.models import AuditEntry, EvidenceItem
 from kitchentrace.incidents.models import Incident
+from kitchentrace.lineage.provenance import GAP_STATES
 
 
 @require("evidence.view")
@@ -21,7 +23,7 @@ def evidence_list(request):
 @require("evidence.create")
 def evidence_new(request):
     if request.method == "POST":
-        kind = request.POST.get("kind", "NOTE")
+        kind = request.POST.get("kind", EvidenceKind.NOTE)
         inc = None
         if request.POST.get("incident"):
             try:
@@ -62,7 +64,7 @@ def dossier(request, pk):
             hops = forward_trace(inc.suspect_lot_id)
         except Exception:
             hops = []
-    unresolved = [h for h in hops if h["provenance"] in ("MISSING", "UNCERTAIN", "CONFLICTING")]
+    unresolved = [h for h in hops if h["provenance"] in GAP_STATES]
     sessions = sorted({h["node"][2] for h in hops if h["node"][0] == "session"})
     hold_states = {}
     for h in inc.holds.all():

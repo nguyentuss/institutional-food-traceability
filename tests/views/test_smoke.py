@@ -1,5 +1,5 @@
 import pytest
-from django.contrib.auth.models import User
+from django.contrib.auth import get_user_model
 from django.test import Client
 from django.urls import reverse
 
@@ -67,7 +67,7 @@ def _urls(org):
 
 @pytest.mark.parametrize("role", ROLES)
 def test_pages_render_for_role(seeded, role):
-    user = User.objects.get(username=f"demo_{role.lower()}")
+    user = get_user_model().objects.get(username=f"demo_{role.lower()}")
     assert Membership.objects.get(user=user).role == role
     client = Client()
     client.force_login(user)
@@ -93,7 +93,7 @@ def test_anonymous_user_goes_to_login(seeded):
 
 
 def test_logout_needs_post(seeded):
-    user = User.objects.get(username="demo_org_admin")
+    user = get_user_model().objects.get(username="demo_org_admin")
     client = Client()
     client.force_login(user)
     assert client.get(reverse("logout")).status_code == 405
@@ -105,6 +105,6 @@ def test_logout_needs_post(seeded):
 
 def test_menu_has_logout_form(seeded):
     client = Client()
-    client.force_login(User.objects.get(username="demo_org_admin"))
+    client.force_login(get_user_model().objects.get(username="demo_org_admin"))
     html = client.get(reverse("home")).content.decode()
     assert 'method="post" action="/accounts/logout/"' in html

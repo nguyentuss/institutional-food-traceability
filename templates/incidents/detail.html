@@ -1,21 +1,21 @@
 {% extends "base.html" %}{% block title %}{{ inc.title }}{% endblock %}
 {% block content %}
 {% with role=request.membership.role %}
-<div class="pagehead"><div><p class="eyebrow">Sự cố · {{ inc.state }}</p><h1>{{ inc.title }}</h1></div>
+<div class="pagehead"><div><p class="eyebrow">Sự cố · {{ inc.get_state_display }}</p><h1>{{ inc.title }}</h1></div>
 <div class="spacer"></div>
 <a class="btn" href="/incidents/{{ inc.pk }}/trace/">Truy vết</a>
-{% if role == "SITE_MANAGER" or role == "FOOD_SERVICE_MANAGER" or role == "INCIDENT_MANAGER" or role == "AUTHORITY_READONLY" or role == "ORG_ADMIN" %}<a class="btn btn-ghost" href="/incidents/{{ inc.pk }}/report/">Hồ sơ</a>{% endif %}</div>
+{% if role == Role.SITE_MANAGER or role == Role.FOOD_SERVICE_MANAGER or role == Role.INCIDENT_MANAGER or role == Role.AUTHORITY_READONLY or role == Role.ORG_ADMIN %}<a class="btn btn-ghost" href="/incidents/{{ inc.pk }}/report/">Hồ sơ</a>{% endif %}</div>
 <p class="statusline">Báo bởi {{ inc.reported_by|default:"?" }} · {{ inc.reported_at|date:"d/m/Y H:i" }} · <span class="num">{{ inc.case_count }} ca</span></p>
 
-{% if inc.state == "FALSE_ALARM" %}
+{% if inc.state == IncidentState.FALSE_ALARM %}
 <div class="alert ok">Kết luận báo động giả: {{ inc.false_alarm_reason|default:"(chưa ghi lý do)" }}</div>
 {% else %}
 <ol class="states" aria-label="Tiến trình xử lý">
-<li class="{% if inc.state != "REPORTED" %}done{% else %}now{% endif %}">Báo cáo</li>
-<li class="{% if inc.state == "UNDER_INVESTIGATION" %}now{% elif inc.state == "CONTAINED" or inc.state == "RESOLVED" or inc.state == "DOCUMENTED" %}done{% endif %}">Điều tra</li>
-<li class="{% if inc.state == "CONTAINED" %}now{% elif inc.state == "RESOLVED" or inc.state == "DOCUMENTED" %}done{% endif %}">Khoanh vùng</li>
-<li class="{% if inc.state == "RESOLVED" %}now{% elif inc.state == "DOCUMENTED" %}done{% endif %}">Giải quyết</li>
-<li class="{% if inc.state == "DOCUMENTED" %}now{% endif %}">Hồ sơ</li>
+<li class="{% if inc.state != IncidentState.REPORTED %}done{% else %}now{% endif %}">Báo cáo</li>
+<li class="{% if inc.state == IncidentState.UNDER_INVESTIGATION %}now{% elif inc.state == IncidentState.CONTAINED or inc.state == IncidentState.RESOLVED or inc.state == IncidentState.DOCUMENTED %}done{% endif %}">Điều tra</li>
+<li class="{% if inc.state == IncidentState.CONTAINED %}now{% elif inc.state == IncidentState.RESOLVED or inc.state == IncidentState.DOCUMENTED %}done{% endif %}">Khoanh vùng</li>
+<li class="{% if inc.state == IncidentState.RESOLVED %}now{% elif inc.state == IncidentState.DOCUMENTED %}done{% endif %}">Giải quyết</li>
+<li class="{% if inc.state == IncidentState.DOCUMENTED %}now{% endif %}">Hồ sơ</li>
 </ol>
 {% endif %}
 
@@ -30,18 +30,18 @@
 <span class="farrow" aria-hidden="true">→</span>
 <div class="flowstep hot"><span class="fk">Người phơi nhiễm</span><span class="fv num">≈ {{ scope.people }}</span></div>
 {% if scope.gaps %}<span class="st st-MISSING">{{ scope.gaps }} khoảng trống</span>{% endif %}
-{% if role == "INCIDENT_MANAGER" or role == "FOOD_SERVICE_MANAGER" or role == "ORG_ADMIN" %}<a class="btn" href="/incidents/{{ inc.pk }}/holds/new/">Đặt lệnh giữ</a>{% endif %}
+{% if role == Role.INCIDENT_MANAGER or role == Role.FOOD_SERVICE_MANAGER or role == Role.ORG_ADMIN %}<a class="btn" href="/incidents/{{ inc.pk }}/holds/new/">Đặt lệnh giữ</a>{% endif %}
 </section>
 
 <div class="cmdgrid">
 <section class="block" aria-label="Việc phải làm">
 <h2>Hành động <span class="num">({{ open_holds }} mở)</span></h2>
 <ul class="checklist">
-{% for h in holds %}<li><span class="box">{% if h.state == "CONFIRMED" or h.state == "RESOLVED" %}✓{% elif h.state == "ESCALATED" %}!{% else %}○{% endif %}</span>
-{{ h.scope_text|default:h.scope_type }} — <span class="hd hd-{{ h.state }}">{{ h.state }}</span>{% if h.deadline %} · hạn <span class="num">{{ h.deadline|date:"d/m H:i" }}</span>{% endif %}</li>
-{% empty %}<li>Chưa có lệnh giữ nào.{% if role == "INCIDENT_MANAGER" or role == "FOOD_SERVICE_MANAGER" or role == "ORG_ADMIN" %} <a href="/incidents/{{ inc.pk }}/holds/new/">Đặt lệnh giữ</a>{% endif %}</li>{% endfor %}
+{% for h in holds %}<li><span class="box">{% if h.state == HoldState.CONFIRMED or h.state == HoldState.RESOLVED %}✓{% elif h.state == HoldState.ESCALATED %}!{% else %}○{% endif %}</span>
+{{ h.scope_text|default:h.scope_type }} — <span class="hd hd-{{ h.state }}">{{ h.get_state_display }}</span>{% if h.deadline %} · hạn <span class="num">{{ h.deadline|date:"d/m H:i" }}</span>{% endif %}</li>
+{% empty %}<li>Chưa có lệnh giữ nào.{% if role == Role.INCIDENT_MANAGER or role == Role.FOOD_SERVICE_MANAGER or role == Role.ORG_ADMIN %} <a href="/incidents/{{ inc.pk }}/holds/new/">Đặt lệnh giữ</a>{% endif %}</li>{% endfor %}
 </ul>
-<p><a class="btn" href="/incidents/{{ inc.pk }}/holds/">Giữ hàng</a>{% if role == "INCIDENT_MANAGER" or role == "FOOD_SERVICE_MANAGER" or role == "ORG_ADMIN" %} <a class="btn btn-ghost" href="/incidents/{{ inc.pk }}/notify/">Thông báo</a>{% endif %}</p>
+<p><a class="btn" href="/incidents/{{ inc.pk }}/holds/">Giữ hàng</a>{% if role == Role.INCIDENT_MANAGER or role == Role.FOOD_SERVICE_MANAGER or role == Role.ORG_ADMIN %} <a class="btn btn-ghost" href="/incidents/{{ inc.pk }}/notify/">Thông báo</a>{% endif %}</p>
 </section>
 
 <section class="block" aria-label="Chưa rõ">
@@ -60,7 +60,7 @@
 <p>Mẫu lưu: {{ inc.sample_status|default:"chưa rõ (MISSING)" }}</p>
 {% if inc.cause %}<p>Nguyên nhân: {{ inc.cause }}</p>{% endif %}
 {% if inc.corrective_list %}<p>Khắc phục: {{ inc.corrective_list }}</p>{% endif %}
-{% if role == "INCIDENT_MANAGER" or role == "FOOD_SERVICE_MANAGER" or role == "ORG_ADMIN" %}<p><a href="/incidents/{{ inc.pk }}/transition/">Chuyển trạng thái →</a></p>{% endif %}
+{% if role == Role.INCIDENT_MANAGER or role == Role.FOOD_SERVICE_MANAGER or role == Role.ORG_ADMIN %}<p><a href="/incidents/{{ inc.pk }}/transition/">Chuyển trạng thái →</a></p>{% endif %}
 </section>
 
 <section class="block" aria-label="Thông báo đã gửi">
@@ -70,7 +70,7 @@
 
 <section class="block" aria-label="Minh chứng">
 <h2>Minh chứng</h2>
-<ul>{% for e in evidence %}<li><strong>{{ e.kind }}</strong> · {{ e.note|truncatechars:100 }} <span class="st st-{{ e.verification_status }}">{{ e.verification_status }}</span></li>{% empty %}<li>Chưa có minh chứng gắn vào vụ việc.</li>{% endfor %}</ul>
+<ul>{% for e in evidence %}<li><strong>{{ e.kind }}</strong> · {{ e.note|truncatechars:100 }} <span class="st st-{{ e.provenance }}">{{ e.provenance }}</span></li>{% empty %}<li>Chưa có minh chứng gắn vào vụ việc.</li>{% endfor %}</ul>
 </section>
 
 <section class="block" aria-label="Dòng thời gian">

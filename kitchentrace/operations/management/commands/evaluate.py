@@ -5,6 +5,7 @@ import time
 from django.core.management.base import BaseCommand
 
 from kitchentrace.accounts.models import Organization
+from kitchentrace.core.enums import DeliveryState, HoldState
 from kitchentrace.incidents.models import Incident
 from kitchentrace.lineage.engine import backward_trace, forward_trace
 from kitchentrace.operations.models import (
@@ -44,23 +45,23 @@ class Command(BaseCommand):
         defects = {
             "missing_lots": Lot.objects.filter(org=org, external_code__isnull=True).count(),
             "unlinked_samples": RetainedSample.objects.filter(org=org, batch__isnull=True).count(),
-            "conflicts": DeliveryLine.objects.filter(
-                delivery__org=org, resolution="UNRESOLVED"
+            "conflicts": DeliveryLine.objects.for_org(org).filter(resolution="UNRESOLVED").count(),
+            "dupes": Delivery.objects.filter(
+                org=org, state=DeliveryState.DUPLICATE_FLAGGED
             ).count(),
-            "dupes": Delivery.objects.filter(org=org, state="DUPLICATE_FLAGGED").count(),
             "mismatches": ServingSession.objects.filter(org=org, headcount_mismatch=True).count(),
             "late": PreparationBatch.objects.filter(org=org, entered_late=True).count(),
             "nobatch_meals": Meal.objects.filter(org=org, batches__isnull=True).count(),
         }
         detected = sum(1 for v in defects.values() if v > 0)
         # dossier reproducibility
-        from django.contrib.auth.models import User
+        from django.contrib.auth import get_user_model
         from django.test import RequestFactory
 
         from kitchentrace.accounts.models import Membership
         from kitchentrace.evidence.views import dossier
 
-        u = User.objects.get(username="demo_food_service_manager")
+        u = get_user_model().objects.get(username="demo_food_service_manager")
         rf = RequestFactory()
         inc = Incident.objects.filter(org=org).first()
 
@@ -83,10 +84,10 @@ class Command(BaseCommand):
             scope_type="LOT",
             scope_lot=pork,
             scope_text="pork proxy hold",
-            state="ASSIGNED",
+            state=HoldState.ASSIGNED,
         )
         h.evidence_note = "photo ack"
-        h.state = "CONFIRMED"
+        h.state = HoldState.CONFIRMED
         h.save()
         t_hold = time.perf_counter() - t1
         h.delete()

@@ -2,14 +2,14 @@
 
 import pytest
 
+from kitchentrace.core.enums import Role
 from kitchentrace.operations.models import Delivery, DeliveryLine, Supplier
-from tests.conftest import login
 
 
 @pytest.mark.django_db
-def test_delivery_with_proxy_and_rejection(client, org, users):
+def test_delivery_with_proxy_and_rejection(org, member, client_for):
     s = Supplier.objects.create(org=org, canonical_name="NCC Test")
-    c = login(client, users["KITCHEN_STAFF"])
+    c = client_for(member(Role.KITCHEN_STAFF))
     r = c.post(
         "/receiving/new/",
         {"supplier": s.pk, "invoice_ref": "HD-1", "lines_text": "Rau,10,kg\nCải,5,kg"},
@@ -18,7 +18,8 @@ def test_delivery_with_proxy_and_rejection(client, org, users):
     d = Delivery.objects.get(org=org, invoice_ref="HD-1")
     assert d.lines.count() == 2
     for line in d.lines.all():
-        assert line.lot is not None and line.lot.proxy_code  # NULL external legal -> proxy
+        assert line.lot is not None
+        assert line.lot.proxy_code  # NULL external legal -> proxy
         assert line.lot.external_code is None
     # rejection first-class
     line = d.lines.first()
@@ -29,16 +30,17 @@ def test_delivery_with_proxy_and_rejection(client, org, users):
 
 
 @pytest.mark.django_db
-def test_duplicate_warning_and_conflict(client, org, users):
+def test_duplicate_warning_and_conflict(org, member, client_for):
     s = Supplier.objects.create(org=org, canonical_name="NCC Dup")
-    c = login(client, users["KITCHEN_STAFF"])
+    c = client_for(member(Role.KITCHEN_STAFF))
     c.post("/receiving/new/", {"supplier": s.pk, "invoice_ref": "HD-A", "lines_text": "Gạo,10,kg"})
     c.post(
         "/receiving/new/",
         {"supplier": s.pk, "invoice_ref": "HD-A2", "lines_text": "Gạo,10,kg"},
     )
     d2 = Delivery.objects.filter(org=org, invoice_ref="HD-A2").first()
-    assert d2 is not None and d2.state == "DUPLICATE_FLAGGED"
+    assert d2 is not None
+    assert d2.state == "DUPLICATE_FLAGGED"
     # conflicting quantities preserved as two values
     l1 = Delivery.objects.get(org=org, invoice_ref="HD-A").lines.first()
     l1.resolution = "UNRESOLVED"

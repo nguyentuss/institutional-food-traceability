@@ -2,13 +2,31 @@ from django.conf import settings
 from django.db import models
 from django.utils import timezone
 
-from kitchentrace.accounts.models import Organization, OrgManager
-from kitchentrace.core.literals import PROVENANCE
+from kitchentrace.core.enums import DeliveryState, LotStatus, Provenance
+from kitchentrace.core.models import TenantModel
 
 
-class Supplier(models.Model):
-    objects = OrgManager()
-    org = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="suppliers")
+class DeliveryLineQuerySet(models.QuerySet):
+    def for_org(self, org):
+        return self.filter(delivery__org=org)
+
+
+class BatchLotUseQuerySet(models.QuerySet):
+    def for_org(self, org):
+        return self.filter(batch__org=org)
+
+
+class MealBatchQuerySet(models.QuerySet):
+    def for_org(self, org):
+        return self.filter(meal__org=org)
+
+
+class SessionMealQuerySet(models.QuerySet):
+    def for_org(self, org):
+        return self.filter(session__org=org)
+
+
+class Supplier(TenantModel):
     canonical_name = models.CharField(max_length=200)
     external_ids = models.JSONField(default=list, blank=True)
 
@@ -19,9 +37,7 @@ class Supplier(models.Model):
         return self.canonical_name
 
 
-class SupplierAlias(models.Model):
-    objects = OrgManager()
-    org = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="supplier_aliases")
+class SupplierAlias(TenantModel):
     supplier = models.ForeignKey(Supplier, on_delete=models.CASCADE, related_name="aliases")
     alias = models.CharField(max_length=200)
 
@@ -32,9 +48,7 @@ class SupplierAlias(models.Model):
         return f"{self.alias} -> {self.supplier}"
 
 
-class Product(models.Model):
-    objects = OrgManager()
-    org = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="products")
+class Product(TenantModel):
     name = models.CharField(max_length=200)
     unit_options = models.JSONField(default=list, blank=True)
 
@@ -45,22 +59,14 @@ class Product(models.Model):
         return self.name
 
 
-class Lot(models.Model):
-    objects = OrgManager()
-    STATUS = [
-        ("AVAILABLE", "AVAILABLE"),
-        ("HELD", "HELD"),
-        ("USED", "USED"),
-        ("DISCARDED", "DISCARDED"),
-    ]
-    org = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="lots")
+class Lot(TenantModel):
     supplier = models.ForeignKey(
         Supplier, on_delete=models.SET_NULL, null=True, blank=True, related_name="lots"
     )
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="lots")
     external_code = models.CharField(max_length=200, null=True, blank=True)
     proxy_code = models.CharField(max_length=200, null=True, blank=True)
-    status = models.CharField(max_length=20, choices=STATUS, default="AVAILABLE")
+    status = models.CharField(max_length=20, choices=LotStatus.choices, default=LotStatus.AVAILABLE)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def code(self):
@@ -73,17 +79,16 @@ class Lot(models.Model):
         return self.code()
 
 
-class Delivery(models.Model):
-    objects = OrgManager()
-    STATE = [("RECEIVED", "RECEIVED"), ("DUPLICATE_FLAGGED", "DUPLICATE_FLAGGED")]
-    org = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="deliveries")
+class Delivery(TenantModel):
     supplier = models.ForeignKey(Supplier, on_delete=models.CASCADE, related_name="deliveries")
     received_at = models.DateTimeField(default=timezone.now)
     receiver = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True
     )
     invoice_ref = models.CharField(max_length=200, blank=True)
-    state = models.CharField(max_length=20, choices=STATE, default="RECEIVED")
+    state = models.CharField(
+        max_length=20, choices=DeliveryState.choices, default=DeliveryState.RECEIVED
+    )
     duplicate_of = models.ForeignKey("self", on_delete=models.SET_NULL, null=True, blank=True)
     resolution = models.TextField(blank=True)
 
@@ -92,6 +97,8 @@ class Delivery(models.Model):
 
 
 class DeliveryLine(models.Model):
+    objects = DeliveryLineQuerySet.as_manager()
+
     delivery = models.ForeignKey(Delivery, on_delete=models.CASCADE, related_name="lines")
     product = models.ForeignKey(Product, on_delete=models.CASCADE)
     qty = models.DecimalField(max_digits=10, decimal_places=2)
@@ -108,9 +115,7 @@ class DeliveryLine(models.Model):
         return f"{self.product} {self.qty}{self.unit}"
 
 
-class PreparationBatch(models.Model):
-    objects = OrgManager()
-    org = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="batches")
+class PreparationBatch(TenantModel):
     dish = models.CharField(max_length=200)
     kitchen = models.CharField(max_length=200, default="Bếp trung tâm")
     started_at = models.DateTimeField(default=timezone.now)
@@ -126,11 +131,13 @@ class PreparationBatch(models.Model):
 
 
 class BatchLotUse(models.Model):
+    objects = BatchLotUseQuerySet.as_manager()
+
     batch = models.ForeignKey(PreparationBatch, on_delete=models.CASCADE, related_name="lot_uses")
     lot = models.ForeignKey(Lot, on_delete=models.CASCADE, related_name="batch_uses")
     qty_used = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     provenance = models.CharField(
-        max_length=20, choices=[(p, p) for p in PROVENANCE], default="CONFIRMED"
+        max_length=20, choices=Provenance.choices, default=Provenance.CONFIRMED
     )
     basis = models.CharField(max_length=300, blank=True)
 
@@ -138,9 +145,7 @@ class BatchLotUse(models.Model):
         unique_together = [("batch", "lot")]
 
 
-class Meal(models.Model):
-    objects = OrgManager()
-    org = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="meals")
+class Meal(TenantModel):
     name = models.CharField(max_length=200)
     date = models.DateField(default=timezone.now)
     batches = models.ManyToManyField(PreparationBatch, through="MealBatch", related_name="meals")
@@ -150,6 +155,8 @@ class Meal(models.Model):
 
 
 class MealBatch(models.Model):
+    objects = MealBatchQuerySet.as_manager()
+
     meal = models.ForeignKey(Meal, on_delete=models.CASCADE, related_name="meal_batches")
     batch = models.ForeignKey(
         PreparationBatch, on_delete=models.CASCADE, related_name="meal_batches"
@@ -159,18 +166,14 @@ class MealBatch(models.Model):
         unique_together = [("meal", "batch")]
 
 
-class ServingLocation(models.Model):
-    objects = OrgManager()
-    org = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="locations")
+class ServingLocation(TenantModel):
     name = models.CharField(max_length=200)
 
     def __str__(self):
         return self.name
 
 
-class ServingSession(models.Model):
-    objects = OrgManager()
-    org = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="sessions")
+class ServingSession(TenantModel):
     location = models.ForeignKey(ServingLocation, on_delete=models.CASCADE, related_name="sessions")
     date = models.DateField(default=timezone.now)
     slot = models.CharField(max_length=50, default="trưa")
@@ -193,6 +196,8 @@ class ServingSession(models.Model):
 
 
 class SessionMeal(models.Model):
+    objects = SessionMealQuerySet.as_manager()
+
     session = models.ForeignKey(
         ServingSession, on_delete=models.CASCADE, related_name="session_meals"
     )
@@ -202,9 +207,7 @@ class SessionMeal(models.Model):
         unique_together = [("session", "meal")]
 
 
-class RetainedSample(models.Model):
-    objects = OrgManager()
-    org = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="samples")
+class RetainedSample(TenantModel):
     meal = models.ForeignKey(Meal, on_delete=models.CASCADE, related_name="samples")
     batch = models.ForeignKey(
         PreparationBatch, on_delete=models.SET_NULL, null=True, blank=True, related_name="samples"
@@ -217,8 +220,8 @@ class RetainedSample(models.Model):
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True
     )
     storage_slot = models.CharField(max_length=100, blank=True)
-    verification_state = models.CharField(
-        max_length=20, choices=[(p, p) for p in PROVENANCE], default="CONFIRMED"
+    provenance = models.CharField(
+        max_length=20, choices=Provenance.choices, default=Provenance.CONFIRMED
     )
 
     @property

@@ -2,17 +2,11 @@
 
 from django import template
 
+from kitchentrace.core.enums import Provenance
+
 register = template.Library()
-VI = {
-    "CONFIRMED": "Đã xác minh",
-    "PROBABLE": "Có thể",
-    "UNCERTAIN": "Chưa chắc",
-    "MISSING": "Thiếu",
-    "CONFLICTING": "Mâu thuẫn",
-    "OUTDATED": "Cũ",
-}
 
 
 @register.filter
 def prov(value):
-    return f"{VI.get(value, value)} · {value}"
+    return f"{Provenance(value).label} · {value}"

@@ -6,6 +6,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from kitchentrace.accounts.decorators import require
+from kitchentrace.core.enums import DeliveryState, Provenance
 from kitchentrace.evidence.models import AuditEntry
 from kitchentrace.operations.forms import BatchForm, DeliveryForm, SampleForm, SessionForm
 from kitchentrace.operations.models import (
@@ -92,7 +93,7 @@ def receiving_new(request):
                 )
                 created_lines += 1
             if dup.exists():
-                d.state = "DUPLICATE_FLAGGED"
+                d.state = DeliveryState.DUPLICATE_FLAGGED
                 d.duplicate_of = dup.first()
                 d.resolution = "UNRESOLVED"
                 d.save(update_fields=["state", "duplicate_of", "resolution"])
@@ -132,7 +133,7 @@ def batch_new(request):
             b.org = org
             b.cook = request.user
             b.save()
-            prov = "PROBABLE" if b.entered_late else "CONFIRMED"
+            prov = Provenance.PROBABLE if b.entered_late else Provenance.CONFIRMED
             basis = "back-fill (late)" if b.entered_late else "entered at prep"
             lot_ids = [
                 s.strip() for s in form.cleaned_data.get("lot_ids", "").split(",") if s.strip()
@@ -216,7 +217,7 @@ def sample_new(request):
             sm.org = org
             sm.keeper = request.user
             if sm.batch is None or sm.session is None:
-                sm.verification_state = "UNCERTAIN"
+                sm.provenance = Provenance.UNCERTAIN
             sm.save()
             _audit(request, "sample.create", "sample", sm.pk, str(sm))
             return redirect("samples")
@@ -232,8 +233,8 @@ def exceptions(request):
     unlinked_samples = RetainedSample.objects.for_org(org).filter(
         batch__isnull=True
     ) | RetainedSample.objects.for_org(org).filter(session__isnull=True)
-    conflicts = DeliveryLine.objects.filter(delivery__org=org, resolution="UNRESOLVED")
-    dupes = Delivery.objects.for_org(org).filter(state="DUPLICATE_FLAGGED")
+    conflicts = DeliveryLine.objects.for_org(org).filter(resolution="UNRESOLVED")
+    dupes = Delivery.objects.for_org(org).filter(state=DeliveryState.DUPLICATE_FLAGGED)
     mismatches = ServingSession.objects.for_org(org).filter(headcount_mismatch=True)
     late = PreparationBatch.objects.for_org(org).filter(entered_late=True)
     nobatch_meals = Meal.objects.for_org(org).filter(batches__isnull=True)

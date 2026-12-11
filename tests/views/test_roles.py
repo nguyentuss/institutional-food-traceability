@@ -1,10 +1,8 @@
 """M1: auth, cross-org isolation, readonly-has-no-POST."""
 
 import pytest
-from django.contrib.auth.models import User
 
-from kitchentrace.accounts.models import Membership, Organization
-from tests.conftest import login
+from kitchentrace.core.enums import Role
 
 POST_ROUTES = [
     "/receiving/new/",
@@ -17,23 +15,20 @@ POST_ROUTES = [
 
 
 @pytest.mark.django_db
-def test_authorized_and_unauthorized(client, org, users):
-    c = login(client, users["KITCHEN_STAFF"])
+def test_authorized_and_unauthorized(org, member, client_for):
+    c = client_for(member(Role.KITCHEN_STAFF))
     assert c.get("/receiving/").status_code == 200
-    client.logout()
-    r = client.get("/receiving/")
+    c.logout()
+    r = c.get("/receiving/")
     assert r.status_code in (302, 403)
 
 
 @pytest.mark.django_db
-def test_cross_org_isolation(client, org, users):
+def test_cross_org_isolation(org, other_org, member, client_for):
     from kitchentrace.operations.models import Supplier
 
-    other = Organization.objects.create(name="Other")
-    u2 = User.objects.create_user(username="other", password="xY123456!")
-    Membership.objects.create(user=u2, org=other, role="KITCHEN_STAFF")
     Supplier.objects.create(org=org, canonical_name="Mine")
-    c = login(client, u2)
+    c = client_for(member(Role.KITCHEN_STAFF, org=other_org))
     # other org user must not see first org supplier in form queryset nor list
     r = c.get("/receiving/")
     assert r.status_code == 200
@@ -41,10 +36,10 @@ def test_cross_org_isolation(client, org, users):
 
 
 @pytest.mark.django_db
-def test_readonly_has_no_post(client, org, users):
+def test_readonly_has_no_post(org, member, client_for):
     from kitchentrace.operations.models import Delivery
 
-    c = login(client, users["AUTHORITY_READONLY"])
+    c = client_for(member(Role.AUTHORITY_READONLY))
     assert c.get("/evidence/").status_code == 200
     assert c.get("/incidents/1/report/").status_code in (200, 404)
     n0 = Delivery.objects.count()
@@ -55,8 +50,8 @@ def test_readonly_has_no_post(client, org, users):
 
 
 @pytest.mark.django_db
-def test_kitchen_sees_no_admin_links(client, org, users):
-    c = login(client, users["KITCHEN_STAFF"])
+def test_kitchen_sees_no_admin_links(org, member, client_for):
+    c = client_for(member(Role.KITCHEN_STAFF))
     for url in ["/receiving/", "/batches/", "/sessions/"]:
         r = c.get(url)
         assert b"/admin" not in r.content
