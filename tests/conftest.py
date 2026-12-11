@@ -1,5 +1,8 @@
 import pytest
+from django.apps import apps
 from django.core.management import call_command
+from django.core.management.color import no_style
+from django.db import connection
 
 from kitchentrace.accounts.models import Organization
 from tests.factories import MembershipFactory, OrganizationFactory, UserFactory
@@ -40,6 +43,12 @@ def client_for(client):
 
 @pytest.fixture
 def seeded(db):
+    # The golden files name rows by primary key. A PostgreSQL sequence keeps counting between
+    # tests, so start it again; on SQLite this does nothing.
+    statements = connection.ops.sequence_reset_sql(no_style(), apps.get_models())
+    with connection.cursor() as cursor:
+        for statement in statements:
+            cursor.execute(statement)
     call_command("seed_demo", seed=42)
     call_command("seed_incident")
     return Organization.objects.get(name="An Phát Catering")

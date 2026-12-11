@@ -123,6 +123,8 @@ jobs:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
           POSTGRES_DB: kitchentrace
+        ports:
+          - 5432:5432
         options: >-
           --health-cmd "pg_isready -U postgres"
           --health-interval 5s
@@ -144,7 +146,7 @@ jobs:
             -e ALLOWED_HOSTS=localhost \
             -e DATABASE_URL=postgres://postgres:postgres@localhost:5432/kitchentrace \
             kitchentrace:ci
-          for i in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/healthz || true)
             test "$code" = "200" && exit 0
             sleep 2
