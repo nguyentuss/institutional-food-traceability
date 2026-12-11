@@ -1,25 +1,27 @@
 import logging
 from decimal import Decimal
+
 from django.contrib import messages
-from django.shortcuts import render, redirect
+from django.shortcuts import redirect, render
 from django.utils import timezone
+
 from accounts.decorators import require
+from evidence.models import AuditEntry
+from operations.forms import BatchForm, DeliveryForm, SampleForm, SessionForm
 from operations.models import (
-    Supplier,
-    Product,
-    Lot,
+    BatchLotUse,
     Delivery,
     DeliveryLine,
-    PreparationBatch,
-    BatchLotUse,
+    Lot,
     Meal,
-    ServingSession,
-    SessionMeal,
+    PreparationBatch,
+    Product,
     RetainedSample,
     ServingLocation,
+    ServingSession,
+    SessionMeal,
+    Supplier,
 )
-from operations.forms import DeliveryForm, BatchForm, SessionForm, SampleForm
-from evidence.models import AuditEntry
 
 log = logging.getLogger(__name__)
 
@@ -81,7 +83,7 @@ def receiving_new(request):
                     org=org, name=pname, defaults={"unit_options": [unit]}
                 )
                 # proxy lot auto-created when no external code (fresh items)
-                proxy = f"PROXY-{d.pk}-{created_lines+1:02d}"
+                proxy = f"PROXY-{d.pk}-{created_lines + 1:02d}"
                 lot = Lot.objects.create(
                     org=org, supplier=supplier, product=product, proxy_code=proxy
                 )

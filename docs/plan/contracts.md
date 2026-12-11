@@ -176,6 +176,7 @@ OPEN = {PENDING, ASSIGNED, ESCALATED}
 # IncidentState
 ACTIVE = {REPORTED, UNDER_INVESTIGATION, CONTAINED}
 
+
 # Provenance
 @classmethod
 def weakest(cls, *values: "Provenance") -> "Provenance":
@@ -249,12 +250,22 @@ class DomainError(Exception):
 
 
 class HeldLotError(DomainError): ...
+
+
 class IllegalTransition(DomainError): ...
+
+
 class TransitionBlocked(DomainError):
     def __init__(self, unmet: list["Requirement"]): ...
+
+
 class ProvenanceError(DomainError): ...
+
+
 class NotificationBlocked(DomainError):
     def __init__(self, unmet: list["Requirement"]): ...
+
+
 class UploadRejected(DomainError): ...
 ```
 
@@ -443,7 +454,9 @@ class Organization(models.Model):
 
 
 class Membership(models.Model):
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="membership")
+    user = models.OneToOneField(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="membership"
+    )
     org = models.ForeignKey(Organization, on_delete=models.PROTECT, related_name="memberships")
     role = models.CharField(max_length=32, choices=Role.choices)
 ```
@@ -469,7 +482,9 @@ class Product(TenantModel):
 
 
 class Lot(TenantModel):
-    supplier = models.ForeignKey(Supplier, null=True, blank=True, on_delete=models.SET_NULL, related_name="lots")
+    supplier = models.ForeignKey(
+        Supplier, null=True, blank=True, on_delete=models.SET_NULL, related_name="lots"
+    )
     product = models.ForeignKey(Product, on_delete=models.PROTECT, related_name="lots")
     external_code = models.CharField(max_length=200, null=True, blank=True)
     proxy_code = models.CharField(max_length=200, null=True, blank=True)
@@ -483,9 +498,13 @@ class Lot(TenantModel):
 class Delivery(TenantModel):
     supplier = models.ForeignKey(Supplier, on_delete=models.PROTECT, related_name="deliveries")
     received_at = models.DateTimeField(default=timezone.now)
-    receiver = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    receiver = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
+    )
     invoice_ref = models.CharField(max_length=200, blank=True)
-    state = models.CharField(max_length=24, choices=DeliveryState.choices, default=DeliveryState.RECEIVED)
+    state = models.CharField(
+        max_length=24, choices=DeliveryState.choices, default=DeliveryState.RECEIVED
+    )
     duplicate_of = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL)
     duplicate_note = models.TextField(blank=True)  # was `resolution`
 
@@ -498,10 +517,14 @@ class DeliveryLine(models.Model):  # child of Delivery
     qty_settled = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
     settle_note = models.CharField(max_length=300, blank=True)  # was `resolution`
     unit = models.CharField(max_length=20, default="kg")
-    lot = models.ForeignKey(Lot, null=True, blank=True, on_delete=models.SET_NULL, related_name="delivery_lines")
+    lot = models.ForeignKey(
+        Lot, null=True, blank=True, on_delete=models.SET_NULL, related_name="delivery_lines"
+    )
     rejected = models.BooleanField(default=False)
     reject_reason = models.CharField(max_length=300, blank=True)
-    photo = models.FileField(upload_to=evidence_path, storage=private_storage, null=True, blank=True)  # PR-11. Before PR-11: ImageField(upload_to="delivery/")
+    photo = models.FileField(
+        upload_to=evidence_path, storage=private_storage, null=True, blank=True
+    )  # PR-11. Before PR-11: ImageField(upload_to="delivery/")
     # CheckConstraint: qty_received >= 0
     # property has_open_conflict -> qty_invoiced is set, differs from qty_received, and qty_settled is None
     # queryset: for_org(org), open_conflicts()
@@ -511,7 +534,9 @@ class PreparationBatch(TenantModel):
     dish = models.CharField(max_length=200)
     kitchen = models.CharField(max_length=200, default="Bếp trung tâm")
     started_at = models.DateTimeField(default=timezone.now)
-    cook = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    cook = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
+    )
     notes = models.TextField(blank=True)
     entered_late = models.BooleanField(default=False)
     lots = models.ManyToManyField(Lot, through="BatchLotUse", related_name="batches")
@@ -521,7 +546,9 @@ class BatchLotUse(models.Model):  # child of PreparationBatch
     batch = models.ForeignKey(PreparationBatch, on_delete=models.CASCADE, related_name="lot_uses")
     lot = models.ForeignKey(Lot, on_delete=models.PROTECT, related_name="batch_uses")
     qty_used = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    provenance = models.CharField(max_length=20, choices=Provenance.choices, default=Provenance.CONFIRMED)
+    provenance = models.CharField(
+        max_length=20, choices=Provenance.choices, default=Provenance.CONFIRMED
+    )
     basis = models.CharField(max_length=300, blank=True)
     # UniqueConstraint(batch, lot)
 
@@ -534,7 +561,9 @@ class Meal(TenantModel):
 
 class MealBatch(models.Model):  # child of Meal
     meal = models.ForeignKey(Meal, on_delete=models.CASCADE, related_name="meal_batches")
-    batch = models.ForeignKey(PreparationBatch, on_delete=models.CASCADE, related_name="meal_batches")
+    batch = models.ForeignKey(
+        PreparationBatch, on_delete=models.CASCADE, related_name="meal_batches"
+    )
     # UniqueConstraint(meal, batch)
 
 
@@ -555,19 +584,29 @@ class ServingSession(TenantModel):
 
 
 class SessionMeal(models.Model):  # child of ServingSession
-    session = models.ForeignKey(ServingSession, on_delete=models.CASCADE, related_name="session_meals")
+    session = models.ForeignKey(
+        ServingSession, on_delete=models.CASCADE, related_name="session_meals"
+    )
     meal = models.ForeignKey(Meal, on_delete=models.CASCADE, related_name="session_meals")
     # UniqueConstraint(session, meal)
 
 
 class RetainedSample(TenantModel):
     meal = models.ForeignKey(Meal, on_delete=models.PROTECT, related_name="samples")
-    batch = models.ForeignKey(PreparationBatch, null=True, blank=True, on_delete=models.SET_NULL, related_name="samples")
-    session = models.ForeignKey(ServingSession, null=True, blank=True, on_delete=models.SET_NULL, related_name="samples")
+    batch = models.ForeignKey(
+        PreparationBatch, null=True, blank=True, on_delete=models.SET_NULL, related_name="samples"
+    )
+    session = models.ForeignKey(
+        ServingSession, null=True, blank=True, on_delete=models.SET_NULL, related_name="samples"
+    )
     taken_at = models.DateTimeField(default=timezone.now)
-    keeper = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    keeper = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
+    )
     storage_slot = models.CharField(max_length=100, blank=True)
-    provenance = models.CharField(max_length=20, choices=Provenance.choices, default=Provenance.CONFIRMED)  # was `verification_state`
+    provenance = models.CharField(
+        max_length=20, choices=Provenance.choices, default=Provenance.CONFIRMED
+    )  # was `verification_state`
     # property is_unlinked -> batch is None or session is None
     # queryset: unlinked()
 
@@ -587,13 +626,23 @@ class ProvenanceChange(TenantModel):  # PR-12
 # kitchentrace/incidents/models.py
 class Incident(TenantModel):
     title = models.CharField(max_length=300)
-    state = models.CharField(max_length=24, choices=IncidentState.choices, default=IncidentState.REPORTED)
-    reported_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    state = models.CharField(
+        max_length=24, choices=IncidentState.choices, default=IncidentState.REPORTED
+    )
+    reported_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
+    )
     reported_at = models.DateTimeField(default=timezone.now)
     case_count = models.PositiveIntegerField(default=1)
-    suspect_lots = models.ManyToManyField("operations.Lot", blank=True, related_name="incidents")           # was `suspect_lot_id`
-    common_sessions = models.ManyToManyField("operations.ServingSession", blank=True, related_name="incidents")  # was text
-    common_meals = models.ManyToManyField("operations.Meal", blank=True, related_name="incidents")           # was text
+    suspect_lots = models.ManyToManyField(
+        "operations.Lot", blank=True, related_name="incidents"
+    )  # was `suspect_lot_id`
+    common_sessions = models.ManyToManyField(
+        "operations.ServingSession", blank=True, related_name="incidents"
+    )  # was text
+    common_meals = models.ManyToManyField(
+        "operations.Meal", blank=True, related_name="incidents"
+    )  # was text
     common_meals_note = models.TextField(blank=True)
     sample_status = models.TextField(blank=True)
     cause = models.TextField(blank=True)
@@ -603,16 +652,36 @@ class Incident(TenantModel):
 
 class HoldAction(TenantModel):
     incident = models.ForeignKey(Incident, on_delete=models.CASCADE, related_name="holds")
-    scope_lot = models.ForeignKey("operations.Lot", null=True, blank=True, on_delete=models.PROTECT, related_name="holds")
-    scope_batch = models.ForeignKey("operations.PreparationBatch", null=True, blank=True, on_delete=models.PROTECT, related_name="holds")
-    scope_meal = models.ForeignKey("operations.Meal", null=True, blank=True, on_delete=models.PROTECT, related_name="holds")
+    scope_lot = models.ForeignKey(
+        "operations.Lot", null=True, blank=True, on_delete=models.PROTECT, related_name="holds"
+    )
+    scope_batch = models.ForeignKey(
+        "operations.PreparationBatch",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="holds",
+    )
+    scope_meal = models.ForeignKey(
+        "operations.Meal", null=True, blank=True, on_delete=models.PROTECT, related_name="holds"
+    )
     scope_note = models.CharField(max_length=300, blank=True)  # was `scope_text`
-    assignee = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="assigned_holds")
+    assignee = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="assigned_holds",
+    )
     deadline = models.DateTimeField(null=True, blank=True)
     state = models.CharField(max_length=24, choices=HoldState.choices, default=HoldState.PENDING)
-    evidence_file = models.FileField(upload_to=evidence_path, storage=private_storage, null=True, blank=True)  # PR-11. Before PR-11: evidence = ImageField(upload_to="holds/")
+    evidence_file = models.FileField(
+        upload_to=evidence_path, storage=private_storage, null=True, blank=True
+    )  # PR-11. Before PR-11: evidence = ImageField(upload_to="holds/")
     evidence_note = models.TextField(blank=True)
-    confirmed_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+")
+    confirmed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="+"
+    )
     confirmed_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     # CheckConstraint "hold_one_scope": at most one of scope_lot, scope_batch, scope_meal is set
@@ -632,7 +701,9 @@ class Notification(TenantModel):
     by_when = models.CharField(max_length=200, blank=True)
     evidence_ref = models.CharField(max_length=300, blank=True)
     state_at_send = models.CharField(max_length=24, choices=IncidentState.choices)
-    sent_by = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    sent_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
+    )
     sent_at = models.DateTimeField(default=timezone.now)
     simulated_external = models.BooleanField(default=False)
 ```
@@ -644,33 +715,63 @@ No page can show its rows, because the code never sets an assignee.
 # kitchentrace/evidence/models.py
 class EvidenceItem(TenantModel):
     source = models.CharField(max_length=200, default="")
-    uploader = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)
+    uploader = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
+    )
     timestamp = models.DateTimeField(default=timezone.now)
     kind = models.CharField(max_length=20, choices=EvidenceKind.choices)
-    delivery = models.ForeignKey("operations.Delivery", null=True, blank=True, on_delete=models.SET_NULL)
-    batch = models.ForeignKey("operations.PreparationBatch", null=True, blank=True, on_delete=models.SET_NULL)
-    sample = models.ForeignKey("operations.RetainedSample", null=True, blank=True, on_delete=models.SET_NULL)
-    incident = models.ForeignKey("incidents.Incident", null=True, blank=True, on_delete=models.SET_NULL, related_name="evidence_items")
-    hold = models.ForeignKey("incidents.HoldAction", null=True, blank=True, on_delete=models.SET_NULL)
-    file = models.FileField(upload_to=evidence_path, storage=private_storage, null=True, blank=True)  # PR-11. Before PR-11: FileField(upload_to="evidence/")
-    file_name = models.CharField(max_length=255, blank=True)    # PR-11, the name that the user gave
-    file_sha256 = models.CharField(max_length=64, blank=True)   # PR-11
+    delivery = models.ForeignKey(
+        "operations.Delivery", null=True, blank=True, on_delete=models.SET_NULL
+    )
+    batch = models.ForeignKey(
+        "operations.PreparationBatch", null=True, blank=True, on_delete=models.SET_NULL
+    )
+    sample = models.ForeignKey(
+        "operations.RetainedSample", null=True, blank=True, on_delete=models.SET_NULL
+    )
+    incident = models.ForeignKey(
+        "incidents.Incident",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="evidence_items",
+    )
+    hold = models.ForeignKey(
+        "incidents.HoldAction", null=True, blank=True, on_delete=models.SET_NULL
+    )
+    file = models.FileField(
+        upload_to=evidence_path, storage=private_storage, null=True, blank=True
+    )  # PR-11. Before PR-11: FileField(upload_to="evidence/")
+    file_name = models.CharField(max_length=255, blank=True)  # PR-11, the name that the user gave
+    file_sha256 = models.CharField(max_length=64, blank=True)  # PR-11
     note = models.TextField(blank=True)
-    provenance = models.CharField(max_length=20, choices=Provenance.choices, default=Provenance.UNCERTAIN)  # was `verification_status`
-    supersedes = models.ForeignKey("self", null=True, blank=True, on_delete=models.SET_NULL, related_name="superseded_by")
+    provenance = models.CharField(
+        max_length=20, choices=Provenance.choices, default=Provenance.UNCERTAIN
+    )  # was `verification_status`
+    supersedes = models.ForeignKey(
+        "self", null=True, blank=True, on_delete=models.SET_NULL, related_name="superseded_by"
+    )
 
 
 class AuditEntry(TenantModel):
-    seq = models.PositiveBigIntegerField()                       # PR-11, counts from 1 inside one organization
-    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL)  # PROTECT from PR-11
+    seq = models.PositiveBigIntegerField()  # PR-11, counts from 1 inside one organization
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL
+    )  # PROTECT from PR-11
     action = models.CharField(max_length=300)
     timestamp = models.DateTimeField(default=timezone.now)
     object_type = models.CharField(max_length=100)
     object_id = models.CharField(max_length=100)
     detail = models.TextField(blank=True)
-    incident = models.ForeignKey("incidents.Incident", null=True, blank=True, on_delete=models.SET_NULL, related_name="audit_entries")  # PROTECT from PR-11
-    prev_hash = models.CharField(max_length=64, blank=True)      # PR-11
-    entry_hash = models.CharField(max_length=64, blank=True)     # PR-11
+    incident = models.ForeignKey(
+        "incidents.Incident",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="audit_entries",
+    )  # PROTECT from PR-11
+    prev_hash = models.CharField(max_length=64, blank=True)  # PR-11
+    entry_hash = models.CharField(max_length=64, blank=True)  # PR-11
     # Meta.ordering = ["timestamp", "id"]
     # UniqueConstraint(org, seq)                                 # PR-11
 ```
@@ -693,7 +794,9 @@ class TenantService:
 # kitchentrace/evidence/audit.py
 class AuditLog:
     def __init__(self, *, org, actor): ...
-    def record(self, action: str, obj: models.Model | None = None, *, detail: str = "", incident=None) -> AuditEntry:
+    def record(
+        self, action: str, obj: models.Model | None = None, *, detail: str = "", incident=None
+    ) -> AuditEntry:
         """The only code that creates an AuditEntry. `object_type` is the model name in lower case."""
 ```
 
@@ -705,42 +808,81 @@ class DeliveryLineInput:
     qty_received: Decimal
     unit: str = "kg"
     qty_invoiced: Decimal | None = None
-    lot_code: str = ""          # supplier lot code. Empty means: create a proxy code
+    lot_code: str = ""  # supplier lot code. Empty means: create a proxy code
     rejected: bool = False
     reject_reason: str = ""
     photo: UploadedFile | None = None
 
 
 class ReceivingService(TenantService):
-    def record_delivery(self, *, supplier: Supplier, invoice_ref: str,
-                        lines: Sequence[DeliveryLineInput], received_at: datetime | None = None) -> Delivery: ...
-    def find_duplicate(self, *, supplier: Supplier, received_on: date,
-                       lines: Sequence[DeliveryLineInput]) -> Delivery | None: ...
-    def settle_conflict(self, line: DeliveryLine, *, qty_settled: Decimal, note: str) -> DeliveryLine: ...   # PR-12
-    def dismiss_duplicate(self, delivery: Delivery, *, note: str) -> Delivery: ...                            # PR-12
-    def merge_duplicate(self, delivery: Delivery, *, note: str) -> Delivery: ...                              # PR-12
-    def set_lot_code(self, lot: Lot, *, external_code: str) -> Lot: ...                                       # PR-12
+    def record_delivery(
+        self,
+        *,
+        supplier: Supplier,
+        invoice_ref: str,
+        lines: Sequence[DeliveryLineInput],
+        received_at: datetime | None = None,
+    ) -> Delivery: ...
+    def find_duplicate(
+        self, *, supplier: Supplier, received_on: date, lines: Sequence[DeliveryLineInput]
+    ) -> Delivery | None: ...
+    def settle_conflict(
+        self, line: DeliveryLine, *, qty_settled: Decimal, note: str
+    ) -> DeliveryLine: ...  # PR-12
+    def dismiss_duplicate(self, delivery: Delivery, *, note: str) -> Delivery: ...  # PR-12
+    def merge_duplicate(self, delivery: Delivery, *, note: str) -> Delivery: ...  # PR-12
+    def set_lot_code(self, lot: Lot, *, external_code: str) -> Lot: ...  # PR-12
 
 
 class BatchService(TenantService):
-    def record_batch(self, *, dish: str, kitchen: str, lots: Sequence[Lot], notes: str = "",
-                     entered_late: bool = False, started_at: datetime | None = None,
-                     meal: Meal | None = None, new_meal_name: str = "") -> PreparationBatch:
+    def record_batch(
+        self,
+        *,
+        dish: str,
+        kitchen: str,
+        lots: Sequence[Lot],
+        notes: str = "",
+        entered_late: bool = False,
+        started_at: datetime | None = None,
+        meal: Meal | None = None,
+        new_meal_name: str = "",
+    ) -> PreparationBatch:
         """Links the batch to `meal`, or to a new meal with `new_meal_name` and the local date of today.
         Raises HeldLotError for a lot with the status HELD (PR-10)."""
-    def link_meal(self, meal: Meal, *, batches: Sequence[PreparationBatch]) -> Meal: ...                      # PR-12
+
+    def link_meal(self, meal: Meal, *, batches: Sequence[PreparationBatch]) -> Meal: ...  # PR-12
 
 
 class SessionService(TenantService):
-    def record_session(self, *, location: ServingLocation, date: date, slot: str, roster_ref: str,
-                       headcount: int, roster_count: int, meals: Sequence[Meal], notes: str = "") -> ServingSession: ...
-    def correct_counts(self, session: ServingSession, *, headcount: int, roster_count: int, note: str) -> ServingSession: ...  # PR-12
+    def record_session(
+        self,
+        *,
+        location: ServingLocation,
+        date: date,
+        slot: str,
+        roster_ref: str,
+        headcount: int,
+        roster_count: int,
+        meals: Sequence[Meal],
+        notes: str = "",
+    ) -> ServingSession: ...
+    def correct_counts(
+        self, session: ServingSession, *, headcount: int, roster_count: int, note: str
+    ) -> ServingSession: ...  # PR-12
 
 
 class SampleService(TenantService):
-    def record_sample(self, *, meal: Meal, batch: PreparationBatch | None = None,
-                      session: ServingSession | None = None, storage_slot: str = "") -> RetainedSample: ...
-    def link_sample(self, sample: RetainedSample, *, batch: PreparationBatch, session: ServingSession) -> RetainedSample: ...  # PR-12
+    def record_sample(
+        self,
+        *,
+        meal: Meal,
+        batch: PreparationBatch | None = None,
+        session: ServingSession | None = None,
+        storage_slot: str = "",
+    ) -> RetainedSample: ...
+    def link_sample(
+        self, sample: RetainedSample, *, batch: PreparationBatch, session: ServingSession
+    ) -> RetainedSample: ...  # PR-12
 ```
 
 The duplicate rule for `find_duplicate` has three parts.
@@ -752,6 +894,7 @@ Its lines equal the new lines as a multiset of product name in lower case, `qty_
 # kitchentrace/operations/queries.py
 class ExceptionQueue:
     """The one home of the seven exception queries."""
+
     def __init__(self, org): ...
     def lots_without_code(self) -> QuerySet[Lot]: ...
     def unlinked_samples(self) -> QuerySet[RetainedSample]: ...
@@ -760,36 +903,77 @@ class ExceptionQueue:
     def headcount_mismatches(self) -> QuerySet[ServingSession]: ...
     def late_batches(self) -> QuerySet[PreparationBatch]: ...
     def meals_without_batch(self) -> QuerySet[Meal]: ...
-    def counts(self) -> dict[str, int]: ...   # keys: the seven method names
+    def counts(self) -> dict[str, int]: ...  # keys: the seven method names
 ```
 
 ```python
 # kitchentrace/incidents/services.py
 class IncidentService(TenantService):
-    def report(self, *, title: str, case_count: int, suspect_lots: Sequence[Lot] = (),
-               common_sessions: Sequence[ServingSession] = (), common_meals: Sequence[Meal] = (),
-               common_meals_note: str = "", sample_status: str = "") -> Incident: ...
-    def transition(self, incident: Incident, target: IncidentState, *, cause: str | None = None,
-                   corrective_list: str | None = None, false_alarm_reason: str | None = None,
-                   lab_note: str | None = None) -> Incident: ...                    # PR-10
+    def report(
+        self,
+        *,
+        title: str,
+        case_count: int,
+        suspect_lots: Sequence[Lot] = (),
+        common_sessions: Sequence[ServingSession] = (),
+        common_meals: Sequence[Meal] = (),
+        common_meals_note: str = "",
+        sample_status: str = "",
+    ) -> Incident: ...
+    def transition(
+        self,
+        incident: Incident,
+        target: IncidentState,
+        *,
+        cause: str | None = None,
+        corrective_list: str | None = None,
+        false_alarm_reason: str | None = None,
+        lab_note: str | None = None,
+    ) -> Incident: ...  # PR-10
 
 
-class HoldService(TenantService):                                                   # PR-10
-    def place(self, incident: Incident, *, scope_lot: Lot | None = None, scope_batch: PreparationBatch | None = None,
-              scope_meal: Meal | None = None, scope_note: str = "", assignee: User | None = None,
-              deadline: datetime | None = None) -> HoldAction: ...
-    def place_for_scope(self, incident: Incident, result: "TraceResult", *, assignee: User | None,
-                        deadline: datetime | None) -> list[HoldAction]: ...          # PR-17
-    def confirm(self, hold: HoldAction, *, note: str = "", file: UploadedFile | None = None) -> HoldAction: ...
+class HoldService(TenantService):  # PR-10
+    def place(
+        self,
+        incident: Incident,
+        *,
+        scope_lot: Lot | None = None,
+        scope_batch: PreparationBatch | None = None,
+        scope_meal: Meal | None = None,
+        scope_note: str = "",
+        assignee: User | None = None,
+        deadline: datetime | None = None,
+    ) -> HoldAction: ...
+    def place_for_scope(
+        self,
+        incident: Incident,
+        result: "TraceResult",
+        *,
+        assignee: User | None,
+        deadline: datetime | None,
+    ) -> list[HoldAction]: ...  # PR-17
+    def confirm(
+        self, hold: HoldAction, *, note: str = "", file: UploadedFile | None = None
+    ) -> HoldAction: ...
     def release(self, hold: HoldAction, *, note: str) -> HoldAction: ...
     @staticmethod
     def escalate_overdue(now: datetime | None = None) -> int: ...
 
 
-class NotificationService(TenantService):                                           # PR-10
+class NotificationService(TenantService):  # PR-10
     def preview(self, incident: Incident, audience: Audience) -> tuple[str, str]: ...
-    def send(self, incident: Incident, *, audience: Audience, subject: str = "", body: str = "", why: str = "",
-             what_next: str = "", by_when: str = "", evidence_ref: str = "") -> Notification: ...
+    def send(
+        self,
+        incident: Incident,
+        *,
+        audience: Audience,
+        subject: str = "",
+        body: str = "",
+        why: str = "",
+        what_next: str = "",
+        by_when: str = "",
+        evidence_ref: str = "",
+    ) -> Notification: ...
 ```
 
 ## 9. Lineage
@@ -819,7 +1003,8 @@ class NodeKind(StrEnum):
 @dataclass(frozen=True)
 class NodeKey:
     kind: NodeKind
-    id: str                      # the primary key as text. A gap uses "<kind of its parent>-<parent id>"
+    id: str  # the primary key as text. A gap uses "<kind of its parent>-<parent id>"
+
     def __str__(self) -> str: ...  # "lot:12"
 
 
@@ -855,6 +1040,7 @@ class LineageGraph:
 @dataclass(frozen=True)
 class LineageRows:
     """Plain rows from the database. The assemble step uses no query."""
+
     lots: tuple[LotRow, ...]
     lot_uses: tuple[LotUseRow, ...]
     batches: tuple[BatchRow, ...]
@@ -866,13 +1052,17 @@ class LineageRows:
 
 
 def assemble_forward(rows: LineageRows, roots: Sequence[int]) -> LineageGraph: ...
-def assemble_backward(rows: LineageRows, *, sessions: Sequence[int] = (), meals: Sequence[int] = ()) -> LineageGraph: ...
+def assemble_backward(
+    rows: LineageRows, *, sessions: Sequence[int] = (), meals: Sequence[int] = ()
+) -> LineageGraph: ...
 
 
 class LineageGraphBuilder:
     def __init__(self, org): ...
-    def forward(self, lots: Sequence[Lot]) -> LineageGraph: ...      # at most 6 queries
-    def backward(self, *, sessions: Sequence[ServingSession] = (), meals: Sequence[Meal] = ()) -> LineageGraph: ...  # at most 6 queries
+    def forward(self, lots: Sequence[Lot]) -> LineageGraph: ...  # at most 6 queries
+    def backward(
+        self, *, sessions: Sequence[ServingSession] = (), meals: Sequence[Meal] = ()
+    ) -> LineageGraph: ...  # at most 6 queries
 ```
 
 ```python
@@ -882,7 +1072,7 @@ class Exposure:
     batch_ids: tuple[int, ...]
     meal_ids: tuple[int, ...]
     session_ids: tuple[int, ...]
-    headcount: int                  # the sum of `headcount` over the sessions
+    headcount: int  # the sum of `headcount` over the sessions
 
 
 @dataclass(frozen=True)
@@ -890,6 +1080,7 @@ class TraceResult:
     graph: LineageGraph
     roots: tuple[NodeKey, ...]
     direction: Literal["forward", "backward"]
+
     @property
     def exposure(self) -> Exposure: ...
 
@@ -897,7 +1088,9 @@ class TraceResult:
 class TraceService:
     def __init__(self, org): ...
     def forward(self, lots: Sequence[Lot]) -> TraceResult: ...
-    def backward(self, *, sessions: Sequence[ServingSession] = (), meals: Sequence[Meal] = ()) -> TraceResult: ...
+    def backward(
+        self, *, sessions: Sequence[ServingSession] = (), meals: Sequence[Meal] = ()
+    ) -> TraceResult: ...
 ```
 
 ```python
@@ -914,16 +1107,22 @@ class HopRow:
 
 class HopTable:
     def __init__(self, result: TraceResult): ...
-    def rows(self) -> list[HopRow]: ...          # depth-first from each root. One row for each root and for each edge
-    def unresolved(self) -> list[HopRow]: ...    # the rows with MISSING, UNCERTAIN, or CONFLICTING
-    def write_csv(self, stream) -> None: ...     # header: hop_type,id,label,provenance,basis
+    def rows(
+        self,
+    ) -> list[HopRow]: ...  # depth-first from each root. One row for each root and for each edge
+    def unresolved(self) -> list[HopRow]: ...  # the rows with MISSING, UNCERTAIN, or CONFLICTING
+    def write_csv(self, stream) -> None: ...  # header: hop_type,id,label,provenance,basis
 ```
 
 ```python
 # kitchentrace/lineage/layout.py
 class TreeLayout:
     def __init__(self, result: TraceResult): ...
-    def compute(self) -> dict: ...   # keys: nodes, edges, width, height, root. One column for each NodeKind in trace order
+    def compute(
+        self,
+    ) -> (
+        dict
+    ): ...  # keys: nodes, edges, width, height, root. One column for each NodeKind in trace order
 ```
 
 A row for a root shows the provenance of its node.
@@ -968,8 +1167,8 @@ Built in PR-10.
 # kitchentrace/incidents/workflow.py
 @dataclass(frozen=True)
 class Requirement:
-    code: str       # for example "cause"
-    message: str    # Vietnamese text for the page
+    code: str  # for example "cause"
+    message: str  # Vietnamese text for the page
 
 
 class Guard(Protocol):
@@ -987,18 +1186,23 @@ class Transition:
 class TransitionStatus:
     target: IncidentState
     unmet: tuple[Requirement, ...]
+
     @property
     def ready(self) -> bool: ...
 
 
 class IncidentWorkflow:
     TRANSITIONS: tuple[Transition, ...]
-    EXTERNAL_AUDIENCES = frozenset({Audience.SITE, Audience.SUPPLIER, Audience.AUTHORITY, Audience.GROUP_REPS})
+    EXTERNAL_AUDIENCES = frozenset(
+        {Audience.SITE, Audience.SUPPLIER, Audience.AUTHORITY, Audience.GROUP_REPS}
+    )
 
     def __init__(self, incident: Incident): ...
     def available(self) -> list[TransitionStatus]: ...
-    def unmet(self, target: IncidentState) -> list[Requirement]: ...      # raises IllegalTransition
-    def apply(self, target: IncidentState) -> None: ...                   # raises IllegalTransition or TransitionBlocked. Sets the state. Does not save
+    def unmet(self, target: IncidentState) -> list[Requirement]: ...  # raises IllegalTransition
+    def apply(
+        self, target: IncidentState
+    ) -> None: ...  # raises IllegalTransition or TransitionBlocked. Sets the state. Does not save
     def notify_blockers(self, audience: Audience) -> list[Requirement]: ...
 ```
 
@@ -1030,7 +1234,9 @@ class IncidentWorkflow:
 class HoldWorkflow:
     def __init__(self, hold: HoldAction): ...
     def can(self, target: HoldState) -> bool: ...
-    def apply(self, target: HoldState) -> None: ...   # raises IllegalTransition. Sets the state. Does not save
+    def apply(
+        self, target: HoldState
+    ) -> None: ...  # raises IllegalTransition. Sets the state. Does not save
 ```
 
 | Source | Target | Rule |
@@ -1063,20 +1269,42 @@ Built in PR-11.
 ```python
 # kitchentrace/evidence/storage.py
 def private_storage():
-    return storages["private"]      # STORAGES["private"]: FileSystemStorage at KT_PRIVATE_MEDIA_ROOT, in memory for tests
+    return storages[
+        "private"
+    ]  # STORAGES["private"]: FileSystemStorage at KT_PRIVATE_MEDIA_ROOT, in memory for tests
 
-ALLOWED_UPLOADS = {".jpg": b"\xff\xd8\xff", ".jpeg": b"\xff\xd8\xff", ".png": b"\x89PNG\r\n\x1a\n", ".pdf": b"%PDF-"}
 
-def evidence_path(instance, filename) -> str: ...   # "<org id>/<model name>/<uuid4 hex><extension>"
-def validate_upload(file) -> None: ...              # raises ValidationError for a wrong extension, wrong first bytes, or size over KT_MAX_UPLOAD_BYTES
+ALLOWED_UPLOADS = {
+    ".jpg": b"\xff\xd8\xff",
+    ".jpeg": b"\xff\xd8\xff",
+    ".png": b"\x89PNG\r\n\x1a\n",
+    ".pdf": b"%PDF-",
+}
+
+
+def evidence_path(instance, filename) -> str: ...  # "<org id>/<model name>/<uuid4 hex><extension>"
+def validate_upload(
+    file,
+) -> None: ...  # raises ValidationError for a wrong extension, wrong first bytes, or size over KT_MAX_UPLOAD_BYTES
 ```
 
 ```python
 # hash of one audit entry
 payload = json.dumps(
-    {"seq": seq, "org": org_id, "actor": actor_id, "action": action, "object_type": object_type,
-     "object_id": object_id, "detail": detail, "incident": incident_id, "timestamp": timestamp.isoformat()},
-    sort_keys=True, ensure_ascii=False, separators=(",", ":"),
+    {
+        "seq": seq,
+        "org": org_id,
+        "actor": actor_id,
+        "action": action,
+        "object_type": object_type,
+        "object_id": object_id,
+        "detail": detail,
+        "incident": incident_id,
+        "timestamp": timestamp.isoformat(),
+    },
+    sort_keys=True,
+    ensure_ascii=False,
+    separators=(",", ":"),
 )
 entry_hash = sha256((prev_hash + payload).encode("utf-8")).hexdigest()
 ```
@@ -1098,7 +1326,7 @@ class Dossier:
     notifications: list[Notification]
     evidence: list[EvidenceItem]
     audit: list[AuditEntry]
-    digest: str                 # SHA-256 of the canonical JSON of the fields above
+    digest: str  # SHA-256 of the canonical JSON of the fields above
 
 
 class DossierBuilder:
@@ -1152,6 +1380,7 @@ Built in PR-06, with later additions.
 @pytest.fixture
 def member(db, org):
     """Returns make(role, org=org) -> User with a membership."""
+
 
 @pytest.fixture
 def client_for(client):

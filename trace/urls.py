@@ -1,5 +1,6 @@
-from django.urls import path
 from trace import views
+
+from django.urls import path
 
 urlpatterns = [
     path("", views.explorer, name="trace_explorer"),

@@ -1,8 +1,54 @@
+[project]
+name = "kitchentrace"
+version = "0.1.0"
+description = "Food traceability and incident response for institutional kitchens"
+requires-python = ">=3.12"
+dependencies = [
+    "django>=5.2,<5.3",
+    "pillow>=10",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-django>=4.8",
+    "pytest-cov>=5",
+    "ruff>=0.6",
+    "pre-commit>=3.7",
+]
+
+[tool.uv]
+package = false
+
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "config.settings"
-python_files = ["test_*.py", "*_test.py"]
+python_files = ["test_*.py"]
+addopts = "--strict-markers --cov --cov-report=term-missing:skip-covered"
+
+[tool.coverage.run]
+source = ["accounts", "operations", "trace", "incidents", "evidence"]
+omit = ["*/migrations/*"]
+
+[tool.coverage.report]
+fail_under = 79
 
 [tool.ruff]
 line-length = 100
-[tool.black]
-line-length = 100
+target-version = "py312"
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "DJ", "S", "BLE", "PT", "RUF"]
+ignore = ["E501", "RUF001", "RUF002", "RUF003", "RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106"]
+"tests/test_*.py" = ["PT018", "PT015", "B011", "C401"]  # PR-06 removes this line
+"operations/views.py" = ["BLE001", "S112"]  # PR-08 removes this line
+"incidents/views.py" = ["BLE001", "S112", "SIM105"]  # PR-08 removes this line
+"evidence/views.py" = ["BLE001"]  # PR-08 removes this line
+"trace/*.py" = ["BLE001"]  # PR-09 removes this line
+"operations/management/commands/evaluate.py" = ["C401"]  # PR-09 removes this line
+"operations/management/commands/seed_demo.py" = ["S311"]  # Seeded demo data needs no secure random
+"*/models.py" = ["DJ001", "DJ008", "DJ012"]  # PR-07 removes this line
+"incidents/transitions.py" = ["SIM102"]  # PR-10 removes this line

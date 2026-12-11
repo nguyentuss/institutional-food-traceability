@@ -41,20 +41,34 @@ Goal: a user can clear each exception from the exception page, and each provenan
 ```python
 # kitchentrace/lineage/provenance.py
 class ProvenanceMachine:
-    ALLOWED: Mapping[Provenance | None, frozenset[Provenance]]   # the present table. None means a new record
-    REQUIRED_FIELDS: Mapping[Provenance, tuple[str, ...]]        # the present table
+    ALLOWED: Mapping[
+        Provenance | None, frozenset[Provenance]
+    ]  # the present table. None means a new record
+    REQUIRED_FIELDS: Mapping[Provenance, tuple[str, ...]]  # the present table
 
     @classmethod
-    def require(cls, source: Provenance | None, target: Provenance, fields: Mapping[str, object]) -> None:
+    def require(
+        cls, source: Provenance | None, target: Provenance, fields: Mapping[str, object]
+    ) -> None:
         """Raises ProvenanceError for an illegal change or for a missing field."""
 
     @classmethod
-    def change(cls, obj, target: Provenance, *, fields: Mapping[str, object], actor, attr: str | None = "provenance") -> ProvenanceChange:
+    def change(
+        cls,
+        obj,
+        target: Provenance,
+        *,
+        fields: Mapping[str, object],
+        actor,
+        attr: str | None = "provenance",
+    ) -> ProvenanceChange:
         """Calls `require`, sets `obj.<attr>` and saves the object, and creates the ProvenanceChange row.
         With `attr=None`, the provenance is a computed value, and the method only records the change."""
 
 
-def confirmed_fields(actor, artifact: str) -> dict: ...   # the present helper, with the same four keys
+def confirmed_fields(
+    actor, artifact: str
+) -> dict: ...  # the present helper, with the same four keys
 ```
 
 `ProvenanceChange.fields` stores the given fields as JSON, with each time as ISO text.

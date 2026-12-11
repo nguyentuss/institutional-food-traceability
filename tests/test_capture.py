@@ -1,8 +1,9 @@
 """M3: batch/session/sample capture loop."""
 
 import pytest
+
+from operations.models import Lot, Meal, Product, ServingLocation, Supplier
 from tests.conftest import login
-from operations.models import Supplier, Product, Lot, Meal, ServingLocation
 
 
 @pytest.mark.django_db

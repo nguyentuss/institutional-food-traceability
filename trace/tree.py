@@ -149,7 +149,7 @@ def forward_tree(lot_id):
 
 def backward_tree(session_id=None, meal_id=None):
     """session/meal -> batches -> lots -> deliveries -> suppliers, nested with gaps."""
-    from operations.models import ServingSession, Meal
+    from operations.models import Meal, ServingSession
 
     if session_id is not None:
         s = (

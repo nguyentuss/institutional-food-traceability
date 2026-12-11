@@ -1,6 +1,7 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import get_object_or_404, render
+
 from accounts.decorators import require
-from operations.models import Lot, ServingSession, Meal
+from operations.models import Lot, Meal, ServingSession
 
 
 def home(request):
@@ -8,17 +9,18 @@ def home(request):
     org = getattr(request, "org", None)
     if org is not None:
         from django.utils import timezone
+
+        from evidence.models import AuditEntry
+        from incidents.models import HoldAction, Incident
         from operations.models import (
             Delivery,
-            PreparationBatch,
-            ServingSession,
-            RetainedSample,
             DeliveryLine,
-            Meal,
             Lot,
+            Meal,
+            PreparationBatch,
+            RetainedSample,
+            ServingSession,
         )
-        from incidents.models import Incident, HoldAction
-        from evidence.models import AuditEntry
 
         today = timezone.now().date()
         active = (
@@ -114,8 +116,9 @@ def backward_meal(request, meal_id):
 @require("trace.view")
 def explorer(request):
     """Interactive Traceability Explorer: one visual lineage, both directions."""
-    from operations.models import Lot, ServingSession, Meal
-    from trace.tree import forward_tree, backward_tree
+    from trace.tree import backward_tree, forward_tree
+
+    from operations.models import Lot, Meal, ServingSession
 
     org = request.org
     lot = session = meal = None

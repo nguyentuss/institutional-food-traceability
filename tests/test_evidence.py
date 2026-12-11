@@ -1,12 +1,14 @@
 """M6: lab never interpreted, dossier reproducibility + MISSING, audit append."""
 
 import pytest
+
 from tests.conftest import login
 
 
 @pytest.mark.django_db
 def test_dossier_reproducible_and_missing(client, seeded):
     from django.contrib.auth.models import User
+
     from incidents.models import Incident
 
     inc = Incident.objects.first()

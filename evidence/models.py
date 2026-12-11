@@ -1,7 +1,8 @@
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
-from accounts.models import OrgManager, Organization
+
+from accounts.models import Organization, OrgManager
 from config.literals import EVIDENCE_KINDS, PROVENANCE
 
 

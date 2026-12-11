@@ -79,7 +79,9 @@ class DeliveryListView(PolicyRequiredMixin, ListView):
     paginate_by = 50
 
     def get_queryset(self):
-        return Delivery.objects.for_org(self.org).select_related("supplier").order_by("-received_at")
+        return (
+            Delivery.objects.for_org(self.org).select_related("supplier").order_by("-received_at")
+        )
 
 
 class DeliveryCreateView(PolicyRequiredMixin, FormView):
@@ -138,13 +140,13 @@ The action names of the audit entries stay as they are today, for example `deliv
 @dataclass(frozen=True)
 class Route:
     name: str
-    permission: Permission | None            # None means that a login is sufficient
+    permission: Permission | None  # None means that a login is sufficient
     write_permission: Permission | None = None
-    kwargs: tuple[str, ...] = ()             # names of the object fixtures, for example ("incident",)
+    kwargs: tuple[str, ...] = ()  # names of the object fixtures, for example ("incident",)
     post_only: bool = False
 
 
-ROUTES: list[Route] = [...]   # one row for each row of section 6 that exists after this PR
+ROUTES: list[Route] = [...]  # one row for each row of section 6 that exists after this PR
 ```
 
 | Test | File | Asserts |

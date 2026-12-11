@@ -72,6 +72,7 @@ not_in_nav: |
 def mermaid_blocks(path: Path) -> list[tuple[int, str]]:
     """Each Mermaid block of a Markdown file as (line number, source)."""
 
+
 def main(argv: list[str] | None = None) -> int:
     """Renders each block of README.md and docs/**/*.md to SVG in a temporary folder.
     Runs `npx -y @mermaid-js/mermaid-cli -p tools/puppeteer.json -i <in> -o <out>`.

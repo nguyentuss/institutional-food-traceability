@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+
 from django.db.backends.signals import connection_created
 from django.dispatch import receiver
 

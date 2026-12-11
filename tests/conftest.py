@@ -1,6 +1,7 @@
 import pytest
 from django.contrib.auth.models import User
-from accounts.models import Organization, Membership
+
+from accounts.models import Membership, Organization
 
 
 @pytest.fixture

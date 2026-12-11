@@ -1,10 +1,12 @@
 import logging
+
 from django.contrib import messages
-from django.shortcuts import render, redirect, get_object_or_404
+from django.shortcuts import get_object_or_404, redirect, render
+
 from accounts.decorators import require
-from incidents.models import Incident, HoldAction, Notification, IncidentTask
-from incidents.transitions import apply_transition, check_notify, TransitionError
 from evidence.models import AuditEntry, EvidenceItem
+from incidents.models import HoldAction, Incident, IncidentTask, Notification
+from incidents.transitions import TransitionError, apply_transition, check_notify
 
 log = logging.getLogger(__name__)
 
@@ -155,7 +157,7 @@ def incident_trace(request, pk):
     hops = []
     scope = {}
     if inc.suspect_lot_id:
-        from trace.engine import forward_trace, exposure_scope
+        from trace.engine import exposure_scope, forward_trace
 
         try:
             hops = forward_trace(inc.suspect_lot_id)

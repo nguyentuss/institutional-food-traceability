@@ -72,9 +72,16 @@ Add `kitchentrace.core.context_processors.enums` to the template configuration.
 
 ```python
 def enums(request):
-    return {"Role": Role, "Provenance": Provenance, "IncidentState": IncidentState,
-            "HoldState": HoldState, "Audience": Audience, "DeliveryState": DeliveryState,
-            "LotStatus": LotStatus, "EvidenceKind": EvidenceKind}
+    return {
+        "Role": Role,
+        "Provenance": Provenance,
+        "IncidentState": IncidentState,
+        "HoldState": HoldState,
+        "Audience": Audience,
+        "DeliveryState": DeliveryState,
+        "LotStatus": LotStatus,
+        "EvidenceKind": EvidenceKind,
+    }
 ```
 
 Each factory for a child object takes the organization from its parent.

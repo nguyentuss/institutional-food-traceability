@@ -50,11 +50,14 @@ ESCAPE = re.compile(r"(?<!\\)((?:\\u[0-9a-fA-F]{4})+)")
 SUFFIXES = {".py", ".md", ".html", ".txt", ".toml", ".yml", ".yaml"}
 SKIP_DIRS = {".git", ".venv", "node_modules", "migrations", "staticfiles"}
 
+
 def find_escapes(root: Path) -> list[tuple[Path, int, str]]:
     """Each hit as (file, line number, matched text)."""
 
+
 def unescape_text(text: str) -> str:
     """Replaces each run of escapes with its characters. Joins a surrogate pair into one character."""
+
 
 def main(argv: list[str] | None = None) -> int:
     """`--check PATH` prints each hit and returns 1 for one or more hits.

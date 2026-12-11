@@ -1,8 +1,9 @@
 """M4: engine both directions, six states, illegal transitions, exceptions surface."""
 
-import pytest
 from trace import provenance as pv
-from trace.engine import forward_trace, backward_trace
+from trace.engine import backward_trace, forward_trace
+
+import pytest
 
 
 def test_provenance_transitions():
@@ -53,8 +54,9 @@ def test_forward_backward_correct(seeded):
 
 @pytest.mark.django_db
 def test_exceptions_surface(client, seeded):
-    from tests.conftest import login
     from django.contrib.auth.models import User
+
+    from tests.conftest import login
 
     u = User.objects.get(username="demo_incident_manager")
     c = login(client, u)

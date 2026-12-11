@@ -63,13 +63,13 @@ class Step:
 
 class Stepper:
     def __init__(self, incident: Incident): ...
-    def steps(self) -> list[Step]: ...           # the five main states. FALSE_ALARM shows as a note
+    def steps(self) -> list[Step]: ...  # the five main states. FALSE_ALARM shows as a note
 
 
 @dataclass(frozen=True)
 class RequirementLink:
     requirement: Requirement
-    url: str | None                              # the page where the user supplies the item
+    url: str | None  # the page where the user supplies the item
     label: str
 
 

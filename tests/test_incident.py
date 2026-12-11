@@ -1,9 +1,10 @@
 """M5: REPORTED->DOCUMENTED walk, gates, notify block, escalation."""
 
 import pytest
+
+from incidents.models import HoldAction, Incident
+from incidents.transitions import TransitionError, apply_transition, check_notify
 from tests.conftest import login
-from incidents.transitions import check_notify, TransitionError, apply_transition
-from incidents.models import Incident, HoldAction
 
 
 @pytest.mark.django_db
@@ -26,6 +27,7 @@ def test_external_notify_blocked_from_reported(seeded):
 @pytest.mark.django_db
 def test_full_walk_with_gates(seeded):
     from django.contrib.auth.models import User
+
     from accounts.models import Organization
 
     org = Organization.objects.get(name="An Ph\u00e1t Catering")
@@ -80,9 +82,10 @@ def test_full_walk_with_gates(seeded):
 
 @pytest.mark.django_db
 def test_hold_confirm_requires_evidence_and_escalates(client, seeded):
+    from datetime import timedelta
+
     from django.contrib.auth.models import User
     from django.utils import timezone
-    from datetime import timedelta
 
     org = Incident.objects.first().org
     mgr = User.objects.get(username="demo_incident_manager")

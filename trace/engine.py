@@ -49,7 +49,7 @@ def forward_trace(lot_id):
 
 def backward_trace(session_id=None, meal_id=None):
     """session/meal -> lots -> deliveries -> suppliers. Returns list of hop dicts."""
-    from operations.models import ServingSession, Meal
+    from operations.models import Meal, ServingSession
 
     hops = []
     meals = []

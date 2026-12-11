@@ -1,5 +1,6 @@
 from django import forms
-from operations.models import Delivery, PreparationBatch, ServingSession, RetainedSample
+
+from operations.models import Delivery, PreparationBatch, RetainedSample, ServingSession
 
 
 class DeliveryForm(forms.ModelForm):

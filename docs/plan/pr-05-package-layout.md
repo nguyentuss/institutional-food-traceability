@@ -52,10 +52,18 @@ BASE_DIR = Path(__file__).resolve().parent.parent.parent
 DEBUG = False
 ALLOWED_HOSTS: list[str] = []
 INSTALLED_APPS = [
-    "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
-    "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
-    "kitchentrace.core", "kitchentrace.accounts", "kitchentrace.operations",
-    "kitchentrace.lineage", "kitchentrace.incidents", "kitchentrace.evidence",
+    "django.contrib.admin",
+    "django.contrib.auth",
+    "django.contrib.contenttypes",
+    "django.contrib.sessions",
+    "django.contrib.messages",
+    "django.contrib.staticfiles",
+    "kitchentrace.core",
+    "kitchentrace.accounts",
+    "kitchentrace.operations",
+    "kitchentrace.lineage",
+    "kitchentrace.incidents",
+    "kitchentrace.evidence",
 ]
 ROOT_URLCONF = "kitchentrace.urls"
 WSGI_APPLICATION = "kitchentrace.wsgi.application"
@@ -94,11 +102,13 @@ STORAGES = {
 # kitchentrace/settings/prod.py
 from .base import *  # noqa: F403
 
+
 def _required(name: str) -> str:
     value = os.environ.get(name, "").strip()
     if not value:
         raise ImproperlyConfigured(f"Set the environment variable {name}.")
     return value
+
 
 DEBUG = False
 SECRET_KEY = _required("SECRET_KEY")

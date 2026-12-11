@@ -1,8 +1,9 @@
 """M2: proxy, rejection, duplicate warning, conflict preservation."""
 
 import pytest
+
+from operations.models import Delivery, DeliveryLine, Supplier
 from tests.conftest import login
-from operations.models import Supplier, Delivery, DeliveryLine
 
 
 @pytest.mark.django_db

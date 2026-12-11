@@ -69,8 +69,16 @@ For the action `pre_add`, the receiver raises `CrossOrgLink` for a row of anothe
 class IncidentReportForm(TenantFormMixin, forms.ModelForm):
     class Meta:
         model = Incident
-        fields = ["title", "case_count", "suspect_lots", "common_sessions", "common_meals",
-                  "common_meals_note", "sample_status"]
+        fields = [
+            "title",
+            "case_count",
+            "suspect_lots",
+            "common_sessions",
+            "common_meals",
+            "common_meals_note",
+            "sample_status",
+        ]
+
     # case_count: IntegerField(min_value=1)
 
 
@@ -78,6 +86,7 @@ class HoldForm(TenantFormMixin, forms.ModelForm):
     class Meta:
         model = HoldAction
         fields = ["scope_lot", "scope_batch", "scope_meal", "scope_note", "assignee", "deadline"]
+
     # deadline: DateTimeField with a `datetime-local` widget, not required
     # clean(): at most one scope key, and a scope key or a note. The message names the rule.
     # save(): the state is ASSIGNED with an assignee, and PENDING without one

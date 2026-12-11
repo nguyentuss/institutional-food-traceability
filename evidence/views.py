@@ -1,9 +1,11 @@
-from django.shortcuts import render, redirect, get_object_or_404
-from django.http import HttpResponse
-from accounts.decorators import require
-from evidence.models import EvidenceItem, AuditEntry
-from incidents.models import Incident
 import csv
+
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+
+from accounts.decorators import require
+from evidence.models import AuditEntry, EvidenceItem
+from incidents.models import Incident
 
 
 @require("evidence.view")

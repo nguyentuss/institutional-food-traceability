@@ -5,9 +5,10 @@ import pytest
 
 @pytest.mark.django_db
 def test_forward_tree_structure(seeded):
-    from operations.models import Lot
-    from trace.tree import forward_tree
     from trace.engine import forward_trace
+    from trace.tree import forward_tree
+
+    from operations.models import Lot
 
     pork = Lot.objects.get(proxy_code="LOT-HP-0610-A")
     t = forward_tree(pork.pk)
@@ -30,8 +31,9 @@ def test_forward_tree_structure(seeded):
 
 @pytest.mark.django_db
 def test_backward_tree_gaps(seeded):
-    from operations.models import ServingSession
     from trace.tree import backward_tree
+
+    from operations.models import ServingSession
 
     s1 = ServingSession.objects.get(roster_ref="R-D1")
     t = backward_tree(session_id=s1.pk)
@@ -42,9 +44,10 @@ def test_backward_tree_gaps(seeded):
 
 @pytest.mark.django_db
 def test_explorer_renders(client, seeded):
-    from tests.conftest import login
     from django.contrib.auth.models import User
+
     from operations.models import Lot
+    from tests.conftest import login
 
     c = login(client, User.objects.get(username="demo_incident_manager"))
     pork = Lot.objects.get(proxy_code="LOT-HP-0610-A")
@@ -66,9 +69,10 @@ def test_tree_engine_parity_everywhere(seeded):
     engine (type,id,prov) SUBSET of tree, shared keys agree on provenance, and every
     tree-extra node is a batch reached via a real MealBatch relation.
     """
-    from operations.models import Lot, ServingSession, Meal, MealBatch
-    from trace.tree import forward_tree, backward_tree
-    from trace.engine import forward_trace, backward_trace
+    from trace.engine import backward_trace, forward_trace
+    from trace.tree import backward_tree, forward_tree
+
+    from operations.models import Lot, Meal, MealBatch, ServingSession
 
     def check(eng_hops, tree_nodes, label):
         eng = {

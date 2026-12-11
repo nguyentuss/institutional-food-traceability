@@ -1,8 +1,9 @@
 from django.conf import settings
 from django.db import models
 from django.utils import timezone
-from accounts.models import OrgManager, Organization
-from config.literals import INCIDENT_STATES, HOLD_STATES, NOTIF_AUDIENCES
+
+from accounts.models import Organization, OrgManager
+from config.literals import HOLD_STATES, INCIDENT_STATES, NOTIF_AUDIENCES
 
 
 class Incident(models.Model):

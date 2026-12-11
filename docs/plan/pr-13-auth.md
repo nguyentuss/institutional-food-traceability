@@ -69,12 +69,12 @@ Goal: an organization manages its own users, and a stolen or weak password does 
 Middleware order after `AuthenticationMiddleware`:
 
 ```python
-"django_otp.middleware.OTPMiddleware",
-"axes.middleware.AxesMiddleware",
-"kitchentrace.accounts.middleware.MembershipMiddleware",
-"kitchentrace.accounts.middleware.SessionLimitMiddleware",
-"kitchentrace.accounts.middleware.PasswordChangeRequiredMiddleware",
-"kitchentrace.accounts.middleware.OtpRequiredMiddleware",
+("django_otp.middleware.OTPMiddleware",)
+("axes.middleware.AxesMiddleware",)
+("kitchentrace.accounts.middleware.MembershipMiddleware",)
+("kitchentrace.accounts.middleware.SessionLimitMiddleware",)
+("kitchentrace.accounts.middleware.PasswordChangeRequiredMiddleware",)
+("kitchentrace.accounts.middleware.OtpRequiredMiddleware",)
 ```
 
 ## Behavior
@@ -103,9 +103,14 @@ User management:
 ```python
 # kitchentrace/accounts/services.py
 class UserAdminService(TenantService):
-    def create_user(self, *, username: str, role: Role, full_name: str = "", email: str = "") -> tuple[User, str]:
+    def create_user(
+        self, *, username: str, role: Role, full_name: str = "", email: str = ""
+    ) -> tuple[User, str]:
         """Returns the user and a temporary password. Sets must_change_password."""
-    def update_user(self, user: User, *, role: Role, is_active: bool, full_name: str, email: str) -> User: ...
+
+    def update_user(
+        self, user: User, *, role: Role, is_active: bool, full_name: str, email: str
+    ) -> User: ...
     def reset_password(self, user: User) -> str:
         """Sets a new temporary password and must_change_password. Removes each second factor device of the user."""
 ```

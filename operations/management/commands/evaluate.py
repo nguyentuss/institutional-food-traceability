@@ -1,19 +1,21 @@
 """\u00a719 metrics against seed ground truth. Prints score table."""
 
 import time
+from trace.engine import backward_trace, forward_trace
+
 from django.core.management.base import BaseCommand
+
 from accounts.models import Organization
+from incidents.models import Incident
 from operations.models import (
-    Lot,
-    ServingSession,
-    RetainedSample,
     Delivery,
     DeliveryLine,
-    PreparationBatch,
+    Lot,
     Meal,
+    PreparationBatch,
+    RetainedSample,
+    ServingSession,
 )
-from incidents.models import Incident
-from trace.engine import forward_trace, backward_trace
 
 
 class Command(BaseCommand):
@@ -52,10 +54,11 @@ class Command(BaseCommand):
         }
         detected = sum(1 for v in defects.values() if v > 0)
         # dossier reproducibility
-        from django.test import RequestFactory
-        from evidence.views import dossier
-        from accounts.models import Membership
         from django.contrib.auth.models import User
+        from django.test import RequestFactory
+
+        from accounts.models import Membership
+        from evidence.views import dossier
 
         u = User.objects.get(username="demo_food_service_manager")
         rf = RequestFactory()
@@ -90,7 +93,7 @@ class Command(BaseCommand):
         rows = [
             ("trace_back_accuracy", f"{acc:.2f}"),
             ("false_inclusion", str(fp)),
-            ("completeness_tp_fn", f"{tp}/{tp+fn}"),
+            ("completeness_tp_fn", f"{tp}/{tp + fn}"),
             ("backward_finds_pork", str(pork.pk in back_lots)),
             ("missing_link_types_detected", f"{detected}/{len(defects)}"),
             ("report_to_scope_s", f"{t_scope:.3f}"),

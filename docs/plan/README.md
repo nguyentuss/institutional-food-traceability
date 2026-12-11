@@ -47,7 +47,7 @@ PR-01 copies it into the repo as `docs/plan/`.
 
 | PR | Spec | Depends on | User review before merge | Done |
 | --- | --- | --- | --- | --- |
-| PR-01 | `pr-01-tooling-ci.md` | none | no | no |
+| PR-01 | `pr-01-tooling-ci.md` | none | no | yes |
 | PR-02 | `pr-02-smoke-fixes.md` | PR-01 | no | no |
 | PR-03 | `pr-03-subtract.md` | PR-02 | no | no |
 | PR-04 | `pr-04-docs-product.md` | PR-03 | no | no |

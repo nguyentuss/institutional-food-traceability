@@ -1,5 +1,6 @@
-from django.urls import path
 from django.contrib.auth import views as av
+from django.urls import path
+
 from accounts.views import LoginView
 
 urlpatterns = [

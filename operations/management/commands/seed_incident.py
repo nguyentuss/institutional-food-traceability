@@ -1,9 +1,10 @@
 """Open the \u00a714-pattern demo incident to REPORTED."""
 
 from django.core.management.base import BaseCommand
+
 from accounts.models import Organization
-from operations.models import Lot, ServingSession
 from incidents.models import Incident
+from operations.models import Lot, ServingSession
 
 
 class Command(BaseCommand):

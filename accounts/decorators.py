@@ -1,6 +1,8 @@
 from functools import wraps
-from django.shortcuts import redirect
+
 from django.http import HttpResponseForbidden
+from django.shortcuts import redirect
+
 from accounts.permissions import can, is_readonly
 
 

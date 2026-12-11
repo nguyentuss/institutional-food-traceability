@@ -3,25 +3,27 @@
 import random
 from datetime import timedelta
 from decimal import Decimal
-from django.core.management.base import BaseCommand
+
 from django.contrib.auth.models import User
+from django.core.management.base import BaseCommand
 from django.utils import timezone
-from accounts.models import Organization, Membership
+
+from accounts.models import Membership, Organization
 from operations.models import (
-    Supplier,
-    SupplierAlias,
-    Product,
-    Lot,
+    BatchLotUse,
     Delivery,
     DeliveryLine,
-    PreparationBatch,
-    BatchLotUse,
+    Lot,
     Meal,
     MealBatch,
+    PreparationBatch,
+    Product,
+    RetainedSample,
     ServingLocation,
     ServingSession,
     SessionMeal,
-    RetainedSample,
+    Supplier,
+    SupplierAlias,
 )
 
 
