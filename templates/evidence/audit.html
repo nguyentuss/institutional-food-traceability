@@ -2,4 +2,5 @@
 <div class="pagehead"><div><p class="eyebrow">Hồ sơ · append-only</p><h1>Nhật ký</h1></div></div>
 <p class="statusline">Mọi thay đổi đều ghi lại, không sửa lặng lẽ — hiệu chỉnh tạo chuỗi thay thế, lịch sử giữ nguyên.</p>
 <ul class="timeline">{% for e in entries %}<li><time>{{ e.timestamp|date:"d/m H:i" }}</time><strong>{{ e.actor|default:"hệ thống" }}</strong> · {{ e.action }} · {{ e.object_type }}:{{ e.object_id }}{% if e.detail %} — {{ e.detail|truncatechars:80 }}{% endif %}</li>{% empty %}<li>Chưa có mục nào.</li>{% endfor %}</ul>
+{% include "components/pager.html" %}
 {% endblock %}

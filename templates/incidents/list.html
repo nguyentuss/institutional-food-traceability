@@ -1,15 +1,16 @@
 {% extends "base.html" %}{% block title %}Sự cố{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Ứng phó · danh sách vụ việc</p><h1>Sự cố</h1></div><div class="spacer"></div><a class="btn-big" href="/incidents/new/">Báo nghi ngờ</a></div>
+<div class="pagehead"><div><p class="eyebrow">Ứng phó · danh sách vụ việc</p><h1>Sự cố</h1></div><div class="spacer"></div>{% if can.INCIDENT_CREATE %}<a class="btn-big" href="{% url 'incident_new' %}">Báo nghi ngờ</a>{% endif %}</div>
 {% if incidents %}
 <table class="resp"><caption>Danh sách vụ việc</caption>
 <thead><tr><th>Tiêu đề</th><th>Trạng thái</th><th>Ca</th><th>Báo lúc</th></tr></thead>
 <tbody>{% for i in incidents %}<tr>
-<td class="primary"><a href="/incidents/{{ i.pk }}/">{{ i.title }}</a></td>
+<td class="primary"><a href="{% url 'incident_detail' i.pk %}">{{ i.title }}</a></td>
 <td>{{ i.get_state_display }}</td>
 <td class="n">{{ i.case_count }}</td>
 <td class="meta num">{{ i.reported_at|date:"d/m H:i" }}</td>
 </tr>{% endfor %}</tbody></table>
 {% else %}
-<div class="empty"><p><strong>Chưa có sự cố nào.</strong></p><p class="help">Khi có nghi ngờ (cụm ca bệnh, mẫu bất thường, báo từ nhà cung cấp), báo ngay — chỉ thông báo nội bộ ở bước này.</p><p><a class="btn-big" href="/incidents/new/">Báo nghi ngờ</a></p></div>
+<div class="empty"><p><strong>Chưa có sự cố nào.</strong></p><p class="help">Khi có nghi ngờ (cụm ca bệnh, mẫu bất thường, báo từ nhà cung cấp), báo ngay — chỉ thông báo nội bộ ở bước này.</p>{% if can.INCIDENT_CREATE %}<p><a class="btn-big" href="{% url 'incident_new' %}">Báo nghi ngờ</a></p>{% endif %}</div>
 {% endif %}
+{% include "components/pager.html" %}
 {% endblock %}

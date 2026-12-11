@@ -48,6 +48,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "kitchentrace.core.context_processors.enums",
+                "kitchentrace.core.context_processors.permissions",
             ]
         },
     }

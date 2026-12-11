@@ -1,6 +1,6 @@
 from django import forms
 
-from kitchentrace.core.enums import HoldState
+from kitchentrace.core.enums import Audience, HoldState, IncidentState
 from kitchentrace.core.forms import TenantFormMixin
 from kitchentrace.incidents.models import HoldAction, Incident
 
@@ -81,3 +81,84 @@ class HoldForm(TenantFormMixin, forms.ModelForm):
         if commit:
             hold.save()
         return hold
+
+
+class HoldConfirmForm(forms.Form):
+    evidence_note = forms.CharField(
+        required=False,
+        label="Ghi chú xác nhận",
+        widget=forms.TextInput(
+            attrs={"placeholder": "Ghi chú xác nhận", "style": "max-width:12rem"}
+        ),
+    )
+    evidence = forms.FileField(
+        required=False,
+        label="Ảnh minh chứng",
+        widget=forms.ClearableFileInput(attrs={"style": "max-width:12rem"}),
+    )
+
+    def clean(self):
+        data = super().clean()
+        if not (data.get("evidence") or (data.get("evidence_note") or "").strip()):
+            raise forms.ValidationError("CONFIRMED cần ảnh hoặc xác nhận (photo/ack).")
+        return data
+
+
+class TransitionForm(forms.Form):
+    to_state = forms.ChoiceField(
+        label="Đến trạng thái",
+        choices=[c for c in IncidentState.choices if c[0] != IncidentState.REPORTED],
+        widget=forms.Select(attrs={"id": "f-to"}),
+    )
+    cause = forms.CharField(
+        required=False, label="Nguyên nhân", widget=forms.TextInput(attrs={"id": "f-cause"})
+    )
+    corrective_list = forms.CharField(
+        required=False, label="Khắc phục", widget=forms.TextInput(attrs={"id": "f-corr"})
+    )
+    lab_note = forms.CharField(
+        required=False,
+        label="Ghi chú lab (tạo minh chứng LAB đính kèm)",
+        widget=forms.TextInput(
+            attrs={
+                "id": "f-lab",
+                "placeholder": "Chỉ đính kèm tài liệu, không diễn giải kết quả",
+            }
+        ),
+    )
+    false_alarm_reason = forms.CharField(
+        required=False, label="Lý do báo động giả", widget=forms.TextInput(attrs={"id": "f-fa"})
+    )
+
+
+class NotificationForm(forms.Form):
+    audience = forms.ChoiceField(
+        label="Đối tượng", choices=Audience.choices, widget=forms.Select(attrs={"id": "f-aud"})
+    )
+    subject = forms.CharField(
+        required=False,
+        max_length=300,
+        label="Tiêu đề",
+        widget=forms.TextInput(attrs={"id": "f-sub"}),
+    )
+    body = forms.CharField(
+        required=False, label="Nội dung", widget=forms.Textarea(attrs={"id": "f-body"})
+    )
+    why = forms.CharField(
+        required=False, label="Vì sao gửi", widget=forms.TextInput(attrs={"id": "f-why"})
+    )
+    what_next = forms.CharField(
+        required=False, label="Việc tiếp theo", widget=forms.TextInput(attrs={"id": "f-next"})
+    )
+    by_when = forms.CharField(
+        required=False,
+        max_length=200,
+        label="Trước khi nào",
+        widget=forms.TextInput(attrs={"id": "f-when"}),
+    )
+    evidence_ref = forms.CharField(
+        required=False,
+        max_length=300,
+        label="Căn cứ",
+        widget=forms.TextInput(attrs={"id": "f-ev"}),
+    )

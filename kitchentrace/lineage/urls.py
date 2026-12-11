@@ -3,10 +3,16 @@ from django.urls import path
 from kitchentrace.lineage import views
 
 urlpatterns = [
-    path("", views.explorer, name="trace_explorer"),
-    path("forward/<int:lot_id>/", views.forward, name="trace_forward"),
+    path("", views.ExplorerView.as_view(), name="trace_explorer"),
+    path("forward/<int:lot_id>/", views.ForwardTraceView.as_view(), name="trace_forward"),
     path(
-        "backward/session/<int:session_id>/", views.backward_session, name="trace_backward_session"
+        "backward/session/<int:session_id>/",
+        views.BackwardSessionTraceView.as_view(),
+        name="trace_backward_session",
     ),
-    path("backward/meal/<int:meal_id>/", views.backward_meal, name="trace_backward_meal"),
+    path(
+        "backward/meal/<int:meal_id>/",
+        views.BackwardMealTraceView.as_view(),
+        name="trace_backward_meal",
+    ),
 ]

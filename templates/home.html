@@ -1,15 +1,15 @@
 {% extends "base.html" %}{% block title %}Tổng quan — KitchenTrace{% endblock %}{% block content %}
 <div class="pagehead"><div><p class="eyebrow">Tổng quan vận hành</p><h1>Hôm nay bếp thế nào?</h1></div></div>
 {% if not authed %}
-<div class="empty"><p><strong>Đăng nhập để làm việc với ca của bạn.</strong></p><p class="help">Tiếp nhận → chế biến → buổi ăn → sự cố → truy vết → giữ hàng → hồ sơ.</p><p><a class="btn-big" href="/accounts/login/">Đăng nhập</a></p></div>
+<div class="empty"><p><strong>Đăng nhập để làm việc với ca của bạn.</strong></p><p class="help">Tiếp nhận → chế biến → buổi ăn → sự cố → truy vết → giữ hàng → hồ sơ.</p><p><a class="btn-big" href="{% url 'login' %}">Đăng nhập</a></p></div>
 {% else %}
 
 {% if incidents or overdue_holds %}
 <section class="block attn" aria-label="Cần chú ý ngay">
 <h2>Cần chú ý ngay</h2>
 <ul>
-{% for i in incidents %}<li><a href="/incidents/{{ i.pk }}/"><strong>{{ i.title }}</strong></a> — {{ i.get_state_display }} · <span class="num">{{ i.case_count }} ca</span></li>{% endfor %}
-{% for h in overdue_holds %}<li>Lệnh giữ quá hạn: <a href="/incidents/{{ h.incident.pk }}/holds/">{{ h.scope_kind }} {{ h.scope_label }}</a> [{{ h.get_state_display }}]</li>{% endfor %}
+{% for i in incidents %}<li><a href="{% url 'incident_detail' i.pk %}"><strong>{{ i.title }}</strong></a> — {{ i.get_state_display }} · <span class="num">{{ i.case_count }} ca</span></li>{% endfor %}
+{% for h in overdue_holds %}<li>Lệnh giữ quá hạn: <a href="{% url 'incident_holds' h.incident.pk %}">{{ h.scope_kind }} {{ h.scope_label }}</a> [{{ h.get_state_display }}]</li>{% endfor %}
 </ul>
 </section>
 {% endif %}
@@ -34,7 +34,7 @@
 <section class="block {% if exc_total %}attn calmer{% endif %}" aria-label="Ngoại lệ">
 <h2>Ngoại lệ chưa xử lý ({{ exc_total }})</h2>
 {% if exc_total %}
-{% with role=request.membership.role %}<ul>{% for k,v in exc.items %}{% if v %}<li>{% if role == Role.STOREKEEPER or role == Role.SITE_MANAGER or role == Role.FOOD_SERVICE_MANAGER or role == Role.INCIDENT_MANAGER or role == Role.ORG_ADMIN %}<a href="/exceptions/">{{ k }}</a>{% else %}{{ k }}{% endif %} — <span class="num">{{ v }}</span></li>{% endif %}{% endfor %}</ul>{% endwith %}
+<ul>{% for k,v in exc.items %}{% if v %}<li>{% if can.EXCEPTION_VIEW %}<a href="{% url 'exceptions' %}">{{ k }}</a>{% else %}{{ k }}{% endif %} — <span class="num">{{ v }}</span></li>{% endif %}{% endfor %}</ul>
 {% else %}<div class="empty">Không có ngoại lệ tồn đọng. Mọi liên kết đều rõ ràng.</div>{% endif %}
 <div role="img" aria-label="Sức khỏe truy vết: các nhóm ngoại lệ theo số lượng">
 {% for k,v in exc.items %}<div class="healthbar{% if v %} warn{% endif %}"><span>{{ k }}</span><span class="bar"><i style="width:{% if exc_total %}{% widthratio v exc_total 100 %}{% else %}0{% endif %}%"></i></span><b class="num">{{ v }}</b></div>{% endfor %}
@@ -42,9 +42,9 @@
 </section>
 
 <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem">
-<a class="btn-big" href="/receiving/new/">+ Phiếu tiếp nhận</a>
-<a class="btn-big btn-ghost" href="/batches/new/">+ Mẻ chế biến</a>
-<a class="btn-big btn-ghost" href="/incidents/new/">Báo nghi ngờ</a>
+{% if can.RECEIVING_CREATE %}<a class="btn-big" href="{% url 'receiving_new' %}">+ Phiếu tiếp nhận</a>{% endif %}
+{% if can.BATCH_CREATE %}<a class="btn-big btn-ghost" href="{% url 'batch_new' %}">+ Mẻ chế biến</a>{% endif %}
+{% if can.INCIDENT_CREATE %}<a class="btn-big btn-ghost" href="{% url 'incident_new' %}">Báo nghi ngờ</a>{% endif %}
 </div>
 
 {% if recent %}

@@ -5,18 +5,11 @@ import time
 from django.core.management.base import BaseCommand
 
 from kitchentrace.accounts.models import Organization
-from kitchentrace.core.enums import DeliveryState, HoldState
+from kitchentrace.core.enums import HoldState
 from kitchentrace.incidents.models import Incident
 from kitchentrace.lineage.engine import backward_trace, forward_trace
-from kitchentrace.operations.models import (
-    Delivery,
-    DeliveryLine,
-    Lot,
-    Meal,
-    PreparationBatch,
-    RetainedSample,
-    ServingSession,
-)
+from kitchentrace.operations.models import Lot, ServingSession
+from kitchentrace.operations.queries import ExceptionQueue
 
 
 class Command(BaseCommand):
@@ -42,24 +35,14 @@ class Command(BaseCommand):
         bhops = backward_trace(session_id=s1.pk)
         back_lots = {h["node"][1] for h in bhops if h["node"][0] == "lot"}
         # missing-link detection: count seeded defects surfaced
-        defects = {
-            "missing_lots": Lot.objects.filter(org=org, external_code__isnull=True).count(),
-            "unlinked_samples": RetainedSample.objects.filter(org=org, batch__isnull=True).count(),
-            "conflicts": DeliveryLine.objects.for_org(org).open_conflicts().count(),
-            "dupes": Delivery.objects.filter(
-                org=org, state=DeliveryState.DUPLICATE_FLAGGED
-            ).count(),
-            "mismatches": ServingSession.objects.filter(org=org, headcount_mismatch=True).count(),
-            "late": PreparationBatch.objects.filter(org=org, entered_late=True).count(),
-            "nobatch_meals": Meal.objects.filter(org=org, batches__isnull=True).count(),
-        }
+        defects = ExceptionQueue(org).counts()
         detected = sum(1 for v in defects.values() if v > 0)
         # dossier reproducibility
         from django.contrib.auth import get_user_model
         from django.test import RequestFactory
 
         from kitchentrace.accounts.models import Membership
-        from kitchentrace.evidence.views import dossier
+        from kitchentrace.evidence.views import DossierView
 
         u = get_user_model().objects.get(username="demo_food_service_manager")
         rf = RequestFactory()
@@ -70,7 +53,7 @@ class Command(BaseCommand):
             r.user = u
             r.membership = Membership.objects.get(user=u, org=org)
             r.org = org
-            return dossier(r, pk=inc.pk).content
+            return DossierView.as_view()(r, pk=inc.pk).content
 
         c1, c2 = render_once(), render_once()
         repro = "PASS" if c1 == c2 else "FAIL"

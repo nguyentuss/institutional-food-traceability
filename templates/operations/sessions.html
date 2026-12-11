@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block title %}Buổi ăn{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Vận hành · kiểm thực bước 3</p><h1>Buổi ăn</h1></div><div class="spacer"></div><a class="btn-big" href="/sessions/new/">+ Buổi mới</a></div>
+<div class="pagehead"><div><p class="eyebrow">Vận hành · kiểm thực bước 3</p><h1>Buổi ăn</h1></div><div class="spacer"></div>{% if can.SESSION_CREATE %}<a class="btn-big" href="{% url 'session_new' %}">+ Buổi mới</a>{% endif %}</div>
 {% if sessions %}
 {% regroup sessions by date as daylist %}
 <div class="daystrip" aria-label="Buổi theo ngày">
@@ -14,6 +14,7 @@
 <td>{% if s.headcount_mismatch %}<span class="st st-UNCERTAIN">Lệch danh sách</span>{% else %}Khớp{% endif %}</td>
 </tr>{% endfor %}</tbody></table>
 {% else %}
-<div class="empty"><p><strong>Chưa có buổi ăn nào.</strong></p><p><a class="btn-big" href="/sessions/new/">Tạo buổi đầu tiên</a></p></div>
+<div class="empty"><p><strong>Chưa có buổi ăn nào.</strong></p>{% if can.SESSION_CREATE %}<p><a class="btn-big" href="{% url 'session_new' %}">Tạo buổi đầu tiên</a></p>{% endif %}</div>
 {% endif %}
+{% include "components/pager.html" %}
 {% endblock %}

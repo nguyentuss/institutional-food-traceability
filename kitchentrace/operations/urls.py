@@ -3,13 +3,13 @@ from django.urls import path
 from kitchentrace.operations import views
 
 urlpatterns = [
-    path("receiving/", views.receiving, name="receiving"),
-    path("receiving/new/", views.receiving_new, name="receiving_new"),
-    path("batches/", views.batches, name="batches"),
-    path("batches/new/", views.batch_new, name="batch_new"),
-    path("sessions/", views.sessions, name="sessions"),
-    path("sessions/new/", views.session_new, name="session_new"),
-    path("samples/", views.samples, name="samples"),
-    path("samples/new/", views.sample_new, name="sample_new"),
-    path("exceptions/", views.exceptions, name="exceptions"),
+    path("receiving/", views.DeliveryListView.as_view(), name="receiving"),
+    path("receiving/new/", views.DeliveryCreateView.as_view(), name="receiving_new"),
+    path("batches/", views.BatchListView.as_view(), name="batches"),
+    path("batches/new/", views.BatchCreateView.as_view(), name="batch_new"),
+    path("sessions/", views.SessionListView.as_view(), name="sessions"),
+    path("sessions/new/", views.SessionCreateView.as_view(), name="session_new"),
+    path("samples/", views.SampleListView.as_view(), name="samples"),
+    path("samples/new/", views.SampleCreateView.as_view(), name="sample_new"),
+    path("exceptions/", views.ExceptionListView.as_view(), name="exceptions"),
 ]

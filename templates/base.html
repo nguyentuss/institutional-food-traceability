@@ -178,41 +178,43 @@ footer.pagefoot{max-width:1080px;margin:0 auto;padding:var(--s4);color:var(--mut
 <body>
 <a class="skip" href="#main">Bỏ qua tới nội dung</a>
 <header class="topbar"><div class="topbar-inner">
-<a class="brand" href="/">KitchenTrace <small>Respond</small></a>
-{% with role=request.membership.role p=request.path %}
+<a class="brand" href="{% url 'home' %}">KitchenTrace <small>Respond</small></a>
+{% with role=request.membership.role n=request.resolver_match.url_name %}
 <nav aria-label="Điều hướng chính" style="display:contents">
 <span class="navgroup">
-<a class="nav" href="/" {% if p == "/" %}aria-current="page"{% endif %}>Tổng quan</a>
+<a class="nav" href="{% url 'home' %}" {% if n == "home" %}aria-current="page"{% endif %}>Tổng quan</a>
 </span>
-{% if role != Role.AUTHORITY_READONLY %}
+{% if can.RECEIVING_VIEW or can.BATCH_VIEW or can.SESSION_VIEW or can.SAMPLE_VIEW %}
 <span class="navgroup" aria-label="Vận hành">
-<a class="nav" href="/receiving/" {% if p|slice:":11" == "/receiving/" %}aria-current="page"{% endif %}>Tiếp nhận</a>
-<a class="nav" href="/batches/" {% if p|slice:":9" == "/batches/" %}aria-current="page"{% endif %}>Chế biến</a>
-<a class="nav" href="/sessions/" {% if p|slice:":10" == "/sessions/" %}aria-current="page"{% endif %}>Buổi ăn</a>
-<a class="nav" href="/samples/" {% if p|slice:":9" == "/samples/" %}aria-current="page"{% endif %}>Lưu mẫu</a>
+{% if can.RECEIVING_VIEW %}<a class="nav" href="{% url 'receiving' %}" {% if n == "receiving" or n == "receiving_new" %}aria-current="page"{% endif %}>Tiếp nhận</a>{% endif %}
+{% if can.BATCH_VIEW %}<a class="nav" href="{% url 'batches' %}" {% if n == "batches" or n == "batch_new" %}aria-current="page"{% endif %}>Chế biến</a>{% endif %}
+{% if can.SESSION_VIEW %}<a class="nav" href="{% url 'sessions' %}" {% if n == "sessions" or n == "session_new" %}aria-current="page"{% endif %}>Buổi ăn</a>{% endif %}
+{% if can.SAMPLE_VIEW %}<a class="nav" href="{% url 'samples' %}" {% if n == "samples" or n == "sample_new" %}aria-current="page"{% endif %}>Lưu mẫu</a>{% endif %}
 </span>
 {% endif %}
+{% if can.TRACE_VIEW or can.EXCEPTION_VIEW %}
 <span class="navgroup" aria-label="Truy vết">
-<a class="nav" href="/trace/" {% if p == "/trace/" %}aria-current="page"{% endif %}>Explorer</a>
-{% if role == Role.STOREKEEPER or role == Role.SITE_MANAGER or role == Role.FOOD_SERVICE_MANAGER or role == Role.INCIDENT_MANAGER or role == Role.ORG_ADMIN %}
-<a class="nav" href="/exceptions/" {% if p|slice:":12" == "/exceptions/" %}aria-current="page"{% endif %}>Ngoại lệ</a>
-{% endif %}
+{% if can.TRACE_VIEW %}<a class="nav" href="{% url 'trace_explorer' %}" {% if n == "trace_explorer" %}aria-current="page"{% endif %}>Explorer</a>{% endif %}
+{% if can.EXCEPTION_VIEW %}<a class="nav" href="{% url 'exceptions' %}" {% if n == "exceptions" %}aria-current="page"{% endif %}>Ngoại lệ</a>{% endif %}
 </span>
+{% endif %}
+{% if can.INCIDENT_VIEW %}
 <span class="navgroup" aria-label="Sự cố">
-<a class="nav" href="/incidents/" {% if p|slice:":11" == "/incidents/" %}aria-current="page"{% endif %}>Sự cố</a>
+<a class="nav" href="{% url 'incident_list' %}" {% if n == "incident_list" or n == "incident_new" or n == "incident_detail" or n == "incident_transition" or n == "incident_trace" or n == "incident_holds" or n == "hold_new" or n == "incident_notify" %}aria-current="page"{% endif %}>Sự cố</a>
 </span>
-<span class="navgroup" aria-label="Hồ sơ">
-<a class="nav" href="/evidence/" {% if p|slice:":10" == "/evidence/" %}aria-current="page"{% endif %}>Minh chứng</a>
-{% if role == Role.SITE_MANAGER or role == Role.FOOD_SERVICE_MANAGER or role == Role.INCIDENT_MANAGER or role == Role.AUTHORITY_READONLY or role == Role.ORG_ADMIN %}
-<a class="nav" href="/audit/" {% if p|slice:":7" == "/audit/" %}aria-current="page"{% endif %}>Nhật ký</a>
 {% endif %}
+{% if can.EVIDENCE_VIEW or can.AUDIT_VIEW %}
+<span class="navgroup" aria-label="Hồ sơ">
+{% if can.EVIDENCE_VIEW %}<a class="nav" href="{% url 'evidence_list' %}" {% if n == "evidence_list" or n == "evidence_new" %}aria-current="page"{% endif %}>Minh chứng</a>{% endif %}
+{% if can.AUDIT_VIEW %}<a class="nav" href="{% url 'audit_list' %}" {% if n == "audit_list" %}aria-current="page"{% endif %}>Nhật ký</a>{% endif %}
 </span>
+{% endif %}
 </nav>
 <span class="userbox">
 {% if user.is_authenticated %}{{ user.username }} · {{ role|default:"" }} · <form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}
   <button type="submit" class="navlink-button">Đăng xuất</button>
 </form>
-{% else %}<a href="/accounts/login/">Đăng nhập</a>{% endif %}
+{% else %}<a href="{% url 'login' %}">Đăng nhập</a>{% endif %}
 </span>
 {% endwith %}
 </div></header>

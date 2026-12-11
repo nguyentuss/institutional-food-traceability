@@ -1,174 +1,124 @@
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404
+from django.views.generic import TemplateView
 
-from kitchentrace.accounts.decorators import require
-from kitchentrace.core.enums import DeliveryState, IncidentState
+from kitchentrace.core.enums import IncidentState
+from kitchentrace.core.policy import Permission
+from kitchentrace.core.views import PolicyRequiredMixin
 from kitchentrace.operations.models import Lot, Meal, ServingSession
 
 
-def home(request):
-    ctx = {"authed": request.user.is_authenticated}
-    org = getattr(request, "org", None)
-    if org is not None:
-        from django.utils import timezone
+class ForwardTraceView(PolicyRequiredMixin, TemplateView):
+    permission = Permission.TRACE_VIEW
+    template_name = "trace/forward.html"
 
-        from kitchentrace.evidence.models import AuditEntry
-        from kitchentrace.incidents.models import HoldAction, Incident
-        from kitchentrace.operations.models import (
-            Delivery,
-            DeliveryLine,
-            Lot,
-            Meal,
-            PreparationBatch,
-            RetainedSample,
-            ServingSession,
-        )
+    def get_context_data(self, lot_id, **kwargs):
+        from kitchentrace.lineage.engine import forward_trace
 
-        today = timezone.localdate()
-        active = (
-            Incident.objects.for_org(org)
-            .filter(state__in=IncidentState.ACTIVE)
-            .order_by("-reported_at")[:5]
-        )
-        overdue = list(HoldAction.objects.for_org(org).overdue(timezone.now())[:50])
-        open_holds = HoldAction.objects.for_org(org).open().count()
-        exc = {
-            "Lô thiếu mã": Lot.objects.for_org(org).filter(external_code__isnull=True).count(),
-            "Mẫu chưa liên kết": RetainedSample.objects.for_org(org).unlinked().count(),
-            "Xung đột số lượng": DeliveryLine.objects.for_org(org).open_conflicts().count(),
-            "Trùng phiếu": Delivery.objects.for_org(org)
-            .filter(state=DeliveryState.DUPLICATE_FLAGGED)
-            .count(),
-            "Lệch headcount": ServingSession.objects.for_org(org)
-            .filter(headcount_mismatch=True)
-            .count(),
-            "Nhập trễ": PreparationBatch.objects.for_org(org).filter(entered_late=True).count(),
-            "Món chưa có mẻ": Meal.objects.for_org(org).filter(batches__isnull=True).count(),
-        }
-        ctx.update(
-            {
-                "incidents": active,
-                "overdue_holds": overdue,
-                "open_holds": open_holds,
-                "today_deliveries": Delivery.objects.for_org(org)
-                .filter(received_at__date=today)
-                .count(),
-                "today_batches": PreparationBatch.objects.for_org(org)
-                .filter(started_at__date=today)
-                .count(),
-                "today_sessions": ServingSession.objects.for_org(org).filter(date=today).count(),
-                "exc": exc,
-                "exc_total": sum(exc.values()),
-                "recent": AuditEntry.objects.for_org(org).order_by("-timestamp")[:8],
-            }
-        )
-    return render(request, "home.html", ctx)
+        lot = get_object_or_404(Lot.objects.for_org(self.org), pk=lot_id)
+        return {**super().get_context_data(**kwargs), "lot": lot, "hops": forward_trace(lot.pk)}
 
 
-def forbidden_403(request, exception=None):
-    role = getattr(getattr(request, "membership", None), "role", "")
-    return render(request, "403.html", {"role": role}, status=403)
+class BackwardSessionTraceView(PolicyRequiredMixin, TemplateView):
+    permission = Permission.TRACE_VIEW
+    template_name = "trace/backward.html"
+
+    def get_context_data(self, session_id, **kwargs):
+        from kitchentrace.lineage.engine import backward_trace
+
+        session = get_object_or_404(ServingSession.objects.for_org(self.org), pk=session_id)
+        hops = backward_trace(session_id=session.pk)
+        return {**super().get_context_data(**kwargs), "session": session, "hops": hops}
 
 
-def not_found_404(request, exception=None):
-    return render(request, "404.html", {}, status=404)
+class BackwardMealTraceView(PolicyRequiredMixin, TemplateView):
+    permission = Permission.TRACE_VIEW
+    template_name = "trace/backward.html"
+
+    def get_context_data(self, meal_id, **kwargs):
+        from kitchentrace.lineage.engine import backward_trace
+
+        meal = get_object_or_404(Meal.objects.for_org(self.org), pk=meal_id)
+        hops = backward_trace(meal_id=meal.pk)
+        return {**super().get_context_data(**kwargs), "meal": meal, "hops": hops}
 
 
-@require("trace.view")
-def forward(request, lot_id):
-    from kitchentrace.lineage.engine import forward_trace
-
-    lot = get_object_or_404(Lot, pk=lot_id, org=request.org)
-    hops = forward_trace(lot.pk)
-    return render(request, "trace/forward.html", {"lot": lot, "hops": hops})
-
-
-@require("trace.view")
-def backward_session(request, session_id):
-    from kitchentrace.lineage.engine import backward_trace
-
-    s = get_object_or_404(ServingSession, pk=session_id, org=request.org)
-    hops = backward_trace(session_id=s.pk)
-    return render(request, "trace/backward.html", {"session": s, "hops": hops})
-
-
-@require("trace.view")
-def backward_meal(request, meal_id):
-    from kitchentrace.lineage.engine import backward_trace
-
-    m = get_object_or_404(Meal, pk=meal_id, org=request.org)
-    hops = backward_trace(meal_id=m.pk)
-    return render(request, "trace/backward.html", {"meal": m, "hops": hops})
-
-
-@require("trace.view")
-def explorer(request):
+class ExplorerView(PolicyRequiredMixin, TemplateView):
     """Interactive Traceability Explorer: one visual lineage, both directions."""
-    from kitchentrace.lineage.tree import backward_tree, forward_tree
-    from kitchentrace.operations.models import Lot, Meal, ServingSession
 
-    org = request.org
-    lot = session = meal = None
-    try:
-        if request.GET.get("lot"):
-            lot = Lot.objects.for_org(org).get(pk=int(request.GET["lot"]))
-        elif request.GET.get("session"):
-            session = ServingSession.objects.for_org(org).get(pk=int(request.GET["session"]))
-        elif request.GET.get("meal"):
-            meal = Meal.objects.for_org(org).get(pk=int(request.GET["meal"]))
-    except (ValueError, Lot.DoesNotExist, ServingSession.DoesNotExist, Meal.DoesNotExist):
-        lot = session = meal = None
-    if lot is None and session is None and meal is None:
+    permission = Permission.TRACE_VIEW
+    template_name = "trace/explorer.html"
+
+    def _selection(self):
+        """The lot, session, or meal that the query string names, or None for each."""
+        org = self.org
+        get = self.request.GET
+        try:
+            if get.get("lot"):
+                return Lot.objects.for_org(org).get(pk=int(get["lot"])), None, None
+            if get.get("session"):
+                return None, ServingSession.objects.for_org(org).get(pk=int(get["session"])), None
+            if get.get("meal"):
+                return None, None, Meal.objects.for_org(org).get(pk=int(get["meal"]))
+        except (ValueError, Lot.DoesNotExist, ServingSession.DoesNotExist, Meal.DoesNotExist):
+            pass
+        return None, None, None
+
+    def _default_lot(self):
         from kitchentrace.incidents.models import Incident
 
-        inc = (
-            Incident.objects.for_org(org)
+        incident = (
+            Incident.objects.for_org(self.org)
             .exclude(state__in=(IncidentState.DOCUMENTED, IncidentState.FALSE_ALARM))
             .order_by("-reported_at")
             .first()
         )
-        if inc:
-            lot = inc.suspect_lots.order_by("pk").first()
-        if lot is None:
-            lot = Lot.objects.for_org(org).order_by("pk").first()
-    direction = "forward"
-    try:
-        if lot is not None:
-            tree = forward_tree(lot.pk)
-        elif session is not None:
-            tree = backward_tree(session_id=session.pk)
-        else:
-            tree = backward_tree(meal_id=meal.pk)
-            direction = "backward"
-        if session is not None or meal is not None:
-            direction = "backward"
-    except (Lot.DoesNotExist, ServingSession.DoesNotExist, Meal.DoesNotExist):
-        tree = {"nodes": [], "edges": [], "width": 600, "height": 120, "root": ""}
-    counts = {}
-    for n in tree["nodes"]:
-        counts[n["type"]] = counts.get(n["type"], 0) + 1
-    gaps = sum(1 for n in tree["nodes"] if n["type"] == "gap")
+        lot = incident.suspect_lots.order_by("pk").first() if incident else None
+        return lot or Lot.objects.for_org(self.org).order_by("pk").first()
 
-    details = {
-        n["key"]: {
-            "title": n["label"],
-            "sub": n["sub"],
-            "prov": n["provenance"],
-            "basis": n["basis"],
-            "rows": n["detail"],
+    def get_context_data(self, **kwargs):
+        from kitchentrace.lineage.tree import backward_tree, forward_tree
+
+        org = self.org
+        lot, session, meal = self._selection()
+        if lot is None and session is None and meal is None:
+            lot = self._default_lot()
+        direction = "forward"
+        try:
+            if lot is not None:
+                tree = forward_tree(lot.pk)
+            elif session is not None:
+                tree = backward_tree(session_id=session.pk)
+            else:
+                tree = backward_tree(meal_id=meal.pk)
+                direction = "backward"
+            if session is not None or meal is not None:
+                direction = "backward"
+        except (Lot.DoesNotExist, ServingSession.DoesNotExist, Meal.DoesNotExist):
+            tree = {"nodes": [], "edges": [], "width": 600, "height": 120, "root": ""}
+        counts = {}
+        for node in tree["nodes"]:
+            counts[node["type"]] = counts.get(node["type"], 0) + 1
+        details = {
+            n["key"]: {
+                "title": n["label"],
+                "sub": n["sub"],
+                "prov": n["provenance"],
+                "basis": n["basis"],
+                "rows": n["detail"],
+            }
+            for n in tree["nodes"]
         }
-        for n in tree["nodes"]
-    }
-    ctx = {
-        "tree": tree,
-        "details": details,
-        "counts": counts,
-        "gaps": gaps,
-        "direction": direction,
-        "sel_lot": lot,
-        "sel_session": session,
-        "sel_meal": meal,
-        "lots": Lot.objects.for_org(org).order_by("pk")[:200],
-        "sessions": ServingSession.objects.for_org(org).order_by("-date")[:100],
-        "meals": Meal.objects.for_org(org).order_by("-date")[:100],
-    }
-    return render(request, "trace/explorer.html", ctx)
+        return {
+            **super().get_context_data(**kwargs),
+            "tree": tree,
+            "details": details,
+            "counts": counts,
+            "gaps": counts.get("gap", 0),
+            "direction": direction,
+            "sel_lot": lot,
+            "sel_session": session,
+            "sel_meal": meal,
+            "lots": Lot.objects.for_org(org).order_by("pk")[:200],
+            "sessions": ServingSession.objects.for_org(org).order_by("-date")[:100],
+            "meals": Meal.objects.for_org(org).order_by("-date")[:100],
+        }

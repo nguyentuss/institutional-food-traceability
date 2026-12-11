@@ -54,7 +54,7 @@ PR-01 copies it into the repo as `docs/plan/`.
 | PR-05 | `pr-05-package-layout.md` | PR-03 | no | yes |
 | PR-06 | `pr-06-enums-tenant-user.md` | PR-05 | no | yes |
 | PR-07 | `pr-07-domain-model.md` | PR-06 | no | yes |
-| PR-08 | `pr-08-policy-views-forms.md` | PR-07 | no | no |
+| PR-08 | `pr-08-policy-views-forms.md` | PR-07 | no | yes |
 | PR-09 | `pr-09-lineage-graph.md` | PR-08 | no | no |
 | PR-10 | `pr-10-workflows.md` | PR-09 | no | no |
 | PR-11 | `pr-11-audit-evidence.md` | PR-10 | no | no |

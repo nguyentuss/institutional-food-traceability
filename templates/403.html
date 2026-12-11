@@ -1,4 +1,4 @@
 {% extends "base.html" %}{% block title %}Không có quyền{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
 <div class="pagehead"><div><p class="eyebrow">403</p><h1>Không có quyền</h1></div></div>
-<div class="empty"><p>Vai trò <strong>{{ role }}</strong> không được phép làm việc này.</p><p class="help">Nếu bạn cần quyền này, liên hệ quản trị tổ chức.</p><p><a class="btn" href="/">Về tổng quan</a></p></div>
+<div class="empty"><p>Vai trò <strong>{{ role }}</strong> không được phép làm việc này.{% if missing %} Thiếu quyền <code>{{ missing }}</code>.{% endif %}</p><p class="help">Nếu bạn cần quyền này, liên hệ quản trị tổ chức.</p><p><a class="btn" href="{% url 'home' %}">Về tổng quan</a></p></div>
 {% endblock %}

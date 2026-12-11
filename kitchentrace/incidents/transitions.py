@@ -77,19 +77,13 @@ def check_notify(incident, audience):
 
 
 def apply_transition(incident, to_state, actor=None):
-    from kitchentrace.evidence.models import AuditEntry
+    from kitchentrace.evidence.audit import AuditLog
 
     check_transition(incident, to_state)
     frm = incident.state
     incident.state = to_state
     incident.save(update_fields=["state"])
-    AuditEntry.objects.create(
-        org=incident.org,
-        actor=actor,
-        action=f"incident {frm}->{to_state}",
-        object_type="incident",
-        object_id=str(incident.pk),
-        detail=incident.title,
-        incident=incident,
+    AuditLog(org=incident.org, actor=actor).record(
+        f"incident {frm}->{to_state}", incident, detail=incident.title, incident=incident
     )
     return incident

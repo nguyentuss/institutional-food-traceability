@@ -1,5 +1,5 @@
 {% extends "base.html" %}{% block title %}Chế biến{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Vận hành · kiểm thực bước 2</p><h1>Mẻ chế biến</h1></div><div class="spacer"></div><a class="btn-big" href="/batches/new/">+ Mẻ mới</a></div>
+<div class="pagehead"><div><p class="eyebrow">Vận hành · kiểm thực bước 2</p><h1>Mẻ chế biến</h1></div><div class="spacer"></div>{% if can.BATCH_CREATE %}<a class="btn-big" href="{% url 'batch_new' %}">+ Mẻ mới</a>{% endif %}</div>
 {% if batches %}
 <table class="resp"><caption>Mẻ gần đây</caption>
 <thead><tr><th>Món</th><th>Bếp</th><th>Bắt đầu</th><th>Nguồn gốc</th></tr></thead>
@@ -10,6 +10,7 @@
 <td>{% if b.entered_late %}<span class="st st-PROBABLE">Nhập trễ</span>{% else %}<span class="st st-CONFIRMED">Tại lúc nấu</span>{% endif %}</td>
 </tr>{% endfor %}</tbody></table>
 {% else %}
-<div class="empty"><p><strong>Chưa có mẻ nào.</strong></p><p><a class="btn-big" href="/batches/new/">Ghi mẻ đầu tiên</a></p></div>
+<div class="empty"><p><strong>Chưa có mẻ nào.</strong></p>{% if can.BATCH_CREATE %}<p><a class="btn-big" href="{% url 'batch_new' %}">Ghi mẻ đầu tiên</a></p>{% endif %}</div>
 {% endif %}
+{% include "components/pager.html" %}
 {% endblock %}

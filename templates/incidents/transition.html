@@ -3,21 +3,22 @@
 <p class="statusline">Mỗi bước chuyển đều kiểm tra điều kiện + ghi nhật ký. Thiếu minh chứng thì bị chặn — đó là chủ ý.</p>
 <form method="post">{% csrf_token %}
 <fieldset><legend>Bước tiếp theo</legend>
-<p><label class="req" for="f-to">Đến trạng thái</label>
-<select id="f-to" name="to_state">
-<option value="UNDER_INVESTIGATION">Điều tra (cần: số ca + món/buổi chung + tình trạng mẫu)</option>
-<option value="CONTAINED">Khoanh vùng (cần: ít nhất một lệnh giữ)</option>
-<option value="RESOLVED">Giải quyết (cần: tài liệu lab + nguyên nhân + khắc phục)</option>
-<option value="DOCUMENTED">Hồ sơ (cần: đủ checklist)</option>
-<option value="FALSE_ALARM">Báo động giả (cần: lý do)</option>
-</select></p>
+{{ form.non_field_errors }}
+{% include "components/field.html" with field=form.to_state %}
+<ul class="help">
+<li>Điều tra: cần số ca, món hoặc buổi chung, và tình trạng mẫu.</li>
+<li>Khoanh vùng: cần ít nhất một lệnh giữ.</li>
+<li>Giải quyết: cần tài liệu lab, nguyên nhân và khắc phục.</li>
+<li>Hồ sơ: cần đủ checklist.</li>
+<li>Báo động giả: cần lý do.</li>
+</ul>
 </fieldset>
 <fieldset><legend>Minh chứng kèm theo</legend>
-<p><label for="f-cause">Nguyên nhân</label><input id="f-cause" name="cause" value="{{ inc.cause }}"></p>
-<p><label for="f-corr">Khắc phục</label><input id="f-corr" name="corrective_list" value="{{ inc.corrective_list }}"></p>
-<p><label for="f-lab">Ghi chú lab (tạo minh chứng LAB đính kèm)</label><input id="f-lab" name="lab_note" placeholder="Chỉ đính kèm tài liệu, không diễn giải kết quả"></p>
-<p><label for="f-fa">Lý do báo động giả</label><input id="f-fa" name="false_alarm_reason"></p>
+{% include "components/field.html" with field=form.cause %}
+{% include "components/field.html" with field=form.corrective_list %}
+{% include "components/field.html" with field=form.lab_note %}
+{% include "components/field.html" with field=form.false_alarm_reason %}
 </fieldset>
-<p><button class="btn-big" type="submit">Chuyển trạng thái</button> <a class="btn btn-ghost" href="/incidents/{{ inc.pk }}/">Quay lại</a></p>
+<p><button class="btn-big" type="submit">Chuyển trạng thái</button> <a class="btn btn-ghost" href="{% url 'incident_detail' inc.pk %}">Quay lại</a></p>
 </form>
 {% endblock %}

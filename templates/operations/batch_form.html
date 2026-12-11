@@ -3,9 +3,8 @@
 <p class="statusline">Nguyên liệu → lô → mẻ nấu. Lô hôm nay đã chọn sẵn — chỉ chạm để bỏ bớt.</p>
 <form method="post">{% csrf_token %}
 <fieldset><legend>Mẻ nấu</legend>
-{{ form.as_p }}
-{% if todays %}<p class="help">Lô hôm nay: {% for l in todays %}<span class="st st-CONFIRMED">{{ l.pk }} · {{ l.code }}</span> {% endfor %}</p>{% endif %}
+{% include "components/form_fields.html" %}
 </fieldset>
-<p><button class="btn-big" type="submit">Lưu mẻ</button> <a class="btn btn-ghost" href="/batches/">Quay lại</a></p>
+<p><button class="btn-big" type="submit">Lưu mẻ</button> <a class="btn btn-ghost" href="{% url 'batches' %}">Quay lại</a></p>
 </form>
 {% endblock %}

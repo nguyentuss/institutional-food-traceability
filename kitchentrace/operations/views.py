@@ -1,248 +1,155 @@
-import logging
-from decimal import Decimal, InvalidOperation
-
 from django.contrib import messages
-from django.shortcuts import redirect, render
-from django.utils import timezone
+from django.urls import reverse_lazy
+from django.utils.translation import gettext as _
+from django.views.generic import FormView, ListView, TemplateView
 
-from kitchentrace.accounts.decorators import require
-from kitchentrace.core.enums import DeliveryState, Provenance
-from kitchentrace.evidence.models import AuditEntry
+from kitchentrace.core.enums import DeliveryState
+from kitchentrace.core.policy import Permission
+from kitchentrace.core.views import OrgFormMixin, PolicyRequiredMixin
 from kitchentrace.operations.forms import BatchForm, DeliveryForm, SampleForm, SessionForm
 from kitchentrace.operations.models import (
-    BatchLotUse,
     Delivery,
-    DeliveryLine,
-    Lot,
-    Meal,
     PreparationBatch,
-    Product,
     RetainedSample,
-    ServingLocation,
     ServingSession,
-    SessionMeal,
-    Supplier,
+)
+from kitchentrace.operations.queries import ExceptionQueue
+from kitchentrace.operations.services import (
+    BatchService,
+    ReceivingService,
+    SampleService,
+    SessionService,
 )
 
-log = logging.getLogger(__name__)
 
+class DeliveryListView(PolicyRequiredMixin, ListView):
+    permission = Permission.RECEIVING_VIEW
+    template_name = "operations/receiving.html"
+    context_object_name = "deliveries"
+    paginate_by = 50
 
-def _audit(request, action, otype, oid, detail=""):
-    if request.org:
-        AuditEntry.objects.create(
-            org=request.org,
-            actor=request.user if request.user.is_authenticated else None,
-            action=action,
-            object_type=otype,
-            object_id=str(oid),
-            detail=detail,
+    def get_queryset(self):
+        return (
+            Delivery.objects.for_org(self.org).select_related("supplier").order_by("-received_at")
         )
 
 
-@require("receiving.create")
-def receiving(request):
-    org = request.org
-    deliveries = (
-        Delivery.objects.for_org(org).select_related("supplier").order_by("-received_at")[:50]
-    )
-    return render(request, "operations/receiving.html", {"deliveries": deliveries})
+class DeliveryCreateView(PolicyRequiredMixin, OrgFormMixin, FormView):
+    permission = Permission.RECEIVING_CREATE
+    form_class = DeliveryForm
+    template_name = "operations/receiving_form.html"
+    success_url = reverse_lazy("receiving")
+
+    def form_valid(self, form):
+        service = ReceivingService(org=self.org, actor=self.request.user)
+        delivery = service.record_delivery(
+            supplier=form.cleaned_data["supplier"],
+            invoice_ref=form.cleaned_data["invoice_ref"],
+            lines=form.cleaned_data["lines_text"],
+        )
+        if delivery.state == DeliveryState.DUPLICATE_FLAGGED:
+            messages.warning(self.request, _("Cảnh báo trùng: đã có phiếu giao giống hệt hôm nay."))
+        return super().form_valid(form)
 
 
-@require("receiving.create")
-def receiving_new(request):
-    org = request.org
-    if request.method == "POST":
-        form = DeliveryForm(request.POST)
-        # scope supplier choices to org
-        form.fields["supplier"].queryset = Supplier.objects.for_org(org)
-        if form.is_valid():
-            supplier = form.cleaned_data["supplier"]
-            invoice = form.cleaned_data["invoice_ref"]
-            # duplicate detection: same supplier + date + overlapping lines
-            today = timezone.localdate()
-            dup = Delivery.objects.for_org(org).filter(supplier=supplier, received_at__date=today)
-            d = Delivery.objects.create(
-                org=org, supplier=supplier, invoice_ref=invoice, receiver=request.user
-            )
-            # parse lines_text
-            lines_text = form.cleaned_data.get("lines_text", "")
-            created_lines = 0
-            for raw in lines_text.splitlines():
-                raw = raw.strip()
-                if not raw:
-                    continue
-                parts = [p.strip() for p in raw.split(",")]
-                if len(parts) < 2:
-                    continue
-                pname = parts[0]
-                try:
-                    qty = Decimal(parts[1])
-                except InvalidOperation:
-                    qty = Decimal("0")
-                unit = parts[2] if len(parts) > 2 else "kg"
-                product, _ = Product.objects.get_or_create(
-                    org=org, name=pname, defaults={"unit_options": [unit]}
-                )
-                # proxy lot auto-created when no external code (fresh items)
-                proxy = f"PROXY-{d.pk}-{created_lines + 1:02d}"
-                lot = Lot.objects.create(
-                    org=org, supplier=supplier, product=product, proxy_code=proxy
-                )
-                DeliveryLine.objects.create(
-                    delivery=d, product=product, qty_received=qty, unit=unit, lot=lot
-                )
-                created_lines += 1
-            original = dup.exclude(pk=d.pk).order_by("pk").first()
-            if original:
-                d.state = DeliveryState.DUPLICATE_FLAGGED
-                d.duplicate_of = original
-                d.save(update_fields=["state", "duplicate_of"])
-                messages.warning(
-                    request,
-                    "Cảnh báo trùng: đã có phiếu giao cùng NCC/hôm nay. Đã đánh dấu, không ghi đè.",
-                )
-            _audit(
-                request,
-                "delivery.create",
-                "delivery",
-                d.pk,
-                f"{supplier} {invoice} ({created_lines} lines)",
-            )
-            log.info("delivery created org=%s id=%s lines=%s", org, d.pk, created_lines)
-            return redirect("receiving")
-    else:
-        form = DeliveryForm()
-        form.fields["supplier"].queryset = Supplier.objects.for_org(request.org)
-    return render(request, "operations/receiving_form.html", {"form": form})
+class BatchListView(PolicyRequiredMixin, ListView):
+    permission = Permission.BATCH_VIEW
+    template_name = "operations/batches.html"
+    context_object_name = "batches"
+    paginate_by = 50
+
+    def get_queryset(self):
+        return PreparationBatch.objects.for_org(self.org).order_by("-started_at")
 
 
-@require("batch.create")
-def batches(request):
-    org = request.org
-    bs = PreparationBatch.objects.for_org(org).order_by("-started_at")[:50]
-    return render(request, "operations/batches.html", {"batches": bs})
+class BatchCreateView(PolicyRequiredMixin, OrgFormMixin, FormView):
+    permission = Permission.BATCH_CREATE
+    form_class = BatchForm
+    template_name = "operations/batch_form.html"
+    success_url = reverse_lazy("batches")
+
+    def form_valid(self, form):
+        data = form.cleaned_data
+        BatchService(org=self.org, actor=self.request.user).record_batch(
+            dish=data["dish"],
+            kitchen=data["kitchen"],
+            lots=data["lots"],
+            notes=data["notes"],
+            entered_late=data["entered_late"],
+            meal=data["meal"],
+            new_meal_name=data["new_meal_name"],
+        )
+        return super().form_valid(form)
 
 
-@require("batch.create")
-def batch_new(request):
-    org = request.org
-    if request.method == "POST":
-        form = BatchForm(request.POST)
-        if form.is_valid():
-            b = form.save(commit=False)
-            b.org = org
-            b.cook = request.user
-            b.save()
-            prov = Provenance.PROBABLE if b.entered_late else Provenance.CONFIRMED
-            basis = "back-fill (late)" if b.entered_late else "entered at prep"
-            lot_ids = [
-                s.strip() for s in form.cleaned_data.get("lot_ids", "").split(",") if s.strip()
-            ]
-            if not lot_ids:
-                # today's lots preselected default
-                today = timezone.localdate()
-                lot_ids = [
-                    str(lot.pk)
-                    for lot in Lot.objects.for_org(org).filter(created_at__date=today)[:5]
-                ]
-            for lid in lot_ids:
-                try:
-                    lot = Lot.objects.for_org(org).get(pk=int(lid))
-                    BatchLotUse.objects.create(batch=b, lot=lot, provenance=prov, basis=basis)
-                except (ValueError, Lot.DoesNotExist):
-                    continue
-            _audit(request, "batch.create", "batch", b.pk, b.dish)
-            return redirect("batches")
-    else:
-        form = BatchForm()
-        today = timezone.localdate()
-        todays = Lot.objects.for_org(org).filter(created_at__date=today)[:10]
-        return render(request, "operations/batch_form.html", {"form": form, "todays": todays})
-    return render(request, "operations/batch_form.html", {"form": form})
+class SessionListView(PolicyRequiredMixin, ListView):
+    permission = Permission.SESSION_VIEW
+    template_name = "operations/sessions.html"
+    context_object_name = "sessions"
+    paginate_by = 50
+
+    def get_queryset(self):
+        return (
+            ServingSession.objects.for_org(self.org)
+            .select_related("location")
+            .order_by("-date", "-pk")
+        )
 
 
-@require("session.create")
-def sessions(request):
-    org = request.org
-    ss = ServingSession.objects.for_org(org).select_related("location").order_by("-date")[:50]
-    return render(request, "operations/sessions.html", {"sessions": ss})
+class SessionCreateView(PolicyRequiredMixin, OrgFormMixin, FormView):
+    permission = Permission.SESSION_CREATE
+    form_class = SessionForm
+    template_name = "operations/session_form.html"
+    success_url = reverse_lazy("sessions")
+
+    def form_valid(self, form):
+        session = SessionService(org=self.org, actor=self.request.user).record_session(
+            **form.cleaned_data
+        )
+        if session.headcount_mismatch:
+            messages.warning(self.request, _("Lệch sĩ số: số suất thực tế khác danh sách."))
+        return super().form_valid(form)
 
 
-@require("session.create")
-def session_new(request):
-    org = request.org
-    if request.method == "POST":
-        form = SessionForm(request.POST)
-        if form.is_valid():
-            s = form.save(commit=False)
-            s.org = org
-            s.save()
-            for mid in [
-                x.strip() for x in form.cleaned_data.get("meal_ids", "").split(",") if x.strip()
-            ]:
-                try:
-                    from kitchentrace.operations.models import Meal
+class SampleListView(PolicyRequiredMixin, ListView):
+    permission = Permission.SAMPLE_VIEW
+    template_name = "operations/samples.html"
+    context_object_name = "samples"
+    paginate_by = 50
 
-                    m = Meal.objects.for_org(org).get(pk=int(mid))
-                    SessionMeal.objects.get_or_create(session=s, meal=m)
-                except Exception:
-                    continue
-            if s.headcount_mismatch:
-                messages.warning(
-                    request,
-                    "Lệch sĩ số lượng: headcount khác roster.",
-                )
-            _audit(request, "session.create", "session", s.pk, str(s))
-            return redirect("sessions")
-    else:
-        form = SessionForm()
-        form.fields["location"].queryset = ServingLocation.objects.for_org(org)
-    return render(request, "operations/session_form.html", {"form": form})
+    def get_queryset(self):
+        return (
+            RetainedSample.objects.for_org(self.org)
+            .select_related("meal", "batch", "session__location")
+            .order_by("-taken_at")
+        )
 
 
-@require("sample.create")
-def samples(request):
-    org = request.org
-    ss = RetainedSample.objects.for_org(org).select_related("meal", "batch", "session")[:50]
-    return render(request, "operations/samples.html", {"samples": ss})
+class SampleCreateView(PolicyRequiredMixin, OrgFormMixin, FormView):
+    permission = Permission.SAMPLE_CREATE
+    form_class = SampleForm
+    template_name = "operations/sample_form.html"
+    success_url = reverse_lazy("samples")
+
+    def form_valid(self, form):
+        SampleService(org=self.org, actor=self.request.user).record_sample(**form.cleaned_data)
+        return super().form_valid(form)
 
 
-@require("sample.create")
-def sample_new(request):
-    org = request.org
-    if request.method == "POST":
-        form = SampleForm(request.POST)
-        if form.is_valid():
-            sm = form.save(commit=False)
-            sm.org = org
-            sm.keeper = request.user
-            if sm.batch is None or sm.session is None:
-                sm.provenance = Provenance.UNCERTAIN
-            sm.save()
-            _audit(request, "sample.create", "sample", sm.pk, str(sm))
-            return redirect("samples")
-    else:
-        form = SampleForm()
-    return render(request, "operations/sample_form.html", {"form": form})
+class ExceptionListView(PolicyRequiredMixin, TemplateView):
+    permission = Permission.EXCEPTION_VIEW
+    template_name = "operations/exceptions.html"
+    limit = 50
 
-
-@require("exceptions.view")
-def exceptions(request):
-    org = request.org
-    missing_lots = Lot.objects.for_org(org).filter(external_code__isnull=True)
-    unlinked_samples = RetainedSample.objects.for_org(org).unlinked()
-    conflicts = DeliveryLine.objects.for_org(org).open_conflicts()
-    dupes = Delivery.objects.for_org(org).filter(state=DeliveryState.DUPLICATE_FLAGGED)
-    mismatches = ServingSession.objects.for_org(org).filter(headcount_mismatch=True)
-    late = PreparationBatch.objects.for_org(org).filter(entered_late=True)
-    nobatch_meals = Meal.objects.for_org(org).filter(batches__isnull=True)
-    ctx = {
-        "missing_lots": missing_lots[:50],
-        "unlinked_samples": unlinked_samples[:50],
-        "conflicts": conflicts[:50],
-        "dupes": dupes[:50],
-        "mismatches": mismatches[:50],
-        "late": late[:50],
-        "nobatch_meals": nobatch_meals[:50],
-    }
-    return render(request, "operations/exceptions.html", ctx)
+    def get_context_data(self, **kwargs):
+        queue = ExceptionQueue(self.org)
+        return {
+            **super().get_context_data(**kwargs),
+            "missing_lots": queue.lots_without_code()[: self.limit],
+            "unlinked_samples": queue.unlinked_samples()[: self.limit],
+            "conflicts": queue.open_conflicts()[: self.limit],
+            "dupes": queue.flagged_duplicates()[: self.limit],
+            "mismatches": queue.headcount_mismatches()[: self.limit],
+            "late": queue.late_batches()[: self.limit],
+            "nobatch_meals": queue.meals_without_batch()[: self.limit],
+        }
