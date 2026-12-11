@@ -63,6 +63,13 @@ The password is in `kitchentrace/operations/management/commands/seed_demo.py`.
 - [Actors and use cases](docs/product/actors-and-use-cases.md)
 - [User journeys](docs/product/user-journeys.md)
 - [Requirements](docs/product/requirements.md)
+- [Architecture overview](docs/architecture/overview.md)
+- [Domain model](docs/architecture/domain-model.md)
+- [Lineage](docs/architecture/lineage.md)
+- [Workflows](docs/architecture/workflows.md)
+- [Deployment](docs/architecture/deployment.md)
+- [Authentication and roles](docs/security/auth-and-roles.md)
+- [Decision records](docs/adr/0001-server-pages-django-htmx.md)
 - [Implementation plan](docs/plan/README.md)
 
 To read the documents as a site, run `uv run --group docs mkdocs serve`.

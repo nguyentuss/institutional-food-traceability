@@ -28,7 +28,7 @@ flowchart TB
 
 `AUTHORITY_READONLY` has no right to send a POST request.
 `ORG_ADMIN` manages users.
-The full permission matrix is in `docs/USER_DIAGRAM.md`.
+The full permission matrix is in [Authentication and roles](../security/auth-and-roles.md).
 
 ## Use cases
 

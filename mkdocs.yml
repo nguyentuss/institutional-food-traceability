@@ -7,6 +7,9 @@ markdown_extensions:
   - tables
   - toc:
       permalink: true
+  - pymdownx.snippets:
+      base_path: ["."]
+      check_paths: true
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
@@ -19,12 +22,31 @@ nav:
       - Actors and use cases: product/actors-and-use-cases.md
       - User journeys: product/user-journeys.md
       - Requirements: product/requirements.md
+  - Architecture:
+      - Overview: architecture/overview.md
+      - Domain model: architecture/domain-model.md
+      - Lineage: architecture/lineage.md
+      - Workflows: architecture/workflows.md
+      - Deployment: architecture/deployment.md
   - Security:
+      - Authentication and roles: security/auth-and-roles.md
       - Threat model: security/threat-model.md
+  - Development:
+      - Local setup: dev/setup.md
+      - Testing: dev/testing.md
+  - Design:
+      - User interface: design/ui.md
+  - Decisions:
+      - 0001 Server pages: adr/0001-server-pages-django-htmx.md
+      - 0002 Layered package: adr/0002-layered-package.md
+      - 0003 User and membership: adr/0003-custom-user-one-membership.md
+      - 0004 Databases: adr/0004-postgresql-production-sqlite-local.md
+      - 0005 Provenance states: adr/0005-provenance-states-and-gaps.md
+      - 0006 Audit hash chain: adr/0006-audit-log-hash-chain.md
+      - 0007 Evidence storage: adr/0007-private-evidence-storage.md
+      - 0008 Simulated notifications: adr/0008-simulated-notifications.md
 not_in_nav: |
   /plan/
   /research/
-  /ARCHITECTURE.md
-  /DOMAIN_MODEL.md
-  /TESTING.md
-  /UI_AUDIT.md
+  /architecture/generated/
+  /security/generated/
