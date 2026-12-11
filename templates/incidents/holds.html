@@ -1,20 +1,26 @@
-{% extends "base.html" %}{% block title %}Giữ hàng — {{ inc.title }}{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Sự cố · {{ inc.get_state_display }}</p><h1>Giữ hàng</h1></div><div class="spacer"></div>{% if can.HOLD_MANAGE %}<a class="btn-big" href="{% url 'hold_new' inc.pk %}">+ Lệnh giữ mới</a>{% endif %}</div>
-<p class="statusline">Câu hỏi duy nhất: còn việc gì chưa xong thì lệnh này mới được coi là hoàn tất? Quá hạn không xác nhận → tự leo thang.</p>
+{% extends "base.html" %}{% block title %}{% blocktranslate with title=inc.title trimmed %}Giữ hàng — {{ title }}{% endblocktranslate %}{% endblock %}{% block content %}
+{% blocktranslate with get_state_display=inc.get_state_display trimmed asvar eyebrow_text %}Sự cố · {{ get_state_display }}{% endblocktranslate %}
+{% page_header eyebrow=eyebrow_text title=_("Giữ hàng") %}{% if can.HOLD_MANAGE %}<a class="btn" href="{% url 'hold_bulk_new' inc.pk %}">{% translate "Giữ theo phạm vi" %}</a> <a class="btn-big" href="{% url 'hold_new' inc.pk %}">{% translate "+ Lệnh giữ mới" %}</a>{% endif %}{% endpage_header %}
+<p class="statusline">{% translate "Câu hỏi duy nhất: còn việc gì chưa xong thì lệnh này mới được coi là hoàn tất? Quá hạn không xác nhận thì lệnh giữ được leo thang theo lịch chạy của hệ thống." %}</p>
 {% if holds %}
-<table class="resp"><caption>Danh sách lệnh giữ</caption>
-<thead><tr><th>Phạm vi</th><th>Trạng thái</th><th>Hạn</th><th>Xác nhận hoàn tất</th></tr></thead>
+<table class="resp" tabindex="0"><caption>{% translate "Danh sách lệnh giữ" %}</caption>
+<thead><tr><th>{% translate "Phạm vi" %}</th><th>{% translate "Trạng thái" %}</th><th>{% translate "Hạn" %}</th><th>{% translate "Xác nhận hoàn tất" %}</th></tr></thead>
 <tbody>{% for h in holds %}<tr>
-<td class="primary"><span class="meta">{{ h.scope_kind }}</span> {{ h.scope_label }}</td>
-<td><span class="hd hd-{{ h.state }}">{{ h.get_state_display }}</span>{% if h.evidence_note %}<br><span class="meta">{{ h.evidence_note|truncatechars:80 }}</span>{% endif %}</td>
+<td class="primary"><span class="meta">{{ h.scope_kind }}</span> {{ h.scope_label }}{% if h.assignee %}<br><span class="meta">{% blocktranslate with name=h.assignee.username trimmed %}Phụ trách: {{ name }}{% endblocktranslate %}</span>{% endif %}</td>
+<td>{% status_chip h.state kind="hold" %}{% if h.is_overdue %} {% status_chip "ESCALATED" label=_("Quá hạn") %}{% endif %}{% if h.evidence_note %}<br><span class="meta">{{ h.evidence_note|truncatechars:80 }}</span>{% endif %}{% if h.evidence_file %}<br><a class="meta" href="{% url 'hold_file' inc.pk h.pk %}">{% translate "Ảnh minh chứng" %}</a>{% endif %}</td>
 <td class="meta num">{{ h.deadline|date:"d/m H:i"|default:"—" }}</td>
-<td>{% if h.state == HoldState.CONFIRMED or h.state == HoldState.RESOLVED %}<span class="meta">Đã xong.</span>
-{% elif can.HOLD_CONFIRM %}<form method="post" action="{% url 'hold_confirm' inc.pk h.pk %}" enctype="multipart/form-data" style="display:flex;gap:.4rem;flex-wrap:wrap">{% csrf_token %}
+<td>{% if h.state == HoldState.RESOLVED %}<span class="meta">{% translate "Đã gỡ." %}</span>
+{% else %}{% if h.state == HoldState.CONFIRMED %}<span class="meta">{% translate "Đã xác nhận." %}</span>
+{% elif can.HOLD_CONFIRM %}<form method="post" action="{% url 'hold_confirm' inc.pk h.pk %}" enctype="multipart/form-data" class="inline-form">{% csrf_token %}
 {{ confirm_form.evidence_note }}
 {{ confirm_form.evidence }}
-<button type="submit">Xác nhận</button></form>{% else %}<span class="meta">Chưa xác nhận.</span>{% endif %}</td>
+<button type="submit">{% translate "Xác nhận" %}</button></form>{% else %}<span class="meta">{% translate "Chưa xác nhận." %}</span>{% endif %}
+{% if can.HOLD_MANAGE %}<form method="post" action="{% url 'hold_release' inc.pk h.pk %}" class="inline-form">{% csrf_token %}
+{{ release_form.note }}
+<button type="submit">{% translate "Gỡ lệnh giữ" %}</button></form>{% endif %}{% endif %}</td>
 </tr>{% endfor %}</tbody></table>
 {% else %}
-<div class="empty"><p><strong>Chưa có lệnh giữ nào.</strong></p>{% if can.HOLD_MANAGE %}<p><a class="btn-big" href="{% url 'hold_new' inc.pk %}">Đặt lệnh giữ đầu tiên</a></p>{% endif %}</div>
+{% if can.HOLD_MANAGE %}{% url 'hold_new' inc.pk as empty_url %}{% endif %}
+{% include "components/empty_state.html" with title=_("Chưa có lệnh giữ nào.") action_url=empty_url action_label=_("Đặt lệnh giữ đầu tiên") %}
 {% endif %}
 {% endblock %}

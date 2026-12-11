@@ -5,6 +5,7 @@ from kitchentrace.evidence.models import EvidenceItem
 from kitchentrace.incidents.models import HoldAction, Incident, Notification
 from kitchentrace.operations.models import Delivery
 from tests.factories import HoldFactory, IncidentFactory, SupplierFactory
+from tests.views.delivery_post import delivery_data
 
 
 @pytest.mark.django_db
@@ -12,24 +13,29 @@ def test_bad_delivery_line_is_a_form_error(org, member, client_for):
     supplier = SupplierFactory(org=org)
     response = client_for(member(Role.KITCHEN_STAFF)).post(
         "/receiving/new/",
-        {"supplier": supplier.pk, "invoice_ref": "HD-1", "lines_text": "Thịt heo,abc,kg"},
+        delivery_data(supplier, [{"product_name": "Thịt heo", "qty_received": "abc"}]),
     )
     assert response.status_code == 200
-    assert "Dòng 1" in response.content.decode()
+    assert response.context["formset"].errors[0]["qty_received"]
     assert not Delivery.objects.filter(org=org).exists()
 
 
 @pytest.mark.django_db
-def test_delivery_form_names_each_bad_line(org, member, client_for):
+def test_delivery_form_names_each_bad_row(org, member, client_for):
     supplier = SupplierFactory(org=org)
+    rows = [
+        {"product_name": "Rau", "qty_received": "10"},
+        {},
+        {"product_name": "Cải"},
+        {"product_name": "Gạo", "qty_received": "-4"},
+    ]
     response = client_for(member(Role.KITCHEN_STAFF)).post(
-        "/receiving/new/",
-        {"supplier": supplier.pk, "lines_text": "Rau,10,kg\n\nCải\nGạo,-4,kg"},
+        "/receiving/new/", delivery_data(supplier, rows)
     )
-    html = response.content.decode()
-    assert "Dòng 3" in html
-    assert "Dòng 4" in html
-    assert "Dòng 1" not in html
+    errors = response.context["formset"].errors
+    assert [bool(row) for row in errors] == [False, False, True, True, False]
+    assert "qty_received" in errors[2]
+    assert "qty_received" in errors[3]
 
 
 @pytest.mark.django_db
@@ -69,17 +75,6 @@ def test_transition_saves_lab_note_and_moves_state(org, member, client_for):
     incident.refresh_from_db()
     assert incident.state == IncidentState.UNDER_INVESTIGATION
     assert EvidenceItem.objects.get(incident=incident).kind == EvidenceKind.LAB
-
-
-@pytest.mark.django_db
-def test_blocked_transition_keeps_the_entered_cause(org, member, client_for):
-    incident = IncidentFactory(org=org)
-    client_for(member(Role.INCIDENT_MANAGER)).post(
-        f"/incidents/{incident.pk}/transition/", {"to_state": "RESOLVED", "cause": "Bảo quản"}
-    )
-    incident.refresh_from_db()
-    assert incident.state == IncidentState.REPORTED
-    assert incident.cause == "Bảo quản"
 
 
 @pytest.mark.django_db

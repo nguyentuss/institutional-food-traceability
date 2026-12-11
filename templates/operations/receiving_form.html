@@ -1,10 +1,15 @@
-{% extends "base.html" %}{% block title %}Phiếu tiếp nhận mới{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Vận hành · kiểm thực bước 1</p><h1>Phiếu tiếp nhận mới</h1></div></div>
-<p class="statusline">Một trang, dưới 3 phút. Hàng tươi không mã lô vẫn nhận — hệ thống tự gắn mã nội bộ.</p>
-<form method="post">{% csrf_token %}
-<fieldset><legend>Phiếu giao</legend>
+{% extends "base.html" %}{% block title %}{% translate "Phiếu tiếp nhận mới" %}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+{% include "components/page_header.html" with eyebrow=_("Vận hành · kiểm thực bước 1") title=_("Phiếu tiếp nhận mới") %}
+<p class="statusline">{% translate "Một trang, dưới 3 phút. Hàng tươi không mã lô vẫn nhận — hệ thống tự gắn mã nội bộ." %}</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<fieldset><legend>{% translate "Phiếu giao" %}</legend>
 {% include "components/form_fields.html" %}
 </fieldset>
-<p><button class="btn-big" type="submit">Lưu phiếu</button> <a class="btn btn-ghost" href="{% url 'receiving' %}">Quay lại</a></p>
+<datalist id="product-list">{% for name in products %}<option value="{{ name }}">{% endfor %}</datalist>
+{{ formset.management_form }}
+{% if formset.non_form_errors %}<div class="alert error" role="alert">{% for error in formset.non_form_errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+<div id="delivery-rows">{% for row in formset %}{% include "operations/_delivery_row.html" with form=row index=forloop.counter0 %}{% endfor %}</div>
+<p>{% include "operations/_add_row_button.html" %}</p>
+<div class="savebar"><button class="btn-big" type="submit">{% translate "Lưu phiếu" %}</button> <a class="btn btn-ghost" href="{% url 'receiving' %}">{% translate "Quay lại" %}</a></div>
 </form>
 {% endblock %}

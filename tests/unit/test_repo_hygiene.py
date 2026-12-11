@@ -81,3 +81,25 @@ def test_mermaid_blocks_ignores_other_code(tmp_path):
     page = tmp_path / "page.md"
     page.write_text("```python\nprint(1)\n```\n", encoding="utf-8")
     assert tool.mermaid_blocks(page) == []
+
+
+def test_changelog_has_the_project_version():
+    import tomllib
+
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"][
+        "version"
+    ]
+    changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+    assert f"## [{version}]" in changelog
+
+
+def test_env_example_lists_each_variable():
+    import re
+
+    prod = (ROOT / "kitchentrace" / "settings" / "prod.py").read_text(encoding="utf-8")
+    base = (ROOT / "kitchentrace" / "settings" / "base.py").read_text(encoding="utf-8")
+    read = set(re.findall(r'(?:_required|_flag|environ\.get)\(\s*"([A-Z_]+)"', prod + base))
+    read.discard("DJANGO_SETTINGS_MODULE")
+    example = (ROOT / ".env.example").read_text(encoding="utf-8")
+    named = set(re.findall(r"^#?\s*([A-Z][A-Z_]+)=", example, flags=re.M))
+    assert read - named == set()

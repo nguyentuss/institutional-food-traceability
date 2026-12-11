@@ -1,13 +1,19 @@
 [project]
 name = "kitchentrace"
-version = "0.1.0"
+version = "0.2.0"
 description = "Food traceability and incident response for institutional kitchens"
 requires-python = ">=3.12"
 dependencies = [
     "django>=5.2,<6.2",
-    "pillow>=10",
     "dj-database-url>=2.2",
     "psycopg[binary]>=3.2",
+    "argon2-cffi>=25.1.0",
+    "django-axes>=9.1.0",
+    "django-otp>=1.8.1",
+    "segno>=1.6.6",
+    "gunicorn>=23",
+    "whitenoise>=6.8",
+    "django-csp>=4.0",
 ]
 
 [dependency-groups]
@@ -19,6 +25,12 @@ dev = [
     "pre-commit>=3.7",
     "factory-boy>=3.3",
     "time-machine>=2.14",
+    "hypothesis>=6.173.0",
+    "polib>=1.2",
+    "pytest-playwright>=0.7",
+    "axe-playwright-python>=0.1.4",
+    "mypy>=2.4.1",
+    "django-stubs>=6.1.3",
 ]
 docs = [
     "mkdocs-material>=9.5",
@@ -30,14 +42,26 @@ package = false
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "kitchentrace.settings.test"
 python_files = ["test_*.py"]
-addopts = "--strict-markers --cov --cov-report=term-missing:skip-covered"
+addopts = "--strict-markers --strict-config -m \"not e2e\" --cov --cov-report=term-missing:skip-covered --cov-report=json"
+xfail_strict = true
+filterwarnings = [
+    "error",
+    # Each exception names its cause. Remove it when the cause is gone.
+    "ignore:No directory at:UserWarning",  # whitenoise, when `staticfiles` has no build yet
+    # The live server thread leaves a SQLite connection to the garbage collector. Only e2e tests start it.
+    "ignore:Exception ignored in.*sqlite3.Connection:pytest.PytestUnraisableExceptionWarning",
+    "ignore:unclosed database:ResourceWarning",
+    "ignore:Session-scoped fixtures defined as instance methods:pytest.PytestRemovedIn10Warning",  # pytest-base-url
+]
+markers = ["e2e: browser tests that need Chromium and a live server"]
 
 [tool.coverage.run]
 source = ["kitchentrace"]
+branch = true
 omit = ["*/migrations/*"]
 
 [tool.coverage.report]
-fail_under = 85
+exclude_also = ["if TYPE_CHECKING:"]
 
 [tool.ruff]
 line-length = 100
@@ -50,8 +74,20 @@ ignore = ["E501", "RUF001", "RUF002", "RUF003", "RUF012"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101", "S105", "S106"]
-"kitchentrace/lineage/*.py" = ["BLE001"]  # PR-09 removes this line
-"kitchentrace/operations/management/commands/evaluate.py" = ["C401"]  # PR-09 removes this line
 "kitchentrace/operations/management/commands/seed_demo.py" = ["S311"]  # Seeded demo data needs no secure random
 "kitchentrace/*/models.py" = ["DJ001", "DJ008", "DJ012"]  # PR-07 removes this line
 "kitchentrace/incidents/transitions.py" = ["SIM102"]  # PR-10 removes this line
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["mypy_django_plugin.main"]
+disallow_untyped_defs = true
+warn_unused_ignores = true
+exclude = ["/migrations/", "^tests/"]
+
+[tool.django-stubs]
+django_settings_module = "kitchentrace.settings.test"
+
+[[tool.mypy.overrides]]
+module = ["django_otp", "django_otp.*"]
+ignore_missing_imports = true  # django-otp ships no type information

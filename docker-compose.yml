@@ -1,9 +1,24 @@
+# Development stack: the development configuration and SQLite.
+x-dev: &dev
+  build: .
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DJANGO_SETTINGS_MODULE: kitchentrace.settings.dev
+    DATABASE_URL: sqlite:////data/db.sqlite3
+    KT_PRIVATE_MEDIA_ROOT: /var/lib/kitchentrace/media
+  volumes: ["dev-data:/data", "dev-media:/var/lib/kitchentrace/media"]
+
 services:
   web:
-    build: .
+    <<: *dev
     ports: ["8000:8000"]
-    env_file: [.env]
-    environment:
-      DJANGO_SETTINGS_MODULE: kitchentrace.settings.prod
-      DATABASE_URL: sqlite:////app/db.sqlite3
-    volumes: ["./media:/app/media", "./db.sqlite3:/app/db.sqlite3"]
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+  scheduler:
+    <<: *dev
+    command: sh -c "while true; do python manage.py escalate_overdue_holds; sleep 300; done"
+
+volumes:
+  dev-data:
+  dev-media:

@@ -1,16 +1,20 @@
-{% extends "base.html" %}{% block title %}Chế biến{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Vận hành · kiểm thực bước 2</p><h1>Mẻ chế biến</h1></div><div class="spacer"></div>{% if can.BATCH_CREATE %}<a class="btn-big" href="{% url 'batch_new' %}">+ Mẻ mới</a>{% endif %}</div>
+{% extends "base.html" %}{% block title %}{% translate "Chế biến" %}{% endblock %}{% block content %}
+{% page_header eyebrow=_("Vận hành · kiểm thực bước 2") title=_("Mẻ chế biến") %}{% if can.BATCH_CREATE %}<a class="btn-big" href="{% url 'batch_new' %}">{% translate "+ Mẻ mới" %}</a>{% endif %}{% endpage_header %}
+{% include "components/list_filter.html" %}
 {% if batches %}
-<table class="resp"><caption>Mẻ gần đây</caption>
-<thead><tr><th>Món</th><th>Bếp</th><th>Bắt đầu</th><th>Nguồn gốc</th></tr></thead>
+<table class="resp" tabindex="0"><caption>{% translate "Mẻ gần đây" %}</caption>
+<thead><tr><th>{% translate "Món" %}</th><th>{% translate "Bếp" %}</th><th>{% translate "Bắt đầu" %}</th><th>{% translate "Nguồn gốc" %}</th></tr></thead>
 <tbody>{% for b in batches %}<tr>
 <td class="primary">{{ b.dish }}</td>
 <td>{{ b.kitchen }}</td>
 <td class="meta num">{{ b.started_at|date:"d/m H:i" }}</td>
-<td>{% if b.entered_late %}<span class="st st-PROBABLE">Nhập trễ</span>{% else %}<span class="st st-CONFIRMED">Tại lúc nấu</span>{% endif %}</td>
+<td>{% if b.entered_late %}{% status_chip "PROBABLE" label=_("Nhập trễ") %}{% else %}{% status_chip "CONFIRMED" label=_("Tại lúc nấu") %}{% endif %}</td>
 </tr>{% endfor %}</tbody></table>
+{% elif filtered %}
+<div class="empty"><p><strong>{% translate "Không có kết quả phù hợp." %}</strong></p></div>
 {% else %}
-<div class="empty"><p><strong>Chưa có mẻ nào.</strong></p>{% if can.BATCH_CREATE %}<p><a class="btn-big" href="{% url 'batch_new' %}">Ghi mẻ đầu tiên</a></p>{% endif %}</div>
+{% if can.BATCH_CREATE %}{% url 'batch_new' as empty_url %}{% endif %}
+{% include "components/empty_state.html" with title=_("Chưa có mẻ nào.") action_url=empty_url action_label=_("Ghi mẻ đầu tiên") %}
 {% endif %}
-{% include "components/pager.html" %}
+{% include "components/pagination.html" %}
 {% endblock %}

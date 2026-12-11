@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}{% translate "Mật khẩu tạm thời" %}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+{% if created %}{% translate "Đã tạo người dùng" as title_text %}{% else %}{% translate "Đã đặt lại mật khẩu" as title_text %}{% endif %}
+{% include "components/page_header.html" with eyebrow=_("Quản trị · người dùng") title=title_text %}
+<div class="alert"><strong>{% translate "Mật khẩu tạm thời chỉ hiện một lần." %}</strong> {% translate "Hãy chuyển cho người dùng ngay. Trang này không thể mở lại." %}</div>
+<fieldset><legend>{{ account.username }}</legend>
+<p>{% translate "Mật khẩu tạm thời" %}</p>
+<p><code id="temporary-password" class="code-lg">{{ password }}</code></p>
+<p class="help">{% translate "Người dùng phải đổi mật khẩu ngay sau khi đăng nhập." %}</p>
+</fieldset>
+<p><a class="btn-big" href="{% url 'user_list' %}">{% translate "Về danh sách người dùng" %}</a></p>
+{% endblock %}

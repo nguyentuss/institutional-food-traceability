@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}{% translate "Nhập mã xác thực" %}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+{% include "components/page_header.html" with eyebrow=_("Tài khoản") title=_("Nhập mã xác thực") %}
+<p class="statusline">{% translate "Nhập mã 6 chữ số của ứng dụng xác thực, hoặc một mã dự phòng chưa dùng." %}</p>
+<form method="post">{% csrf_token %}
+<fieldset><legend>{% translate "Mã xác thực" %}</legend>
+{% include "components/form_fields.html" %}
+</fieldset>
+<p><button class="btn-big" type="submit">{% translate "Xác nhận mã" %}</button></p>
+</form>
+{% endblock %}

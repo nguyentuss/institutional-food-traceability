@@ -1,0 +1,2185 @@
+# English messages of KitchenTrace Respond.
+# The source text is Vietnamese.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: KitchenTrace Respond\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-11 21:07+0700\n"
+"PO-Revision-Date: 2026-12-11 20:16+0700\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Tên đăng nhập"
+msgstr "Username"
+
+msgid "Họ và tên"
+msgstr "Full name"
+
+msgid "Vai trò"
+msgstr "Role"
+
+msgid "Tên đăng nhập đã được dùng."
+msgstr "This username is already in use."
+
+msgid "Đang hoạt động"
+msgstr "Active"
+
+msgid "Mã xác thực hoặc mã dự phòng"
+msgstr "Verification code or backup code"
+
+msgid "Mã không đúng hoặc đã dùng."
+msgstr "The code is wrong or already used."
+
+msgid "Mã 6 chữ số từ ứng dụng"
+msgstr "6-digit code from the app"
+
+msgid "Mã không đúng. Hãy nhập mã hiện tại của ứng dụng."
+msgstr "The code is wrong. Enter the current code of the app."
+
+msgid "Phiên làm việc đã hết hạn. Hãy đăng nhập lại."
+msgstr "Your session has expired. Sign in again."
+
+msgid "Người dùng không thuộc tổ chức này."
+msgstr "This user does not belong to this organization."
+
+msgid "Tổ chức phải còn ít nhất một quản trị viên đang hoạt động."
+msgstr "The organization must keep at least one active administrator."
+
+msgid "Đã đổi mật khẩu."
+msgstr "The password was changed."
+
+msgid "Xác thực hai bước đã được bật."
+msgstr "Two-step verification is already on."
+
+msgid "Đã bật xác thực hai bước."
+msgstr "Two-step verification is on."
+
+msgid "Mã QR để thêm khóa vào ứng dụng"
+msgstr "QR code to add the key to the app"
+
+msgid "Đã lưu người dùng."
+msgstr "The user was saved."
+
+msgid "Nhân viên bếp"
+msgstr "Kitchen staff"
+
+msgid "Thủ kho"
+msgstr "Storekeeper"
+
+msgid "Quản lý điểm phục vụ"
+msgstr "Site manager"
+
+msgid "Quản lý suất ăn"
+msgstr "Food service manager"
+
+msgid "Quản lý sự cố"
+msgstr "Incident manager"
+
+msgid "Cơ quan (chỉ xem)"
+msgstr "Authority (read only)"
+
+msgid "Quản trị tổ chức"
+msgstr "Organization admin"
+
+msgid "Đã xác minh"
+msgstr "Verified"
+
+msgid "Có thể"
+msgstr "Probable"
+
+msgid "Chưa chắc"
+msgstr "Uncertain"
+
+msgid "Thiếu"
+msgstr "Missing"
+
+msgid "Mâu thuẫn"
+msgstr "Conflicting"
+
+msgid "Cũ"
+msgstr "Outdated"
+
+msgid "Đã báo"
+msgstr "Reported"
+
+msgid "Điều tra"
+msgstr "Investigation"
+
+msgid "Khoanh vùng"
+msgstr "Containment"
+
+msgid "Giải quyết"
+msgstr "Resolution"
+
+msgid "Hồ sơ"
+msgstr "Records"
+
+msgid "Báo động giả"
+msgstr "False alarm"
+
+msgid "Chờ giao"
+msgstr "Pending"
+
+msgid "Đã giao"
+msgstr "Assigned"
+
+msgid "Đã xác nhận"
+msgstr "Confirmed"
+
+msgid "Leo thang"
+msgstr "Escalated"
+
+msgid "Đã gỡ"
+msgstr "Released"
+
+msgid "Nội bộ"
+msgstr "Internal"
+
+msgid "Điểm phục vụ"
+msgstr "Serving site"
+
+msgid "Nhà cung cấp"
+msgstr "Supplier"
+
+msgid "Cơ quan"
+msgstr "Authority"
+
+msgid "Đại diện nhóm ăn"
+msgstr "Diner group representatives"
+
+msgid "Phiếu giao"
+msgstr "Delivery note"
+
+msgid "Ảnh"
+msgstr "Photo"
+
+msgid "Tài liệu lab"
+msgstr "Lab document"
+
+msgid "Văn bản cơ quan"
+msgstr "Authority document"
+
+msgid "Ghi chú"
+msgstr "Note"
+
+msgid "Xác minh"
+msgstr "Verification"
+
+msgid "Sẵn dùng"
+msgstr "Available"
+
+msgid "Đang giữ"
+msgstr "On hold"
+
+msgid "Đã dùng"
+msgstr "Used"
+
+msgid "Đã hủy"
+msgstr "Discarded"
+
+msgid "Đã nhận"
+msgstr "Received"
+
+msgid "Nghi trùng"
+msgstr "Suspected duplicate"
+
+msgid "Không trùng"
+msgstr "Not a duplicate"
+
+msgid "Đã gộp"
+msgstr "Merged"
+
+msgid "Lô"
+msgstr "Lot"
+
+msgid "Mẻ"
+msgstr "Batch"
+
+msgid "Món ăn"
+msgstr "Dish"
+
+msgid "Lô thiếu mã"
+msgstr "Lots without code"
+
+msgid "Mẫu chưa liên kết"
+msgstr "Unlinked samples"
+
+msgid "Xung đột số lượng"
+msgstr "Quantity conflicts"
+
+msgid "Trùng phiếu"
+msgstr "Duplicate notes"
+
+msgid "Lệch headcount"
+msgstr "Headcount mismatch"
+
+msgid "Nhập trễ"
+msgstr "Late entry"
+
+msgid "Món chưa có mẻ"
+msgstr "Dishes without batch"
+
+msgid "Loại"
+msgstr "Type"
+
+msgid "Nguồn"
+msgstr "Source"
+
+msgid "Ghi chú (vì sao mục này quan trọng)"
+msgstr "Note (why this item matters)"
+
+msgid "Tệp đính kèm"
+msgstr "Attached file"
+
+msgid "Vụ việc"
+msgstr "Case"
+
+msgid "Mẻ chế biến"
+msgstr "Preparation batch"
+
+msgid "Mẫu lưu"
+msgstr "Retained sample"
+
+msgid "Lệnh giữ"
+msgstr "Hold order"
+
+msgid "Thay thế mục cũ"
+msgstr "Replaces an older item"
+
+msgid "Mục cũ sẽ chuyển sang trạng thái Cũ. Cả hai mục vẫn được giữ."
+msgstr "The older item will become Outdated. Both items are kept."
+
+msgid "VD: kho, line 1, trạm y tế"
+msgstr "Example: store, line 1, medical post"
+
+msgid "Chỉ nhận tệp JPG, PNG hoặc PDF."
+msgstr "Only JPG, PNG, or PDF files are accepted."
+
+msgid "Nội dung tệp không khớp với đuôi tệp."
+msgstr "The file content does not match the file extension."
+
+msgid "Số ca"
+msgstr "Number of cases"
+
+msgid "Tiêu đề"
+msgstr "Title"
+
+msgid "Lô nghi ngờ"
+msgstr "Suspect lots"
+
+msgid "Buổi chung"
+msgstr "Common sessions"
+
+msgid "Món chung"
+msgstr "Common dishes"
+
+msgid "Ghi chú món chung"
+msgstr "Note on common dishes"
+
+msgid "Tình trạng mẫu lưu"
+msgstr "Retained sample status"
+
+msgid "Ngày của buổi ăn"
+msgstr "Serving date"
+
+msgid "Để trống để xem các buổi 3 ngày gần nhất."
+msgstr "Leave empty to see the sessions of the last 3 days."
+
+msgid "Người phụ trách"
+msgstr "Assignee"
+
+msgid "Hạn hoàn tất"
+msgstr "Due date"
+
+msgid "Lô nguyên liệu"
+msgstr "Ingredient lot"
+
+msgid "Mô tả phạm vi"
+msgstr "Scope description"
+
+msgid "Chỉ chọn một phạm vi: lô, mẻ hoặc món ăn."
+msgstr "Choose one scope only: a lot, a batch, or a dish."
+
+msgid "Chọn một lô, mẻ hoặc món ăn, hoặc ghi mô tả phạm vi."
+msgstr "Choose a lot, a batch, or a dish, or write a scope description."
+
+msgid "Ghi chú xác nhận"
+msgstr "Confirmation note"
+
+msgid "Ảnh minh chứng"
+msgstr "Evidence photo"
+
+msgid "CONFIRMED cần ảnh hoặc xác nhận (photo/ack)."
+msgstr "CONFIRMED needs a photo or an acknowledgement (photo/ack)."
+
+msgid "Ghi chú gỡ lệnh giữ"
+msgstr "Release note"
+
+msgid "Đến trạng thái"
+msgstr "To state"
+
+msgid "Nguyên nhân"
+msgstr "Cause"
+
+msgid "Khắc phục"
+msgstr "Corrective actions"
+
+msgid "Ghi chú lab (tạo minh chứng LAB đính kèm)"
+msgstr "Lab note (creates an attached LAB evidence item)"
+
+msgid "Chỉ đính kèm tài liệu, không diễn giải kết quả"
+msgstr "Attach the document only, do not interpret the result"
+
+msgid "Lý do báo động giả"
+msgstr "Reason for the false alarm"
+
+msgid "Đối tượng"
+msgstr "Audience"
+
+msgid "Nội dung"
+msgstr "Body"
+
+msgid "Vì sao gửi"
+msgstr "Why it is sent"
+
+msgid "Việc tiếp theo"
+msgstr "Next step"
+
+msgid "Trước khi nào"
+msgstr "Due by"
+
+msgid "Căn cứ"
+msgstr "Basis"
+
+msgid "Cần ghi số ca (lớn hơn 0)."
+msgstr "Enter the number of cases (greater than 0)."
+
+msgid "Cần chọn món ăn chung hoặc ghi chú về món ăn chung."
+msgstr "Choose a common dish or write a note about the common dish."
+
+msgid "Cần ghi tình trạng mẫu lưu (kể cả khi không còn mẫu)."
+msgstr "Enter the retained sample status (also when no sample is left)."
+
+msgid "Cần ghi lý do báo động giả."
+msgstr "Enter the reason for the false alarm."
+
+msgid "Cần ít nhất một lệnh giữ để khoanh vùng."
+msgstr "At least one hold order is needed for containment."
+
+msgid "Cần ghi nguyên nhân."
+msgstr "Enter the cause."
+
+msgid "Cần ghi các việc khắc phục."
+msgstr "Enter the corrective actions."
+
+msgid "Cần đính kèm tài liệu lab."
+msgstr "Attach the lab document."
+
+msgid "Cần ít nhất một minh chứng gắn với sự cố."
+msgstr "At least one evidence item linked to the incident is needed."
+
+msgid "Cần ít nhất một thông báo đã gửi."
+msgstr "At least one sent notification is needed."
+
+msgid "Cần ghi chú hoặc ảnh minh chứng để xác nhận lệnh giữ."
+msgstr "A note or an evidence photo is needed to confirm the hold order."
+
+msgid "Cần ghi chú khi gỡ lệnh giữ."
+msgstr "A note is needed to release the hold order."
+
+#, python-format
+msgid "Chuyển %(state)s thành công."
+msgstr "The move to %(state)s succeeded."
+
+#, python-format
+msgid "Đã đặt %(count)d lệnh giữ."
+msgstr "Placed %(count)d holds."
+
+msgid "Lệnh giữ đã được xác nhận."
+msgstr "The hold order was confirmed."
+
+msgid "Đã gỡ lệnh giữ."
+msgstr "The hold order was released."
+
+#, python-format
+msgid "Đã gửi %(audience)s."
+msgstr "Sent to %(audience)s."
+
+#, python-format
+msgid "Đã gửi %(audience)s. (Giả lập, không gửi ra ngoài)"
+msgstr "Sent to %(audience)s. (Simulated, nothing leaves the system)"
+
+#, python-format
+msgid "Không thể chuyển từ %(source)s sang %(target)s."
+msgstr "Cannot move from %(source)s to %(target)s."
+
+msgid ""
+"Chưa thể gửi thông báo ra ngoài khi sự cố còn ở trạng thái Đã báo. Cần "
+"chuyển sang Điều tra trước."
+msgstr ""
+"An external notification cannot be sent while the incident is in the "
+"Reported state. Move it to Investigation first."
+
+#, python-format
+msgid "Không thể chuyển lệnh giữ từ %(source)s sang %(target)s."
+msgstr "Cannot move the hold order from %(source)s to %(target)s."
+
+msgid "cái"
+msgstr "piece"
+
+msgid "hộp"
+msgstr "box"
+
+msgid "túi"
+msgstr "bag"
+
+msgid "Số hóa đơn"
+msgstr "Invoice number"
+
+msgid "Tên hàng"
+msgstr "Item name"
+
+msgid "Số nhận"
+msgstr "Received quantity"
+
+msgid "Đơn vị"
+msgstr "Unit"
+
+msgid "Số trên hóa đơn"
+msgstr "Invoice quantity"
+
+msgid "Mã lô nhà cung cấp"
+msgstr "Supplier lot code"
+
+msgid "Trả lại hàng này"
+msgstr "Return this item"
+
+msgid "Lý do trả hàng"
+msgstr "Reason for return"
+
+msgid "Ảnh hàng"
+msgstr "Photo of the item"
+
+msgid "Cần nhập tên hàng."
+msgstr "Enter the item name."
+
+msgid "Cần nhập số lượng nhận."
+msgstr "Enter the received quantity."
+
+msgid "Cần ghi lý do trả hàng."
+msgstr "Enter the reason for the return."
+
+msgid "Cần ít nhất một dòng hàng."
+msgstr "At least one item line is needed."
+
+msgid "Món"
+msgstr "Dish"
+
+msgid "Nhập trễ (ghi bù sau ca)"
+msgstr "Late entry (recorded after the shift)"
+
+msgid "Mẻ nhập trễ chỉ được ghi là «có thể», không phải «đã xác nhận»."
+msgstr "A late batch is recorded as \"probable\", not as \"confirmed\"."
+
+msgid "Lô hôm nay đã chọn sẵn. Bỏ chọn lô không dùng."
+msgstr "Today's lots are already selected. Clear the lots that were not used."
+
+msgid "Món ăn đã có"
+msgstr "Existing dish"
+
+msgid "Món của hôm nay và ngày mai. Bỏ trống nếu chưa biết."
+msgstr "Dishes of today and tomorrow. Leave empty if unknown."
+
+msgid "Hoặc tên món ăn mới"
+msgstr "Or the name of a new dish"
+
+msgid "Chọn món đã có hoặc nhập tên món mới, không điền cả hai."
+msgstr "Choose an existing dish or enter a new dish name, not both."
+
+msgid "Ngày"
+msgstr "Date"
+
+msgid "Mã danh sách"
+msgstr "Roster code"
+
+msgid "Số suất thực tế"
+msgstr "Actual portions"
+
+msgid "Số người trong danh sách"
+msgstr "People on the roster"
+
+msgid "Món ăn phục vụ"
+msgstr "Dishes served"
+
+msgid "Buổi ăn"
+msgstr "Meal session"
+
+msgid "Ô tủ lưu mẫu"
+msgstr "Sample cabinet slot"
+
+msgid "Mã lô của nhà cung cấp"
+msgstr "Supplier lot code"
+
+msgid "Số lượng chốt"
+msgstr "Settled quantity"
+
+msgid "Lý do chốt số lượng"
+msgstr "Reason for the settled quantity"
+
+msgid "Không trùng: giữ cả hai phiếu"
+msgstr "Not a duplicate: keep both notes"
+
+msgid "Trùng thật: gộp vào phiếu gốc và hủy các lô của phiếu này"
+msgstr ""
+"True duplicate: merge into the original note and discard the lots of this "
+"note"
+
+msgid "Cách xử lý"
+msgstr "Action"
+
+msgid "Mẻ chế biến của món này"
+msgstr "Preparation batches of this dish"
+
+msgid "Lý do điều chỉnh"
+msgstr "Reason for the change"
+
+msgid "Lô này đã có mã nhà cung cấp."
+msgstr "This lot already has a supplier code."
+
+msgid "Cần nhập mã lô của nhà cung cấp."
+msgstr "Enter the supplier lot code."
+
+#, python-format
+msgid "Mã «%(code)s» đã dùng cho lô khác của cùng nhà cung cấp và mặt hàng."
+msgstr ""
+"The code \"%(code)s\" is already used for another lot of the same supplier "
+"and item."
+
+msgid "Dòng này không có xung đột số lượng chưa giải quyết."
+msgstr "This line has no open quantity conflict."
+
+msgid "Phiếu này không còn ở trạng thái nghi trùng."
+msgstr "This note is no longer in the suspected duplicate state."
+
+#, python-format
+msgid "Không thể gộp vì lô đã dùng trong mẻ chế biến: %(batches)s."
+msgstr ""
+"Cannot merge because the lot is used in preparation batches: %(batches)s."
+
+msgid "Phiếu này không có phiếu gốc để gộp vào."
+msgstr "This note has no original note to merge into."
+
+#, python-format
+msgid "Lô đang bị giữ, không thể dùng cho mẻ chế biến: %(codes)s."
+msgstr ""
+"The lot is on hold and cannot be used for a preparation batch: %(codes)s."
+
+msgid "Cần chọn ít nhất một mẻ chế biến."
+msgstr "Choose at least one preparation batch."
+
+msgid "Tìm kiếm"
+msgstr "Search"
+
+msgid "Cảnh báo trùng: đã có phiếu giao giống hệt hôm nay."
+msgstr "Duplicate warning: an identical delivery note already exists today."
+
+msgid "Xử lý phiếu nghi trùng"
+msgstr "Handle a suspected duplicate note"
+
+msgid "Lệch sĩ số: số suất thực tế khác danh sách."
+msgstr "Headcount mismatch: the actual portions differ from the roster."
+
+msgid "Điều chỉnh sĩ số"
+msgstr "Adjust the headcount"
+
+msgid "Lưu"
+msgstr "Save"
+
+msgid "Đã xử lý ngoại lệ."
+msgstr "The exception was handled."
+
+msgid "Nhập mã lô của nhà cung cấp"
+msgstr "Enter the supplier lot code"
+
+msgid ""
+"Lô chỉ có mã nội bộ nên chuỗi truy vết dừng ở mức proxy. Mã nội bộ vẫn được "
+"giữ sau khi nhập mã nhà cung cấp."
+msgstr ""
+"The lot has an internal code only, so the trace stops at proxy level. The "
+"internal code is kept after the supplier code is entered."
+
+msgid "Lưu mã lô"
+msgstr "Save lot code"
+
+msgid "Đã lưu mã lô của nhà cung cấp."
+msgstr "The supplier lot code was saved."
+
+msgid "Mặt hàng"
+msgstr "Item"
+
+msgid "NCC chưa rõ"
+msgstr "Supplier unknown"
+
+msgid "Mã nội bộ"
+msgstr "Internal code"
+
+msgid "Gắn mẫu với mẻ và buổi ăn"
+msgstr "Link the sample to a batch and a meal session"
+
+msgid "Mẫu chưa gắn mẻ hoặc buổi ăn thì không quy được về món khi thu giữ."
+msgstr ""
+"A sample without a batch or a meal session cannot be traced to a dish when "
+"it is collected."
+
+msgid "Gắn mẫu"
+msgstr "Link sample"
+
+msgid "Đã gắn mẫu với mẻ và buổi ăn."
+msgstr "The sample was linked to a batch and a meal session."
+
+msgid "Mẫu"
+msgstr "Sample"
+
+msgid "Mẻ hiện có"
+msgstr "Current batch"
+
+msgid "chưa có"
+msgstr "none yet"
+
+msgid "Buổi ăn hiện có"
+msgstr "Current meal session"
+
+msgid "Chốt số lượng của dòng hàng"
+msgstr "Settle the quantity of the item line"
+
+msgid ""
+"Số nhận và số trên hóa đơn khác nhau. Cả hai số đều được giữ, số chốt được "
+"ghi thêm."
+msgstr ""
+"The received number and the invoice number differ. Both numbers are kept and "
+"the settled number is added."
+
+msgid "Chốt số lượng"
+msgstr "Settle quantity"
+
+msgid "Đã chốt số lượng."
+msgstr "The quantity was settled."
+
+msgid "Cùng nhà cung cấp, cùng ngày và cùng mặt hàng với một phiếu đã có."
+msgstr "Same supplier, same day, and same item as an existing note."
+
+msgid "Lưu xử lý"
+msgstr "Save action"
+
+msgid "Đã xử lý phiếu nghi trùng."
+msgstr "The suspected duplicate note was handled."
+
+msgid "Phiếu"
+msgstr "Note"
+
+msgid "Phiếu gốc"
+msgstr "Original note"
+
+msgid "không rõ"
+msgstr "unknown"
+
+msgid "Gắn món ăn với mẻ chế biến"
+msgstr "Link the dish to preparation batches"
+
+msgid "Món ăn không gắn mẻ nào nên truy ngược sẽ dừng ở khoảng trống."
+msgstr "The dish has no batch, so a backward trace will stop at a gap."
+
+msgid "Gắn mẻ"
+msgstr "Link batch"
+
+msgid "Đã gắn món ăn với mẻ chế biến."
+msgstr "The dish was linked to preparation batches."
+
+msgid "Điều chỉnh sĩ số buổi ăn"
+msgstr "Adjust the headcount of the meal session"
+
+msgid ""
+"Số suất thực tế lệch khỏi danh sách quá ngưỡng. Số cũ được giữ trong nhật ký."
+msgstr ""
+"The actual portions differ from the roster beyond the limit. The old numbers "
+"are kept in the audit log."
+
+msgid "Lưu sĩ số"
+msgstr "Save headcount"
+
+msgid "Đã điều chỉnh sĩ số."
+msgstr "The headcount was adjusted."
+
+msgid "Yêu cầu không hợp lệ"
+msgstr "Invalid request"
+
+msgid "Máy chủ không hiểu yêu cầu này. Hãy quay lại trang trước và thử lại."
+msgstr ""
+"The server did not understand this request. Go back to the previous page and "
+"try again."
+
+msgid "Về tổng quan"
+msgstr "Back to overview"
+
+msgid "Không có quyền"
+msgstr "No permission"
+
+#, python-format
+msgid "Vai trò <strong>%(role)s</strong> không được phép làm việc này."
+msgstr "The role <strong>%(role)s</strong> is not allowed to do this."
+
+#, python-format
+msgid "Thiếu quyền <code>%(missing)s</code>."
+msgstr "Missing permission <code>%(missing)s</code>."
+
+msgid "Nếu bạn cần quyền này, liên hệ quản trị tổ chức."
+msgstr "If you need this permission, contact the organization admin."
+
+msgid "Phiên làm việc không hợp lệ"
+msgstr "Invalid session"
+
+msgid "Biểu mẫu đã hết hạn hoặc thiếu mã bảo vệ. Hãy tải lại trang và gửi lại."
+msgstr ""
+"The form has expired or lacks its protection token. Reload the page and send "
+"it again."
+
+msgid "Dữ liệu bạn nhập chưa được lưu."
+msgstr "The data that you entered was not saved."
+
+msgid "Không tìm thấy"
+msgstr "Not found"
+
+msgid "Không tìm thấy trang"
+msgstr "Page not found"
+
+msgid "Địa chỉ này không có gì. Có thể hồ sơ đã bị xóa hoặc bạn nhập sai."
+msgstr ""
+"Nothing is at this address. The record can be deleted or the address can be "
+"wrong."
+
+msgid "Lỗi hệ thống"
+msgstr "System error"
+
+msgid "Hệ thống gặp lỗi và chưa xử lý được yêu cầu này."
+msgstr "The system hit an error and could not handle this request."
+
+msgid "Hãy thử lại sau ít phút. Nếu lỗi còn lặp lại, báo cho quản trị tổ chức."
+msgstr ""
+"Try again in a few minutes. If the error repeats, tell the organization "
+"admin."
+
+msgid "Tài khoản tạm khóa"
+msgstr "Account locked for now"
+
+#, python-format
+msgid "Đã nhập sai quá %(failure_limit)s lần."
+msgstr "Too many wrong tries (more than %(failure_limit)s)."
+
+msgid ""
+"Hãy thử lại sau 15 phút. Nếu quên mật khẩu, nhờ quản trị tổ chức đặt lại."
+msgstr ""
+"Try again after 15 minutes. If you forgot the password, ask the organization "
+"admin to reset it."
+
+msgid "Về trang đăng nhập"
+msgstr "Back to sign in"
+
+msgid "Đăng nhập"
+msgstr "Sign in"
+
+msgid "Tài khoản ca làm việc"
+msgstr "Shift account"
+
+msgid "Bật xác thực hai bước"
+msgstr "Turn on two-step verification"
+
+msgid "Tài khoản"
+msgstr "Account"
+
+msgid ""
+"Dùng ứng dụng xác thực trên điện thoại. Sau khi bật, mỗi lần đăng nhập cần "
+"thêm một mã 6 chữ số."
+msgstr ""
+"Use an authenticator app on your phone. After you turn it on, each sign in "
+"needs a 6-digit code."
+
+msgid "Bước 1. Thêm khóa vào ứng dụng"
+msgstr "Step 1. Add the key to the app"
+
+msgid "Mã QR của khóa xác thực"
+msgstr "QR code of the verification key"
+
+msgid "Nếu không quét được, nhập khóa này vào ứng dụng:"
+msgstr "If you cannot scan it, enter this key in the app:"
+
+msgid "Bước 2. Lưu mã dự phòng"
+msgstr "Step 2. Save the backup codes"
+
+msgid ""
+"Mỗi mã dùng được một lần khi bạn mất điện thoại. Trang này chỉ hiện các mã "
+"một lần."
+msgstr ""
+"Each code works once if you lose your phone. This page shows the codes one "
+"time only."
+
+msgid "Bước 3. Nhập mã để hoàn tất"
+msgstr "Step 3. Enter a code to finish"
+
+msgid "Nhập mã xác thực"
+msgstr "Enter the verification code"
+
+msgid "Nhập mã 6 chữ số của ứng dụng xác thực, hoặc một mã dự phòng chưa dùng."
+msgstr ""
+"Enter the 6-digit code of the authenticator app, or an unused backup code."
+
+msgid "Mã xác thực"
+msgstr "Verification code"
+
+msgid "Xác nhận mã"
+msgstr "Submit code"
+
+msgid "Đổi mật khẩu"
+msgstr "Change password"
+
+msgid "Bạn đang dùng mật khẩu tạm thời."
+msgstr "You are using a temporary password."
+
+msgid "Hãy đặt mật khẩu mới trước khi tiếp tục."
+msgstr "Set a new password before you continue."
+
+msgid ""
+"Mật khẩu mới có ít nhất 12 ký tự, không phải mật khẩu phổ biến, không chỉ "
+"gồm chữ số và không giống tên đăng nhập."
+msgstr ""
+"The new password has at least 12 characters, is not a common password, is "
+"not only digits, and is not like the username."
+
+msgid "Mật khẩu"
+msgstr "Password"
+
+msgid "Lưu mật khẩu mới"
+msgstr "Save new password"
+
+msgid "Quay lại"
+msgstr "Back"
+
+msgid "Mật khẩu tạm thời"
+msgstr "Temporary password"
+
+msgid "Đã tạo người dùng"
+msgstr "User created"
+
+msgid "Đã đặt lại mật khẩu"
+msgstr "Password reset"
+
+msgid "Quản trị · người dùng"
+msgstr "Admin · users"
+
+msgid "Mật khẩu tạm thời chỉ hiện một lần."
+msgstr "The temporary password shows one time only."
+
+msgid "Hãy chuyển cho người dùng ngay. Trang này không thể mở lại."
+msgstr "Give it to the user now. This page cannot be opened again."
+
+msgid "Người dùng phải đổi mật khẩu ngay sau khi đăng nhập."
+msgstr "The user must change the password right after sign in."
+
+msgid "Về danh sách người dùng"
+msgstr "Back to the user list"
+
+#, python-format
+msgid "Sửa %(username)s"
+msgstr "Edit %(username)s"
+
+msgid "Người dùng mới"
+msgstr "New user"
+
+msgid ""
+"Hệ thống tạo mật khẩu tạm thời và chỉ hiện một lần. Người dùng phải đổi mật "
+"khẩu ở lần đăng nhập đầu."
+msgstr ""
+"The system creates a temporary password and shows it one time only. The user "
+"must change the password at the first sign in."
+
+msgid "Thông tin"
+msgstr "Details"
+
+msgid "Đặt lại mật khẩu"
+msgstr "Reset password"
+
+msgid ""
+"Tạo mật khẩu tạm thời mới và gỡ mọi thiết bị xác thực hai bước của người "
+"dùng này."
+msgstr ""
+"Creates a new temporary password and removes all two-step verification "
+"devices of this user."
+
+msgid "Người dùng"
+msgstr "Users"
+
+#, python-format
+msgid "Quản trị · tổ chức %(org)s"
+msgstr "Admin · organization %(org)s"
+
+msgid "+ Người dùng mới"
+msgstr "+ New user"
+
+msgid ""
+"Chỉ hiện người dùng thuộc tổ chức của bạn. Quản trị viên đặt lại mật khẩu "
+"khi người dùng quên."
+msgstr ""
+"Only users of your organization show here. The admin resets the password "
+"when a user forgets it."
+
+msgid "Danh sách người dùng"
+msgstr "User list"
+
+msgid "Trạng thái"
+msgstr "State"
+
+msgid "Đã khóa"
+msgstr "Locked"
+
+msgid "Chờ đổi mật khẩu"
+msgstr "Password change pending"
+
+msgid "Sửa"
+msgstr "Edit"
+
+msgid "KitchenTrace Respond — truy xuất nguồn gốc bếp ăn và ứng phó sự cố."
+msgstr ""
+"KitchenTrace Respond: food traceability and incident response for kitchens."
+
+msgid "Bỏ qua tới nội dung"
+msgstr "Skip to content"
+
+msgid "Điều hướng chính"
+msgstr "Main navigation"
+
+msgid "Tổng quan"
+msgstr "Overview"
+
+msgid "Vận hành"
+msgstr "Operations"
+
+msgid "Tiếp nhận"
+msgstr "Deliveries"
+
+msgid "Chế biến"
+msgstr "Preparation"
+
+msgid "Lưu mẫu"
+msgstr "Retained samples"
+
+msgid "Truy vết"
+msgstr "Trace"
+
+msgid "Explorer"
+msgstr "Explorer"
+
+msgid "Ngoại lệ"
+msgstr "Exceptions"
+
+msgid "Sự cố"
+msgstr "Incidents"
+
+msgid "Minh chứng"
+msgstr "Evidence"
+
+msgid "Nhật ký"
+msgstr "Audit log"
+
+msgid "Xác thực hai bước"
+msgstr "Two-step verification"
+
+msgid "Đăng xuất"
+msgstr "Sign out"
+
+msgid ""
+"KitchenTrace Respond · biên bản thay giấy, khoảng trống hiện rõ — không suy "
+"đoán an toàn."
+msgstr ""
+"KitchenTrace Respond · records in place of paper, gaps shown plainly, no "
+"guesses about safety."
+
+msgid "Ngôn ngữ"
+msgstr "Language"
+
+msgid "Tìm trong danh sách"
+msgstr "Search in the list"
+
+msgid "Tìm"
+msgstr "Search"
+
+msgid "Xóa bộ lọc"
+msgstr "Clear filters"
+
+msgid "Phân trang"
+msgstr "Pagination"
+
+msgid "« Trang đầu"
+msgstr "« First page"
+
+msgid "← Trang trước"
+msgstr "← Previous page"
+
+#, python-format
+msgid "Trang %(number)s / %(total)s"
+msgstr "Page %(number)s of %(total)s"
+
+msgid "Trang sau →"
+msgstr "Next page →"
+
+msgid "Trang cuối »"
+msgstr "Last page »"
+
+msgid "Hồ sơ · append-only"
+msgstr "Records · append only"
+
+msgid ""
+"Mọi thay đổi đều ghi lại, không sửa lặng lẽ — hiệu chỉnh tạo chuỗi thay thế, "
+"lịch sử giữ nguyên."
+msgstr ""
+"Each change is recorded and nothing is edited in silence. A correction "
+"creates a replacement chain and the history stays."
+
+msgid "hệ thống"
+msgstr "system"
+
+msgid "Chưa có mục nào."
+msgstr "No entries yet."
+
+#, python-format
+msgid "Hồ sơ — %(title)s"
+msgstr "Records — %(title)s"
+
+#, python-format
+msgid "Hồ sơ sự cố · %(get_state_display)s"
+msgstr "Incident records · %(get_state_display)s"
+
+msgid "Tải CSV trace"
+msgstr "Download trace CSV"
+
+msgid ""
+"Tái tạo từ trạng thái hiện tại — chạy lại lúc nào cũng ra đúng nội dung này. "
+"Mục thiếu ghi rõ, không bịa."
+msgstr ""
+"Rebuilt from the current state. A new run at any time gives this same "
+"content. A missing item is stated plainly and never invented."
+
+msgid "Mã băm nội dung (SHA-256):"
+msgstr "Content hash (SHA-256):"
+
+msgid "1. Tóm tắt"
+msgstr "1. Summary"
+
+#, python-format
+msgid "%(counter)s ca"
+msgid_plural "%(counter)s ca"
+msgstr[0] "%(counter)s case"
+msgstr[1] "%(counter)s cases"
+
+msgid "lô nghi ngờ:"
+msgstr "suspect lots:"
+
+msgid "THIẾU (MISSING)"
+msgstr "MISSING"
+
+msgid "món chung:"
+msgstr "common dishes:"
+
+msgid "buổi chung:"
+msgstr "common sessions:"
+
+msgid "mẫu:"
+msgstr "sample:"
+
+msgid "nguyên nhân:"
+msgstr "cause:"
+
+msgid "2. Phạm vi"
+msgstr "2. Scope"
+
+msgid "chặng"
+msgstr "hops"
+
+msgid "chưa giải quyết:"
+msgstr "unresolved:"
+
+msgid "buổi bị ảnh hưởng:"
+msgstr "affected sessions:"
+
+#, python-format
+msgid "Buổi ảnh hưởng: %(sessions)s"
+msgstr "Affected sessions: %(sessions)s"
+
+msgid "Chưa có buổi ăn nào bị ảnh hưởng trong phạm vi."
+msgstr "No serving session in the scope is affected yet."
+
+msgid "Lệnh giữ:"
+msgstr "Hold orders:"
+
+msgid "3. Truy vết xuôi/ngược"
+msgstr "3. Forward and backward trace"
+
+msgid "4. Chưa giải quyết"
+msgstr "4. Unresolved"
+
+msgid "Không có mục nào chưa giải quyết."
+msgstr "No item is unresolved."
+
+msgid "5. Minh chứng"
+msgstr "5. Evidence"
+
+msgid "tệp đính kèm"
+msgstr "attached file"
+
+msgid "Chưa có minh chứng nào gắn với sự cố (THIẾU, MISSING)."
+msgstr "No evidence is linked to the incident (MISSING)."
+
+msgid "6. Hành động giữ hàng"
+msgstr "6. Hold actions"
+
+msgid "ảnh minh chứng"
+msgstr "evidence photo"
+
+msgid "Chưa có lệnh giữ nào."
+msgstr "No hold order yet."
+
+msgid "7. Thông báo"
+msgstr "7. Notifications"
+
+msgid "Chưa có thông báo nào."
+msgstr "No notification was sent."
+
+msgid "8. Dòng thời gian"
+msgstr "8. Timeline"
+
+msgid "Chưa có mục nào trong nhật ký của sự cố."
+msgstr "The incident has no audit entry yet."
+
+msgid "9. Giải quyết"
+msgstr "9. Resolution"
+
+msgid "Nguyên nhân:"
+msgstr "Cause:"
+
+msgid "khắc phục:"
+msgstr "corrective actions:"
+
+msgid "Hồ sơ · theo dòng sự việc"
+msgstr "Records · by case"
+
+msgid "+ Thêm"
+msgstr "+ Add"
+
+msgid ""
+"Mỗi mục trả lời: cái gì · vì sao quan trọng · ai đưa · lúc nào · gắn với hồ "
+"sơ nào."
+msgstr ""
+"Each item answers: what · why it matters · who gave it · when · which record "
+"it belongs to."
+
+msgid "Danh sách minh chứng"
+msgstr "Evidence list"
+
+msgid "Mục"
+msgstr "Item"
+
+msgid "Xác thực"
+msgstr "Provenance"
+
+msgid "(không ghi chú)"
+msgstr "(no note)"
+
+msgid "Chưa có minh chứng nào."
+msgstr "No evidence yet."
+
+msgid "Thêm mục đầu tiên"
+msgstr "Add the first item"
+
+msgid "Minh chứng mới"
+msgstr "New evidence"
+
+msgid "Hồ sơ · thêm mục"
+msgstr "Records · add an item"
+
+msgid "Tài liệu lab chỉ đính kèm — hệ thống không diễn giải, không kết luận."
+msgstr ""
+"A lab document is attached only. The system does not interpret it and does "
+"not draw a conclusion."
+
+msgid "Mục này là gì"
+msgstr "What this item is"
+
+msgid "Gắn với hồ sơ nào"
+msgstr "Which record it belongs to"
+
+msgid "Lưu minh chứng"
+msgstr "Save evidence"
+
+msgid "Tổng quan — KitchenTrace"
+msgstr "Overview — KitchenTrace"
+
+msgid "Tổng quan vận hành"
+msgstr "Operations overview"
+
+msgid "Hôm nay bếp thế nào?"
+msgstr "How is the kitchen today?"
+
+msgid "Đăng nhập để làm việc với ca của bạn."
+msgstr "Sign in to work on your shift."
+
+msgid "Tiếp nhận → chế biến → buổi ăn → sự cố → truy vết → giữ hàng → hồ sơ."
+msgstr ""
+"Deliveries → preparation → meal sessions → incidents → trace → holds → "
+"records."
+
+msgid "Ghi nhận mới"
+msgstr "New records"
+
+msgid "+ Phiếu tiếp nhận"
+msgstr "+ Delivery note"
+
+msgid "+ Mẻ chế biến"
+msgstr "+ Preparation batch"
+
+msgid "+ Buổi ăn"
+msgstr "+ Serving session"
+
+msgid "+ Mẫu lưu"
+msgstr "+ Retained sample"
+
+msgid "Trạng thái trong ngày"
+msgstr "State of the day"
+
+msgid "Hôm nay"
+msgstr "Today"
+
+msgid "Phiếu tiếp nhận hôm nay"
+msgstr "Delivery notes today"
+
+msgid "Mẻ chế biến hôm nay"
+msgstr "Preparation batches today"
+
+msgid "Buổi ăn hôm nay"
+msgstr "Meal sessions today"
+
+msgid "Mẫu lưu hôm nay"
+msgstr "Retained samples today"
+
+msgid "Ghi nhận gần đây của bạn"
+msgstr "Your recent records"
+
+msgid "Bạn chưa ghi nhận gì."
+msgstr "You have not recorded anything yet."
+
+msgid "Cần chú ý ngay"
+msgstr "Needs attention now"
+
+msgid "Lệnh giữ quá hạn:"
+msgstr "Overdue hold order:"
+
+msgid "Lệnh giữ đang mở"
+msgstr "Open hold orders"
+
+msgid "Ngoại lệ chưa xử lý"
+msgstr "Open exceptions"
+
+#, python-format
+msgid "Ngoại lệ chưa xử lý (%(exc_total)s)"
+msgstr "Open exceptions (%(exc_total)s)"
+
+msgid "Không có ngoại lệ tồn đọng. Mọi liên kết đều rõ ràng."
+msgstr "No exception is open. Each link is clear."
+
+msgid "Sức khỏe truy vết: các nhóm ngoại lệ theo số lượng"
+msgstr "Trace health: the exception groups by count"
+
+msgid "Báo nghi ngờ"
+msgstr "Report a suspicion"
+
+msgid "Hoạt động gần đây"
+msgstr "Recent activity"
+
+msgid "Không có lô nào khớp."
+msgstr "No lot matches."
+
+#, python-format
+msgid "Sự cố · %(get_state_display)s"
+msgstr "Incident · %(get_state_display)s"
+
+#, python-format
+msgid "Báo bởi %(reported_by)s · %(reported_at)s"
+msgstr "Reported by %(reported_by)s · %(reported_at)s"
+
+msgid "(chưa ghi lý do)"
+msgstr "(no reason entered)"
+
+#, python-format
+msgid "Kết luận báo động giả: %(false_alarm_reason)s"
+msgstr "Conclusion of false alarm: %(false_alarm_reason)s"
+
+msgid "Tiến trình xử lý"
+msgstr "Handling progress"
+
+msgid "đã xong"
+msgstr "done"
+
+msgid "Bước tiếp theo"
+msgstr "Next step"
+
+#, python-format
+msgid "Chuyển sang %(label)s"
+msgstr "Move to %(label)s"
+
+msgid "Đã đủ điều kiện. Cần người có quyền chuyển trạng thái để thực hiện."
+msgstr "All requirements are met. A user with the transition permission must make the move."
+
+msgid "Còn thiếu:"
+msgstr "Still missing:"
+
+msgid "Sự cố ở trạng thái cuối, không còn bước tiếp theo."
+msgstr "The incident is in its last state and has no next step."
+
+msgid "Mở trang chuyển trạng thái"
+msgstr "Open the transition page"
+
+msgid "Phạm vi ảnh hưởng"
+msgstr "Scope of impact"
+
+msgid "Buổi"
+msgstr "Session"
+
+msgid "Người phơi nhiễm"
+msgstr "People exposed"
+
+#, python-format
+msgid "%(gaps)s liên kết chưa rõ"
+msgstr "%(gaps)s unresolved links"
+
+#, python-format
+msgid "(%(open_holds)s mở)"
+msgstr "(%(open_holds)s open)"
+
+msgid "Quá hạn:"
+msgstr "Overdue:"
+
+msgid "hạn"
+msgstr "due"
+
+#, python-format
+msgid "%(count)s lô và mẻ trong phạm vi chưa có lệnh giữ."
+msgstr "%(count)s lots and batches in the scope have no hold yet."
+
+msgid "Giữ theo phạm vi"
+msgstr "Hold the whole scope"
+
+msgid "Đặt lệnh giữ"
+msgstr "Place a hold order"
+
+msgid "Danh sách lệnh giữ"
+msgstr "Hold order list"
+
+msgid "Chưa rõ / chưa chắc"
+msgstr "Unclear or uncertain"
+
+msgid "Không có khoảng trống nào trong phạm vi."
+msgstr "No gap in the scope."
+
+msgid ""
+"Trạng thái lệnh giữ là việc cần làm (khung viền), khác với nguồn gốc dữ liệu "
+"(nền đặc)."
+msgstr ""
+"A hold state is a task to do (outline). It is different from the provenance "
+"of data (solid fill)."
+
+msgid "Tình hình"
+msgstr "Situation"
+
+msgid "Lô nghi ngờ:"
+msgstr "Suspect lots:"
+
+msgid "chưa rõ (MISSING)"
+msgstr "unclear (MISSING)"
+
+#, python-format
+msgid "Món chung: %(note)s"
+msgstr "Common meals: %(note)s"
+
+#, python-format
+msgid "Mẫu lưu: %(sample_status)s"
+msgstr "Retained sample: %(sample_status)s"
+
+#, python-format
+msgid "Nguyên nhân: %(cause)s"
+msgstr "Cause: %(cause)s"
+
+#, python-format
+msgid "Khắc phục: %(corrective_list)s"
+msgstr "Corrective actions: %(corrective_list)s"
+
+msgid "Thông báo"
+msgstr "Notifications"
+
+#, python-format
+msgid "%(subject)s (gửi lúc %(state_at_send)s)"
+msgstr "%(subject)s (sent in %(state_at_send)s)"
+
+msgid "Chưa gửi thông báo nào."
+msgstr "No notification sent yet."
+
+msgid "Gửi thông báo"
+msgstr "Send a notification"
+
+msgid "Chưa có minh chứng gắn vào vụ việc."
+msgstr "No evidence is linked to the case yet."
+
+msgid "Dòng thời gian"
+msgstr "Timeline"
+
+msgid "Chưa có."
+msgstr "None yet."
+
+msgid ""
+"Mỗi lô nghi ngờ và mỗi mẻ trong phạm vi nhận một lệnh giữ. Lô hoặc mẻ đã có "
+"lệnh giữ đang mở hoặc đã xác nhận được bỏ qua."
+msgstr "Each suspect lot and each batch in the scope gets one hold. A lot or batch with an open or confirmed hold is skipped."
+
+#, python-format
+msgid "Sẽ tạo %(count)s lệnh giữ"
+msgstr "%(count)s holds will be created"
+
+msgid "Các lệnh giữ sẽ được tạo"
+msgstr "The holds that will be created"
+
+msgid "Phạm vi"
+msgstr "Scope"
+
+msgid "Người làm + hạn (dùng chung cho mọi lệnh)"
+msgstr "Assignee and deadline (shared by all holds)"
+
+msgid "Tạo các lệnh giữ"
+msgstr "Create the holds"
+
+msgid "Không còn lô hay mẻ nào cần giữ."
+msgstr "No lot or batch needs a hold."
+
+msgid "Mọi lô nghi ngờ và mọi mẻ trong phạm vi đã có lệnh giữ."
+msgstr "Each suspect lot and each batch in the scope already has a hold."
+
+msgid "Lệnh giữ mới"
+msgstr "New hold order"
+
+msgid "Sự cố · giữ hàng"
+msgstr "Incident · holds"
+
+msgid "Phạm vi giữ"
+msgstr "Hold scope"
+
+msgid "Người làm + hạn"
+msgstr "Assignee and due date"
+
+msgid "Tạo lệnh giữ"
+msgstr "Create hold order"
+
+#, python-format
+msgid "Giữ hàng — %(title)s"
+msgstr "Holds — %(title)s"
+
+msgid "Giữ hàng"
+msgstr "Holds"
+
+msgid "+ Lệnh giữ mới"
+msgstr "+ New hold order"
+
+msgid ""
+"Câu hỏi duy nhất: còn việc gì chưa xong thì lệnh này mới được coi là hoàn "
+"tất? Quá hạn không xác nhận thì lệnh giữ được leo thang theo lịch chạy của "
+"hệ thống."
+msgstr ""
+"The one question: what is still open before this order counts as done? If a "
+"hold passes its due time without confirmation, the system escalates it on "
+"its schedule."
+
+msgid "Hạn"
+msgstr "Due"
+
+msgid "Xác nhận hoàn tất"
+msgstr "Confirm completion"
+
+#, python-format
+msgid "Phụ trách: %(name)s"
+msgstr "Assignee: %(name)s"
+
+msgid "Quá hạn"
+msgstr "Overdue"
+
+msgid "Đã gỡ."
+msgstr "Released."
+
+msgid "Đã xác nhận."
+msgstr "Confirmed."
+
+msgid "Xác nhận"
+msgstr "Confirm"
+
+msgid "Chưa xác nhận."
+msgstr "Not confirmed."
+
+msgid "Gỡ lệnh giữ"
+msgstr "Release hold order"
+
+msgid "Đặt lệnh giữ đầu tiên"
+msgstr "Place the first hold order"
+
+msgid "Ứng phó · danh sách vụ việc"
+msgstr "Response · case list"
+
+msgid "Danh sách vụ việc"
+msgstr "Case list"
+
+msgid "Ca"
+msgstr "Cases"
+
+msgid "Báo lúc"
+msgstr "Reported at"
+
+msgid "Chưa có sự cố nào."
+msgstr "No incident yet."
+
+msgid ""
+"Khi có nghi ngờ (cụm ca bệnh, mẫu bất thường, báo từ nhà cung cấp), báo ngay "
+"— chỉ thông báo nội bộ ở bước này."
+msgstr ""
+"When there is a suspicion (a cluster of cases, an odd sample, a report from "
+"a supplier), report it at once. This step sends an internal notice only."
+
+msgid "Sự cố · bước 1"
+msgstr "Incident · step 1"
+
+msgid ""
+"Báo cáo này chỉ đi nội bộ. Thông báo ra ngoài bị chặn cho đến khi có xác "
+"minh."
+msgstr ""
+"This report stays internal. External notices are blocked until verification."
+
+msgid "Chuyện gì xảy ra"
+msgstr "What happened"
+
+msgid "Điểm chung đã biết"
+msgstr "Known common points"
+
+msgid "Tìm theo mã lô, mặt hàng, nhà cung cấp"
+msgstr "Search by lot code, product, or supplier"
+
+msgid "Lô của 3 ngày gần nhất. Gõ để tìm lô của ngày khác."
+msgstr "Lots of the last 3 days. Type to find the lots of another day."
+
+msgid "Không có buổi ăn nào trong khoảng ngày này."
+msgstr "No serving session in this date range."
+
+msgid "Không có món ăn nào khớp."
+msgstr "No meal matches."
+
+msgid "Báo cáo nội bộ"
+msgstr "Internal report"
+
+#, python-format
+msgid "Thông báo — %(get_state_display)s"
+msgstr "Notifications — %(get_state_display)s"
+
+#, python-format
+msgid ""
+"Đang ở trạng thái %(get_state_display)s. Thông báo ra ngoài (site, nhà cung "
+"cấp, cơ quan, đại diện nhóm) bị chặn khi còn ở trạng thái Đã báo (REPORTED), "
+"và hệ thống nêu rõ lý do — nhanh nhưng phải có kỷ luật chứng cứ."
+msgstr ""
+"The state is %(get_state_display)s. External notices (site, supplier, "
+"authority, group representatives) are blocked in the Reported state "
+"(REPORTED), and the system gives the reason. Be fast, but keep evidence "
+"discipline."
+
+msgid ""
+"Gửi thông báo ra ngoài chỉ được ghi nhận và giả lập (SIMULATED). Không có "
+"tin nhắn thật nào rời khỏi hệ thống."
+msgstr "An external send is only recorded and simulated (SIMULATED). No real message leaves the system."
+
+msgid "Vì sao · việc tiếp theo · hạn · căn cứ"
+msgstr "Why · next step · due by · basis"
+
+msgid "Gửi (ghi log; ngoài hệ thống = SIMULATED)"
+msgstr "Send (logged; outside the system = SIMULATED)"
+
+#, python-format
+msgid "Truy vết — %(title)s"
+msgstr "Trace — %(title)s"
+
+msgid "Phạm vi phơi nhiễm"
+msgstr "Exposure scope"
+
+#, python-format
+msgid ""
+"Phạm vi: <span class=\"num\">%(hops)s</span> chặng · <span "
+"class=\"num\">%(gaps)s</span> khoảng trống · <span "
+"class=\"num\">%(sessions)s</span> buổi bị ảnh hưởng"
+msgstr ""
+"Scope: <span class=\"num\">%(hops)s</span> hops · <span "
+"class=\"num\">%(gaps)s</span> gaps · <span class=\"num\">%(sessions)s</span> "
+"affected sessions"
+
+msgid ""
+"Đọc một dòng là đủ ra quyết định giữ hàng. Chi tiết từng chặng ở dưới; "
+"khoảng trống nào cũng phải có chủ."
+msgstr ""
+"One line is enough to decide on a hold. The detail of each hop is below. "
+"Each gap must have an owner."
+
+msgid "Đặt lệnh giữ theo phạm vi này"
+msgstr "Place a hold order for this scope"
+
+msgid "Về hồ sơ vụ việc"
+msgstr "Back to the case record"
+
+msgid "Truy xuôi từ lô nghi ngờ"
+msgstr "Forward trace from the suspect lots"
+
+msgid "Từ lô nghi ngờ ra nhóm ăn"
+msgstr "From the suspect lots to the diner group"
+
+msgid "Truy ngược buổi chung"
+msgstr "Backward trace of the common sessions"
+
+#, python-format
+msgid ""
+"Từ buổi chung về nguồn (<span class=\"num\">%(gaps)s</span> khoảng trống)"
+msgstr ""
+"From the common sessions to the source (<span class=\"num\">%(gaps)s</span> "
+"gaps)"
+
+msgid "Buổi chung:"
+msgstr "Common sessions:"
+
+msgid "Chuyển trạng thái"
+msgstr "Change state"
+
+msgid ""
+"Mỗi bước chuyển đều kiểm tra điều kiện + ghi nhật ký. Thiếu minh chứng thì "
+"bị chặn — đó là chủ ý."
+msgstr ""
+"Each move checks its conditions and writes the audit log. Missing evidence "
+"blocks the move, by design."
+
+msgid "đủ điều kiện."
+msgstr "conditions met."
+
+msgid "còn thiếu"
+msgstr "still missing"
+
+msgid "Minh chứng kèm theo"
+msgstr "Attached evidence"
+
+msgid "+ Thêm dòng hàng"
+msgstr "+ Add an item row"
+
+#, python-format
+msgid "Dòng hàng %(number)s"
+msgstr "Item row %(number)s"
+
+msgid "Mẻ mới"
+msgstr "New batch"
+
+msgid "Vận hành · một chạm mỗi lô"
+msgstr "Operations · one tap for each lot"
+
+msgid "Nguyên liệu → lô → mẻ nấu. Lô hôm nay đã chọn sẵn — chỉ chạm để bỏ bớt."
+msgstr ""
+"Ingredient → lot → cooking batch. Today's lots are already selected. Tap "
+"only to remove one."
+
+msgid "Mẻ nấu"
+msgstr "Cooking batch"
+
+msgid "Lô của 3 ngày gần nhất. Lô hôm nay đã chọn sẵn, bỏ chọn lô không dùng."
+msgstr ""
+"Lots of the last 3 days. Today's lots are already selected. Clear the lots "
+"that were not used."
+
+msgid "Lưu mẻ"
+msgstr "Save batch"
+
+msgid "Vận hành · kiểm thực bước 2"
+msgstr "Operations · food check step 2"
+
+msgid "+ Mẻ mới"
+msgstr "+ New batch"
+
+msgid "Mẻ gần đây"
+msgstr "Recent batches"
+
+msgid "Bếp"
+msgstr "Kitchen"
+
+msgid "Bắt đầu"
+msgstr "Start"
+
+msgid "Nguồn gốc"
+msgstr "Provenance"
+
+msgid "Tại lúc nấu"
+msgstr "At cooking time"
+
+msgid "Không có kết quả phù hợp."
+msgstr "No result matches."
+
+msgid "Chưa có mẻ nào."
+msgstr "No batch yet."
+
+msgid "Ghi mẻ đầu tiên"
+msgstr "Record the first batch"
+
+msgid "Ngoại lệ · xử lý"
+msgstr "Exception · handling"
+
+msgid "Vì sao là ngoại lệ"
+msgstr "Why this is an exception"
+
+msgid "Xử lý"
+msgstr "Handle"
+
+msgid "Ngoại lệ — KitchenTrace"
+msgstr "Exceptions — KitchenTrace"
+
+msgid "Truy vết · khoảng trống hồ sơ"
+msgstr "Trace · record gaps"
+
+msgid "Ngoại lệ cần xử lý"
+msgstr "Exceptions to handle"
+
+msgid ""
+"Có gì sai → hồ sơ nào → vì sao quan trọng → ai xử lý → việc tiếp theo. Chạm "
+"vào từng dòng để mở hồ sơ và xử lý."
+msgstr ""
+"What is wrong → which record → why it matters → who handles it → next step. "
+"Tap a line to open the record and handle it."
+
+#, python-format
+msgid "Lô thiếu mã (%(missing_lots)s)"
+msgstr "Lots without code (%(missing_lots)s)"
+
+msgid ""
+"Nguyên liệu không có mã lô của nhà cung cấp — hệ thống đã gắn mã nội bộ để "
+"vẫn truy được, nhưng quan hệ này chỉ ở mức proxy. Mở từng lô để kiểm tra "
+"chuỗi của nó."
+msgstr ""
+"The ingredient has no supplier lot code. The system added an internal code "
+"so it can still be traced, but the link is at proxy level only. Open each "
+"lot to review its chain."
+
+msgid "nhập mã lô"
+msgstr "enter lot code"
+
+msgid "Không có."
+msgstr "None."
+
+#, python-format
+msgid "Mẫu chưa liên kết (%(unlinked_samples)s)"
+msgstr "Unlinked samples (%(unlinked_samples)s)"
+
+msgid ""
+"Hũ lưu mẫu không gắn được với mẻ nấu hoặc buổi ăn — khi thu giữ sẽ không quy "
+"được về món. Mở từng mẫu để gắn mẻ và buổi ăn."
+msgstr ""
+"The sample jar is not linked to a cooking batch or a meal session, so it "
+"cannot be traced to a dish when collected. Open each sample to link a batch "
+"and a session."
+
+#, python-format
+msgid "Mẫu <span class=\"num\">%(pk)s</span> món %(meal)s"
+msgstr "Sample <span class=\"num\">%(pk)s</span> of dish %(meal)s"
+
+#, python-format
+msgid "ô %(storage_slot)s"
+msgstr "slot %(storage_slot)s"
+
+msgid "gắn mẻ và buổi"
+msgstr "link batch and session"
+
+#, python-format
+msgid "Xung đột số lượng (%(conflicts)s)"
+msgstr "Quantity conflicts (%(conflicts)s)"
+
+msgid ""
+"Hai nguồn ghi khác nhau — cả hai con số đều được giữ, vụ việc liên quan "
+"không được đóng khi còn xung đột chưa giải quyết. Đối chiếu với phiếu tiếp "
+"nhận."
+msgstr ""
+"Two sources differ. Both numbers are kept and a related case cannot close "
+"while a conflict is open. Compare with the delivery note."
+
+msgid "Dòng"
+msgstr "Line"
+
+msgid "chốt số lượng"
+msgstr "settle quantity"
+
+#, python-format
+msgid "Trùng phiếu (%(dupes)s)"
+msgstr "Duplicate notes (%(dupes)s)"
+
+msgid ""
+"Cùng nhà cung cấp, cùng ngày, mặt hàng trùng lặp — đã đánh dấu, cần xác nhận "
+"gộp hay giữ cả hai."
+msgstr ""
+"Same supplier, same day, repeated items. Marked, and a decision is needed to "
+"merge or keep both."
+
+msgid "xử lý"
+msgstr "handle"
+
+#, python-format
+msgid "Lệch headcount (%(mismatches)s)"
+msgstr "Headcount mismatch (%(mismatches)s)"
+
+msgid ""
+"Số suất thực tế lệch khỏi danh sách quá ngưỡng — quy mô nhóm phơi nhiễm chỉ "
+"là ước lượng. Mở buổi ăn để đối chiếu."
+msgstr ""
+"The actual portions differ from the roster beyond the limit, so the size of "
+"the exposed group is only an estimate. Open the meal session to compare."
+
+#, python-format
+msgid ""
+"thực <span class=\"num\">%(headcount)s</span> / danh sách <span "
+"class=\"num\">%(roster_count)s</span>"
+msgstr ""
+"actual <span class=\"num\">%(headcount)s</span> / roster <span "
+"class=\"num\">%(roster_count)s</span>"
+
+msgid "chỉnh sĩ số"
+msgstr "adjust headcount"
+
+#, python-format
+msgid "Nhập trễ (%(late)s)"
+msgstr "Late entry (%(late)s)"
+
+msgid ""
+"Ghi bù sau ca — nguồn gốc tối đa PROBABLE, không bao giờ CONFIRMED. Nhập trễ "
+"là một sự thật của hồ sơ nên không có thao tác xử lý."
+msgstr ""
+"Recorded after the shift. The provenance is PROBABLE at most and never "
+"CONFIRMED. A late entry is a fact of the record, so there is no handling "
+"action."
+
+#, python-format
+msgid "Món chưa có mẻ (%(nobatch_meals)s)"
+msgstr "Dishes without batch (%(nobatch_meals)s)"
+
+msgid ""
+"Món ăn không gắn mẻ nấu nào — truy ngược sẽ dừng ở khoảng trống. Gắn mẻ đã "
+"có hoặc ghi mẻ mới rồi gắn vào món."
+msgstr ""
+"The dish has no cooking batch, so a backward trace will stop at a gap. Link "
+"an existing batch, or record a new batch and link it to the dish."
+
+msgid "gắn mẻ"
+msgstr "link batch"
+
+msgid "ghi mẻ"
+msgstr "record batch"
+
+msgid "Vận hành · kiểm thực bước 1"
+msgstr "Operations · food check step 1"
+
+msgid "+ Phiếu giao"
+msgstr "+ Delivery note"
+
+msgid "Phiếu giao gần đây"
+msgstr "Recent delivery notes"
+
+msgid "Ngày giờ"
+msgstr "Date and time"
+
+msgid "Hóa đơn"
+msgstr "Invoice"
+
+msgid "Trùng phiếu — cần xác nhận"
+msgstr "Duplicate note, needs confirmation"
+
+msgid "Chưa có phiếu giao nào hôm nay."
+msgstr "No delivery note today."
+
+msgid "Nhập phiếu đầu tiên"
+msgstr "Enter the first note"
+
+msgid "Phiếu tiếp nhận mới"
+msgstr "New delivery note"
+
+msgid ""
+"Một trang, dưới 3 phút. Hàng tươi không mã lô vẫn nhận — hệ thống tự gắn mã "
+"nội bộ."
+msgstr ""
+"One page, under 3 minutes. Fresh goods without a lot code are still "
+"received, and the system adds an internal code."
+
+msgid "Lưu phiếu"
+msgstr "Save note"
+
+msgid "Mẫu lưu mới"
+msgstr "New retained sample"
+
+msgid "Vận hành · gắn ngay lúc chia suất"
+msgstr "Operations · link at the time of portioning"
+
+msgid "Gắn mẻ + buổi ngay — mẫu thiếu liên kết sẽ vào ngoại lệ."
+msgstr ""
+"Link the batch and session now. A sample with a missing link becomes an "
+"exception."
+
+msgid "Hũ mẫu"
+msgstr "Sample jar"
+
+msgid "Vận hành · mẫu gắn mẻ + buổi"
+msgstr "Operations · samples linked to batch and session"
+
+msgid "+ Mẫu mới"
+msgstr "+ New sample"
+
+msgid ""
+"Hũ mẫu phải gắn được với mẻ nấu và buổi ăn — không thì khi thu giữ sẽ vô "
+"dụng."
+msgstr ""
+"A sample jar must link to a cooking batch and a meal session. Otherwise it "
+"is useless when collected."
+
+msgid "Hũ mẫu đang lưu"
+msgstr "Sample jars in storage"
+
+msgid "Ô tủ"
+msgstr "Cabinet slot"
+
+msgid "mẻ?"
+msgstr "batch?"
+
+msgid "Chưa gắn mẻ"
+msgstr "No batch linked"
+
+msgid "Chưa gắn buổi"
+msgstr "No session linked"
+
+msgid "Chưa có mẫu nào."
+msgstr "No sample yet."
+
+msgid "Lưu mẫu đầu tiên"
+msgstr "Save the first sample"
+
+msgid "Buổi ăn mới"
+msgstr "New meal session"
+
+msgid "Vận hành · mẻ → món → buổi → nhóm"
+msgstr "Operations · batch → dish → session → group"
+
+msgid "Buổi phục vụ"
+msgstr "Serving session"
+
+msgid "chưa có mẻ"
+msgstr "no batch yet"
+
+msgid "Không có món ăn nào trong ngày này."
+msgstr "No meal on this day."
+
+msgid "Lưu buổi"
+msgstr "Save session"
+
+msgid "Vận hành · kiểm thực bước 3"
+msgstr "Operations · food check step 3"
+
+msgid "+ Buổi mới"
+msgstr "+ New session"
+
+msgid "Buổi theo ngày"
+msgstr "Sessions by day"
+
+msgid "buổi"
+msgstr "sessions"
+
+msgid "Buổi phục vụ gần đây"
+msgstr "Recent serving sessions"
+
+msgid "Điểm"
+msgstr "Site"
+
+msgid "Ngày · ca"
+msgstr "Date · shift"
+
+msgid "Số suất"
+msgstr "Portions"
+
+msgid "Đối chiếu"
+msgstr "Reconciliation"
+
+msgid "Lệch danh sách"
+msgstr "Differs from roster"
+
+msgid "Khớp"
+msgstr "Matches"
+
+msgid "Chưa có buổi ăn nào."
+msgstr "No meal session yet."
+
+msgid "Tạo buổi đầu tiên"
+msgstr "Create the first session"
+
+msgid "Nhóm ăn"
+msgstr "Diner group"
+
+msgid "Khoảng trống"
+msgstr "Gap"
+
+msgid "Chưa có mắt xích nào."
+msgstr "No link yet."
+
+msgid "Truy vết sẽ hiện từng chặng kèm nguồn gốc ngay khi có dữ liệu."
+msgstr "The trace shows each hop with its provenance as soon as data exists."
+
+msgid "Truy ngược"
+msgstr "Backward trace"
+
+#, python-format
+msgid "Buổi %(session)s ăn món từ đâu?"
+msgstr "Where did the dishes of session %(session)s come from?"
+
+#, python-format
+msgid "Món %(name)s nấu từ lô nào?"
+msgstr "Which lots was the dish %(name)s cooked from?"
+
+msgid "Truy ngược · backward trace"
+msgstr "Backward trace"
+
+msgid ""
+"Đi từ bàn ăn ngược về lô hàng và nhà cung cấp. Mắt xích đứt hiện rõ, không "
+"bị bỏ qua."
+msgstr ""
+"Go from the table back to the lots and the suppliers. A broken link shows "
+"plainly and is never skipped."
+
+msgid "Chuỗi liên kết ngược"
+msgstr "Backward chain of links"
+
+msgid "Truy vết · chế độ khám phá"
+msgstr "Trace · explore mode"
+
+msgid "Chế độ tập trung"
+msgstr "Focus mode"
+
+msgid ""
+"Chạm một nút để thấy cả dòng chảy của nó — phía trước, phía sau, và đúng chỗ "
+"dữ liệu đứt."
+msgstr ""
+"Tap a node to see its whole flow: ahead, behind, and the exact place where "
+"data breaks."
+
+msgid ""
+"Dùng phím Tab để vào sơ đồ, phím mũi tên để đi giữa các nút, phím Enter để "
+"chọn một nút."
+msgstr "Press Tab to enter the drawing, the arrow keys to move between nodes, and Enter to select a node."
+
+msgid "Chọn điểm bắt đầu"
+msgstr "Choose a starting point"
+
+msgid "Bắt đầu từ"
+msgstr "Start from"
+
+msgid "— Lô —"
+msgstr "— Lot —"
+
+msgid "— Buổi —"
+msgstr "— Session —"
+
+msgid "— Món —"
+msgstr "— Dish —"
+
+msgid "khoảng trống"
+msgstr "gaps"
+
+msgid "hướng"
+msgstr "direction"
+
+msgid "Sơ đồ dòng thực phẩm"
+msgstr "Food flow diagram"
+
+msgid "Chi tiết nút"
+msgstr "Node detail"
+
+msgid "Chi tiết"
+msgstr "Detail"
+
+msgid "Chạm một nút trên sơ đồ để xem nguồn gốc, căn cứ và minh chứng của nó."
+msgstr "Tap a node in the diagram to see its provenance, basis, and evidence."
+
+msgid "Chú giải đường nối"
+msgstr "Legend of the links"
+
+msgid "đã xác minh"
+msgstr "verified"
+
+msgid "có thể"
+msgstr "probable"
+
+msgid "chưa chắc"
+msgstr "uncertain"
+
+msgid "đứt / thiếu"
+msgstr "broken or missing"
+
+msgid "mâu thuẫn"
+msgstr "conflicting"
+
+msgid "cũ"
+msgstr "outdated"
+
+msgid "Xem cùng các dòng này dưới dạng bảng"
+msgstr "Show the same rows as a table"
+
+msgid "Dạng bảng"
+msgstr "Table view"
+
+msgid "Các chặng của sơ đồ"
+msgstr "The hops of the drawing"
+
+msgid "Tên"
+msgstr "Name"
+
+#, python-format
+msgid "Truy xuôi — %(code)s"
+msgstr "Forward trace — %(code)s"
+
+#, python-format
+msgid "Lô %(code)s đi về đâu?"
+msgstr "Where did lot %(code)s go?"
+
+msgid "Truy xuôi · forward trace"
+msgstr "Forward trace"
+
+msgid "mã NCC"
+msgstr "supplier code"
+
+msgid "mã nội bộ"
+msgstr "internal code"
+
+msgid "vẫn truy được, nhưng dựa trên mã nội bộ thay vì mã của nhà cung cấp"
+msgstr ""
+"it can still be traced, but it relies on the internal code in place of the "
+"supplier code"
+
+msgid "Chuỗi liên kết xuôi"
+msgstr "Forward chain of links"
+
+msgid "Mở ngoại lệ liên quan"
+msgstr "Open the related exceptions"

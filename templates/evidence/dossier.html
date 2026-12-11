@@ -1,32 +1,36 @@
-{% extends "base.html" %}{% block title %}Hồ sơ — {{ inc.title }}{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Hồ sơ sự cố · {{ inc.get_state_display }}</p><h1>{{ inc.title }}</h1></div><div class="spacer"></div><a class="btn btn-ghost" href="?format=csv">Tải CSV trace</a></div>
-<p class="statusline">Tái tạo từ trạng thái hiện tại — chạy lại lúc nào cũng ra đúng nội dung này. Mục thiếu ghi rõ, không bịa.</p>
-<section class="block" aria-label="Phạm vi"><h2>2. Phạm vi</h2>
-<p><span class="num">{{ hops|length }}</span> chặng · chưa giải quyết: <span class="num">{{ unresolved|length }}</span> · buổi bị ảnh hưởng: <span class="num">{{ sessions|length }}</span></p>
-{% if sessions %}<p class="help">Buổi ảnh hưởng: {{ sessions|join:", " }}</p>{% endif %}
-{% if hold_states %}<p class="help">Lệnh giữ: {% for k,v in hold_states.items %}{{ k }} × <span class="num">{{ v }}</span>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
-</section>
-<section class="block" aria-label="Tóm tắt"><h2>1. Tóm tắt</h2>
-<p><span class="num">{{ inc.case_count }} ca</span> · lô nghi ngờ: <strong>{% for l in suspect_lots %}{{ l.code }}{% if not forloop.last %}, {% endif %}{% empty %}THIẾU (MISSING){% endfor %}</strong> · món chung: <strong>{% for m in common_meals %}{{ m.name }}{% if not forloop.last %}, {% endif %}{% empty %}{{ inc.common_meals_note|default:"THIẾU (MISSING)" }}{% endfor %}</strong> · buổi chung: <strong>{% for s in common_sessions %}{{ s }}{% if not forloop.last %}, {% endif %}{% empty %}THIẾU (MISSING){% endfor %}</strong> · mẫu: <strong>{{ inc.sample_status|default:"THIẾU (MISSING)" }}</strong> · nguyên nhân: <strong>{{ inc.cause|default:"THIẾU (MISSING)" }}</strong></p></section>
+{% extends "base.html" %}{% block title %}{% blocktranslate with title=inc.title trimmed %}Hồ sơ — {{ title }}{% endblocktranslate %}{% endblock %}{% block content %}
+{% blocktranslate with get_state_display=inc.get_state_display trimmed asvar eyebrow_text %}Hồ sơ sự cố · {{ get_state_display }}{% endblocktranslate %}
+{% page_header eyebrow=eyebrow_text title=inc.title %}<a class="btn btn-ghost" href="?format=csv">{% translate "Tải CSV trace" %}</a>{% endpage_header %}
+<p class="statusline">{% translate "Tái tạo từ trạng thái hiện tại — chạy lại lúc nào cũng ra đúng nội dung này. Mục thiếu ghi rõ, không bịa." %}</p>
+<p class="statusline">{% translate "Mã băm nội dung (SHA-256):" %} <code class="num" data-digest>{{ dossier.digest }}</code></p>
 
-<section class="block" aria-label="Truy vết"><h2>3. Truy vết xuôi/ngược</h2>
+<section class="block" aria-labelledby="sec-summary"><h2 id="sec-summary">{% translate "1. Tóm tắt" %}</h2>
+<p><span class="num">{% blocktranslate count counter=inc.case_count trimmed %}{{ counter }} ca{% plural %}{{ counter }} ca{% endblocktranslate %}</span> · {% translate "lô nghi ngờ:" %} <strong>{% for l in suspect_lots %}{{ l.code }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "THIẾU (MISSING)" %}{% endfor %}</strong> · {% translate "món chung:" %} <strong>{% for m in common_meals %}{{ m.name }}{% if not forloop.last %}, {% endif %}{% empty %}{{ inc.common_meals_note|default:_("THIẾU (MISSING)") }}{% endfor %}</strong> · {% translate "buổi chung:" %} <strong>{% for s in common_sessions %}{{ s }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "THIẾU (MISSING)" %}{% endfor %}</strong> · {% translate "mẫu:" %} <strong>{{ inc.sample_status|default:_("THIẾU (MISSING)") }}</strong> · {% translate "nguyên nhân:" %} <strong>{{ inc.cause|default:_("THIẾU (MISSING)") }}</strong></p></section>
+
+<section class="block" aria-labelledby="sec-scope"><h2 id="sec-scope">{% translate "2. Phạm vi" %}</h2>
+<p><span class="num">{{ hops|length }}</span> {% translate "chặng" %} · {% translate "chưa giải quyết:" %} <span class="num">{{ unresolved|length }}</span> · {% translate "buổi bị ảnh hưởng:" %} <span class="num">{{ sessions|length }}</span></p>
+{% if sessions %}<p class="help">{% blocktranslate with sessions=sessions|join:", " trimmed %}Buổi ảnh hưởng: {{ sessions }}{% endblocktranslate %}</p>{% else %}<p class="help">{% translate "Chưa có buổi ăn nào bị ảnh hưởng trong phạm vi." %}</p>{% endif %}
+{% if hold_states %}<p class="help">{% translate "Lệnh giữ:" %} {% for k,v in hold_states.items %}{{ k }} × <span class="num">{{ v }}</span>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+</section>
+
+<section class="block" aria-labelledby="sec-trace"><h2 id="sec-trace">{% translate "3. Truy vết xuôi/ngược" %}</h2>
 {% include "trace/_lineage.html" with hops=hops %}</section>
 
-<section class="block" aria-label="Mục chưa giải quyết"><h2>4. Mục chưa giải quyết</h2>
-<ul>{% load kitchen %}{% for h in unresolved %}<li>{{ h.node.2 }} <span class="st st-{{ h.provenance }}">{{ h.provenance|prov }}</span></li>{% empty %}<li>Không có.</li>{% endfor %}</ul></section>
+<section class="block" aria-labelledby="sec-open"><h2 id="sec-open">{% translate "4. Chưa giải quyết" %}</h2>
+<ul>{% load kitchen %}{% for h in unresolved %}<li>{{ h.label }} {% status_chip h.provenance %}</li>{% empty %}<li>{% translate "Không có mục nào chưa giải quyết." %}</li>{% endfor %}</ul></section>
 
-<section class="block" aria-label="Minh chứng"><h2>5. Minh chứng</h2>
-<ul>{% for e in evidence %}<li><strong>{{ e.kind }}</strong> · {{ e.note }}{% if e.file %} (<a href="{{ e.file.url }}">tệp đính kèm</a>){% endif %} <span class="st st-{{ e.provenance }}">{{ e.provenance }}</span></li>{% empty %}<li>THIẾU (MISSING)</li>{% endfor %}</ul></section>
+<section class="block" aria-labelledby="sec-evidence"><h2 id="sec-evidence">{% translate "5. Minh chứng" %}</h2>
+<ul>{% for e in evidence %}<li><strong>{{ e.kind }}</strong> · {{ e.note }}{% if e.file %} (<a href="{% url 'evidence_file' e.pk %}">{{ e.file_name|default:_("tệp đính kèm") }}</a>){% endif %} {% status_chip e.provenance %}</li>{% empty %}<li>{% translate "Chưa có minh chứng nào gắn với sự cố (THIẾU, MISSING)." %}</li>{% endfor %}</ul></section>
 
-<section class="block" aria-label="Giữ hàng"><h2>6. Hành động giữ hàng</h2>
-<ul>{% for h in holds %}<li>{{ h }} — {{ h.get_state_display }}{% if h.evidence_note %} ({{ h.evidence_note }}){% endif %}</li>{% empty %}<li>THIẾU (MISSING)</li>{% endfor %}</ul></section>
+<section class="block" aria-labelledby="sec-actions"><h2 id="sec-actions">{% translate "6. Hành động giữ hàng" %}</h2>
+<ul>{% for h in holds %}<li>{{ h }} — {{ h.get_state_display }}{% if h.evidence_note %} ({{ h.evidence_note }}){% endif %}{% if h.evidence_file %} (<a href="{% url 'hold_file' inc.pk h.pk %}">{% translate "ảnh minh chứng" %}</a>){% endif %}</li>{% empty %}<li>{% translate "Chưa có lệnh giữ nào." %}</li>{% endfor %}</ul></section>
 
-<section class="block" aria-label="Thông báo"><h2>7. Thông báo</h2>
-<ul>{% for n in notifs %}<li><strong>{{ n.audience }}</strong> · {{ n.subject }} · {{ n.sent_at|date:"d/m H:i" }}{% if n.simulated_external %} · <em>SIMULATED</em>{% endif %}</li>{% empty %}<li>THIẾU (MISSING)</li>{% endfor %}</ul></section>
+<section class="block" aria-labelledby="sec-notify"><h2 id="sec-notify">{% translate "7. Thông báo" %}</h2>
+<ul>{% for n in notifs %}<li><strong>{{ n.audience }}</strong> · {{ n.subject }} · {{ n.sent_at|date:"d/m H:i" }}{% if n.simulated_external %} · <em>SIMULATED</em>{% endif %}</li>{% empty %}<li>{% translate "Chưa có thông báo nào." %}</li>{% endfor %}</ul></section>
 
-<section class="block" aria-label="Dòng thời gian"><h2>8. Dòng thời gian</h2>
-<ul class="timeline">{% for a in audit %}<li><time>{{ a.timestamp|date:"d/m H:i" }}</time>{{ a.action }} — {{ a.detail|truncatechars:100 }}</li>{% endfor %}</ul></section>
+<section class="block" aria-labelledby="sec-timeline"><h2 id="sec-timeline">{% translate "8. Dòng thời gian" %}</h2>
+<ul class="timeline">{% for a in audit %}<li><time>{{ a.timestamp|date:"d/m H:i" }}</time>{{ a.action }} — {{ a.detail|truncatechars:100 }}</li>{% empty %}<li>{% translate "Chưa có mục nào trong nhật ký của sự cố." %}</li>{% endfor %}</ul></section>
 
-<section class="block" aria-label="Giải quyết"><h2>9. Giải quyết</h2>
-<p>Nguyên nhân: <strong>{{ inc.cause|default:"THIẾU (MISSING)" }}</strong> · khắc phục: <strong>{{ inc.corrective_list|default:"THIẾU (MISSING)" }}</strong></p></section>
+<section class="block" aria-labelledby="sec-resolution"><h2 id="sec-resolution">{% translate "9. Giải quyết" %}</h2>
+<p>{% translate "Nguyên nhân:" %} <strong>{{ inc.cause|default:_("THIẾU (MISSING)") }}</strong> · {% translate "khắc phục:" %} <strong>{{ inc.corrective_list|default:_("THIẾU (MISSING)") }}</strong></p></section>
 {% endblock %}

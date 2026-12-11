@@ -1,0 +1,19 @@
+{% load static %}{% get_current_language as LANGUAGE_CODE %}<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% translate "Lỗi hệ thống" %} — KitchenTrace Respond</title>
+<link rel="icon" type="image/svg+xml" href="{% static 'img/favicon.svg' %}">
+<link rel="stylesheet" href="{% static 'css/tokens.css' %}">
+<link rel="stylesheet" href="{% static 'css/base.css' %}">
+<link rel="stylesheet" href="{% static 'css/components.css' %}">
+</head>
+<body>
+<main id="main" class="narrow">
+<p class="eyebrow">500</p>
+<h1>{% translate "Lỗi hệ thống" %}</h1>
+<div class="empty"><p>{% translate "Hệ thống gặp lỗi và chưa xử lý được yêu cầu này." %}</p><p class="help">{% translate "Hãy thử lại sau ít phút. Nếu lỗi còn lặp lại, báo cho quản trị tổ chức." %}</p><p><a class="btn" href="/">{% translate "Về tổng quan" %}</a></p></div>
+</main>
+</body>
+</html>

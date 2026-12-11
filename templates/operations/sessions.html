@@ -1,20 +1,24 @@
-{% extends "base.html" %}{% block title %}Buổi ăn{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Vận hành · kiểm thực bước 3</p><h1>Buổi ăn</h1></div><div class="spacer"></div>{% if can.SESSION_CREATE %}<a class="btn-big" href="{% url 'session_new' %}">+ Buổi mới</a>{% endif %}</div>
+{% extends "base.html" %}{% block title %}{% translate "Buổi ăn" %}{% endblock %}{% block content %}
+{% page_header eyebrow=_("Vận hành · kiểm thực bước 3") title=_("Buổi ăn") %}{% if can.SESSION_CREATE %}<a class="btn-big" href="{% url 'session_new' %}">{% translate "+ Buổi mới" %}</a>{% endif %}{% endpage_header %}
+{% include "components/list_filter.html" %}
 {% if sessions %}
 {% regroup sessions by date as daylist %}
-<div class="daystrip" aria-label="Buổi theo ngày">
-{% for d in daylist %}<span class="day{% if d.list|length > 3 %} flag{% endif %}"><b>{{ d.grouper|date:"d/m" }}</b> · <span class="num">{{ d.list|length }}</span> buổi</span>{% endfor %}
+<div class="daystrip" aria-label="{% translate "Buổi theo ngày" %}">
+{% for d in daylist %}<span class="day{% if d.list|length > 3 %} flag{% endif %}"><b>{{ d.grouper|date:"d/m" }}</b> · <span class="num">{{ d.list|length }}</span> {% translate "buổi" %}</span>{% endfor %}
 </div>
-<table class="resp"><caption>Buổi phục vụ gần đây</caption>
-<thead><tr><th>Điểm</th><th>Ngày · ca</th><th>Số suất</th><th>Đối chiếu</th></tr></thead>
+<table class="resp" tabindex="0"><caption>{% translate "Buổi phục vụ gần đây" %}</caption>
+<thead><tr><th>{% translate "Điểm" %}</th><th>{% translate "Ngày · ca" %}</th><th>{% translate "Số suất" %}</th><th>{% translate "Đối chiếu" %}</th></tr></thead>
 <tbody>{% for s in sessions %}<tr>
 <td class="primary">{{ s.location }}</td>
 <td class="meta num">{{ s.date|date:"d/m" }} · {{ s.slot }}</td>
 <td class="n">{{ s.headcount }}</td>
-<td>{% if s.headcount_mismatch %}<span class="st st-UNCERTAIN">Lệch danh sách</span>{% else %}Khớp{% endif %}</td>
+<td>{% if s.headcount_mismatch %}{% status_chip "UNCERTAIN" label=_("Lệch danh sách") %}{% else %}{% translate "Khớp" %}{% endif %}</td>
 </tr>{% endfor %}</tbody></table>
+{% elif filtered %}
+<div class="empty"><p><strong>{% translate "Không có kết quả phù hợp." %}</strong></p></div>
 {% else %}
-<div class="empty"><p><strong>Chưa có buổi ăn nào.</strong></p>{% if can.SESSION_CREATE %}<p><a class="btn-big" href="{% url 'session_new' %}">Tạo buổi đầu tiên</a></p>{% endif %}</div>
+{% if can.SESSION_CREATE %}{% url 'session_new' as empty_url %}{% endif %}
+{% include "components/empty_state.html" with title=_("Chưa có buổi ăn nào.") action_url=empty_url action_label=_("Tạo buổi đầu tiên") %}
 {% endif %}
-{% include "components/pager.html" %}
+{% include "components/pagination.html" %}
 {% endblock %}

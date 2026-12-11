@@ -1,0 +1,27 @@
+<!-- Written by `manage.py export_diagrams`. Do not edit by hand. -->
+
+```mermaid
+stateDiagram-v2
+    [*] --> CONFIRMED
+    [*] --> PROBABLE
+    [*] --> UNCERTAIN
+    [*] --> MISSING
+    [*] --> CONFLICTING
+    MISSING --> CONFIRMED
+    MISSING --> PROBABLE
+    MISSING --> CONFLICTING
+    PROBABLE --> CONFIRMED
+    PROBABLE --> UNCERTAIN
+    PROBABLE --> CONFLICTING
+    PROBABLE --> OUTDATED
+    UNCERTAIN --> CONFIRMED
+    UNCERTAIN --> PROBABLE
+    UNCERTAIN --> CONFLICTING
+    UNCERTAIN --> OUTDATED
+    CONFIRMED --> CONFLICTING
+    CONFIRMED --> OUTDATED
+    CONFLICTING --> CONFIRMED
+    CONFLICTING --> PROBABLE
+    CONFLICTING --> OUTDATED
+    OUTDATED --> [*]
+```

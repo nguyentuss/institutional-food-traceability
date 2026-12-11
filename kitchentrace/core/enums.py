@@ -1,5 +1,7 @@
 """State and kind enums. Each value is stored in the database and each label is shown to users."""
 
+from typing import ClassVar
+
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
@@ -40,6 +42,8 @@ class IncidentState(models.TextChoices):
     DOCUMENTED = "DOCUMENTED", _("Hồ sơ")
     FALSE_ALARM = "FALSE_ALARM", _("Báo động giả")
 
+    ACTIVE: ClassVar[frozenset["IncidentState"]]  # set after the class body
+
 
 class HoldState(models.TextChoices):
     PENDING = "PENDING", _("Chờ giao")
@@ -47,6 +51,8 @@ class HoldState(models.TextChoices):
     CONFIRMED = "CONFIRMED", _("Đã xác nhận")
     ESCALATED = "ESCALATED", _("Leo thang")
     RESOLVED = "RESOLVED", _("Đã gỡ")
+
+    OPEN: ClassVar[frozenset["HoldState"]]  # set after the class body
 
 
 class Audience(models.TextChoices):

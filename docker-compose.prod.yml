@@ -1,0 +1,46 @@
+# Production stack. Set each variable in `.env`. A TLS proxy is outside this file.
+x-app: &app
+  build: .
+  image: ${KT_IMAGE:-kitchentrace:local}
+  env_file: [.env]
+  environment:
+    DJANGO_SETTINGS_MODULE: kitchentrace.settings.prod
+    DATABASE_URL: postgres://${POSTGRES_USER:-kitchentrace}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-kitchentrace}
+    KT_PRIVATE_MEDIA_ROOT: /var/lib/kitchentrace/media
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-kitchentrace}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-kitchentrace}
+    volumes: ["db-data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kitchentrace}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+  migrate:
+    <<: *app
+    command: python manage.py migrate
+    depends_on:
+      db: {condition: service_healthy}
+    restart: "no"
+  web:
+    <<: *app
+    ports: ["8000:8000"]
+    volumes: ["media:/var/lib/kitchentrace/media"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    restart: unless-stopped
+  scheduler:
+    <<: *app
+    command: sh -c "while true; do python manage.py escalate_overdue_holds; sleep 300; done"
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    restart: unless-stopped
+
+volumes:
+  db-data:
+  media:

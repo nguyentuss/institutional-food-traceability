@@ -7,7 +7,7 @@ from kitchentrace.core.views import PolicyRequiredMixin
 from kitchentrace.operations.models import Delivery
 from tests.views.routes import ROUTES
 
-OUTSIDE_THE_TABLE = {"login", "logout"}
+OUTSIDE_THE_TABLE = {"login", "logout", "set_language"}
 READABLE = [r for r in ROUTES if not r.post_only]
 REFUSED_POSTS = [
     (r, role)
@@ -51,11 +51,12 @@ def test_post_refused(route, role, member, client_for, route_objects):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("route", ROUTES, ids=_id)
+@pytest.mark.parametrize("route", [r for r in ROUTES if not r.self_service], ids=_id)
 def test_readonly_role_cannot_post(route, member, client_for, route_objects, org):
+    before = Delivery.objects.filter(org=org).count()
     response = client_for(member(Role.AUTHORITY_READONLY)).post(route.url(route_objects), {})
     assert response.status_code == 403
-    assert not Delivery.objects.filter(org=org).exists()
+    assert Delivery.objects.filter(org=org).count() == before
 
 
 @pytest.mark.django_db

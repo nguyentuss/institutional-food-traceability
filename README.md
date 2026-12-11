@@ -3,7 +3,7 @@
 KitchenTrace Respond is a web application for one institutional kitchen in Vietnam.
 It records which lots went into which meals and sessions, and it helps the kitchen to trace, hold, notify, and report after a suspected food safety event.
 
-Screenshot: planned in PR-14, which replaces this line.
+![The home page of KitchenTrace Respond](docs/assets/home.png)
 
 ## Quick start
 
@@ -17,6 +17,14 @@ Run each command from the repo root.
 
 If you have not installed the packages, run `uv sync` first.
 To run the tests, use `uv run pytest`.
+
+## First user of a new server
+
+A new database has no user.
+Run `uv run python manage.py create_org_admin --org "Name" --username name` to create an organization and its first `ORG_ADMIN` user.
+The command prints a temporary password one time, and the user must change it at the first login.
+A user of the role `ORG_ADMIN` must set up a one-time code before the first page.
+The variable `KT_OTP_REQUIRED_ROLES` lists the roles that need it, and `KT_SESSION_IDLE_SECONDS` sets the idle limit.
 
 ## Demo script
 
@@ -55,6 +63,13 @@ The password is in `kitchentrace/operations/management/commands/seed_demo.py`.
 - [Actors and use cases](docs/product/actors-and-use-cases.md)
 - [User journeys](docs/product/user-journeys.md)
 - [Requirements](docs/product/requirements.md)
+- [Architecture overview](docs/architecture/overview.md)
+- [Domain model](docs/architecture/domain-model.md)
+- [Lineage](docs/architecture/lineage.md)
+- [Workflows](docs/architecture/workflows.md)
+- [Deployment](docs/architecture/deployment.md)
+- [Authentication and roles](docs/security/auth-and-roles.md)
+- [Decision records](docs/adr/0001-server-pages-django-htmx.md)
 - [Implementation plan](docs/plan/README.md)
 
 To read the documents as a site, run `uv run --group docs mkdocs serve`.

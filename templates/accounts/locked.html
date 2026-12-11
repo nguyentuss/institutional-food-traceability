@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}{% translate "Tài khoản tạm khóa" %}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+<div class="pagehead"><div><p class="eyebrow">429</p><h1>{% translate "Tài khoản tạm khóa" %}</h1></div></div>
+<div class="empty"><p><strong>{% blocktranslate trimmed %}Đã nhập sai quá {{ failure_limit }} lần.{% endblocktranslate %}</strong></p><p>{% translate "Hãy thử lại sau 15 phút. Nếu quên mật khẩu, nhờ quản trị tổ chức đặt lại." %}</p></div>
+<p><a class="btn-big" href="{% url 'login' %}">{% translate "Về trang đăng nhập" %}</a></p>
+{% endblock %}

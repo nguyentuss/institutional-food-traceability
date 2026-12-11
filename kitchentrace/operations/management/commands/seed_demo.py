@@ -3,9 +3,10 @@
 import random
 from datetime import timedelta
 from decimal import Decimal
+from typing import Any
 
 from django.contrib.auth import get_user_model
-from django.core.management.base import BaseCommand
+from django.core.management.base import BaseCommand, CommandParser
 from django.utils import timezone
 
 from kitchentrace.accounts.models import Membership, Organization
@@ -31,10 +32,10 @@ from kitchentrace.operations.models import (
 class Command(BaseCommand):
     help = "Seed dirty demo dataset (deterministic via --seed)"
 
-    def add_arguments(self, parser):
+    def add_arguments(self, parser: CommandParser) -> None:
         parser.add_argument("--seed", type=int, default=42)
 
-    def handle(self, *args, **opts):
+    def handle(self, *args: Any, **opts: Any) -> None:
         seed = opts["seed"]
         rng = random.Random(seed)
         now = timezone.now()
@@ -306,7 +307,7 @@ class Command(BaseCommand):
             loc = loc1 if i % 2 == 0 else loc2
             mm = rng.choice(meals)
             mismatch = i == 4
-            s = ServingSession.objects.create(
+            extra = ServingSession.objects.create(
                 org=org,
                 location=loc,
                 date=(now - timedelta(days=rng.randint(0, 6))).date(),
@@ -316,8 +317,8 @@ class Command(BaseCommand):
                 roster_count=1000,
                 notes="",
             )
-            s.refresh_from_db()
-            SessionMeal.objects.get_or_create(session=s, meal=mm)
+            extra.refresh_from_db()
+            SessionMeal.objects.get_or_create(session=extra, meal=mm)
         # --- samples (one bound, one UNLINKED) ---
         RetainedSample.objects.create(
             org=org,

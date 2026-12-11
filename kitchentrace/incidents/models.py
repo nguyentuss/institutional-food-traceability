@@ -1,3 +1,6 @@
+from datetime import datetime
+from typing import Any, Self
+
 from django.conf import settings
 from django.db import models
 from django.db.models import Q
@@ -7,6 +10,7 @@ from django.utils import timezone
 
 from kitchentrace.core.enums import Audience, HoldState, IncidentState, ScopeKind
 from kitchentrace.core.models import CrossOrgLink, TenantModel, TenantQuerySet
+from kitchentrace.evidence.storage import evidence_path, private_storage
 
 
 class Incident(TenantModel):
@@ -30,11 +34,18 @@ class Incident(TenantModel):
     corrective_list = models.TextField(blank=True)
     false_alarm_reason = models.TextField(blank=True)
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.title} [{self.state}]"
 
 
-def _refuse_cross_org(sender, instance, action, model, pk_set, **kwargs):
+def _refuse_cross_org(
+    sender: type[models.Model],
+    instance: Incident,
+    action: str,
+    model: type[models.Model],
+    pk_set: set[int] | None,
+    **kwargs: Any,
+) -> None:
     """The three relations of `Incident` have no model class of their own, so check each add here."""
     if action != "pre_add" or not pk_set:
         return
@@ -47,15 +58,15 @@ for _relation in (Incident.suspect_lots, Incident.common_sessions, Incident.comm
 
 
 class HoldActionQuerySet(TenantQuerySet):
-    def open(self):
+    def open(self) -> Self:
         return self.filter(state__in=HoldState.OPEN)
 
-    def overdue(self, now):
+    def overdue(self, now: datetime) -> Self:
         return self.open().filter(deadline__lt=now)
 
 
 class HoldAction(TenantModel):
-    objects = HoldActionQuerySet.as_manager()
+    objects = HoldActionQuerySet.as_manager()  # type: ignore[misc]  # a manager override
 
     incident = models.ForeignKey(Incident, on_delete=models.CASCADE, related_name="holds")
     scope_lot = models.ForeignKey(
@@ -89,7 +100,9 @@ class HoldAction(TenantModel):
     )
     deadline = models.DateTimeField(null=True, blank=True)
     state = models.CharField(max_length=24, choices=HoldState.choices, default=HoldState.PENDING)
-    evidence = models.ImageField(upload_to="holds/", null=True, blank=True)
+    evidence_file = models.FileField(
+        upload_to=evidence_path, storage=private_storage, null=True, blank=True
+    )
     evidence_note = models.TextField(blank=True)
     confirmed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -123,7 +136,7 @@ class HoldAction(TenantModel):
         ]
 
     @property
-    def scope_kind(self):
+    def scope_kind(self) -> ScopeKind:
         if self.scope_lot_id:
             return ScopeKind.LOT
         if self.scope_batch_id:
@@ -133,24 +146,17 @@ class HoldAction(TenantModel):
         return ScopeKind.NOTE
 
     @property
-    def scope_label(self):
+    def scope_label(self) -> str:
         target = self.scope_lot or self.scope_batch or self.scope_meal
         return str(target) if target else self.scope_note
 
     @property
-    def is_overdue(self):
+    def is_overdue(self) -> bool:
         return bool(
             self.deadline and timezone.now() > self.deadline and self.state in HoldState.OPEN
         )
 
-    def maybe_escalate(self):
-        if self.is_overdue and self.state != HoldState.ESCALATED:
-            self.state = HoldState.ESCALATED
-            self.save(update_fields=["state"])
-            return True
-        return False
-
-    def __str__(self):
+    def __str__(self) -> str:
         return f"Hold {self.scope_label or self.scope_kind} [{self.state}]"
 
 

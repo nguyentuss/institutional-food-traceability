@@ -1,21 +1,22 @@
-{% extends "base.html" %}{% block title %}Minh chứng mới{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Hồ sơ · thêm mục</p><h1>Minh chứng mới</h1></div></div>
-<div class="alert">Tài liệu lab chỉ đính kèm — hệ thống không diễn giải, không kết luận.</div>
+{% extends "base.html" %}{% block title %}{% translate "Minh chứng mới" %}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+{% include "components/page_header.html" with eyebrow=_("Hồ sơ · thêm mục") title=_("Minh chứng mới") %}
+<div class="alert">{% translate "Tài liệu lab chỉ đính kèm — hệ thống không diễn giải, không kết luận." %}</div>
 <form method="post" enctype="multipart/form-data">{% csrf_token %}
-<fieldset><legend>Mục này là gì</legend>
-{{ form.non_field_errors }}
+<fieldset><legend>{% translate "Mục này là gì" %}</legend>
+{% include "components/form_errors.html" %}
 {% include "components/field.html" with field=form.kind %}
 {% include "components/field.html" with field=form.source %}
 {% include "components/field.html" with field=form.note %}
 {% include "components/field.html" with field=form.file %}
 </fieldset>
-<fieldset><legend>Gắn với hồ sơ nào</legend>
+<fieldset><legend>{% translate "Gắn với hồ sơ nào" %}</legend>
 {% include "components/field.html" with field=form.incident %}
 {% include "components/field.html" with field=form.delivery %}
 {% include "components/field.html" with field=form.batch %}
 {% include "components/field.html" with field=form.sample %}
 {% include "components/field.html" with field=form.hold %}
+{% include "components/field.html" with field=form.supersedes %}
 </fieldset>
-<p><button class="btn-big" type="submit">Lưu minh chứng</button></p>
+<p><button class="btn-big" type="submit">{% translate "Lưu minh chứng" %}</button></p>
 </form>
 {% endblock %}

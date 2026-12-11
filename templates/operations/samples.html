@@ -1,18 +1,22 @@
-{% extends "base.html" %}{% block title %}Lưu mẫu{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Vận hành · mẫu gắn mẻ + buổi</p><h1>Lưu mẫu</h1></div><div class="spacer"></div>{% if can.SAMPLE_CREATE %}<a class="btn-big" href="{% url 'sample_new' %}">+ Mẫu mới</a>{% endif %}</div>
-<p class="statusline">Hũ mẫu phải gắn được với mẻ nấu và buổi ăn — không thì khi thu giữ sẽ vô dụng.</p>
+{% extends "base.html" %}{% block title %}{% translate "Lưu mẫu" %}{% endblock %}{% block content %}
+{% page_header eyebrow=_("Vận hành · mẫu gắn mẻ + buổi") title=_("Lưu mẫu") %}{% if can.SAMPLE_CREATE %}<a class="btn-big" href="{% url 'sample_new' %}">{% translate "+ Mẫu mới" %}</a>{% endif %}{% endpage_header %}
+<p class="statusline">{% translate "Hũ mẫu phải gắn được với mẻ nấu và buổi ăn — không thì khi thu giữ sẽ vô dụng." %}</p>
+{% include "components/list_filter.html" %}
 {% if samples %}
-<table class="resp"><caption>Hũ mẫu đang lưu</caption>
-<thead><tr><th>Món</th><th>Mẻ</th><th>Buổi</th><th>Ô tủ</th><th>Xác thực</th></tr></thead>
+<table class="resp" tabindex="0"><caption>{% translate "Hũ mẫu đang lưu" %}</caption>
+<thead><tr><th>{% translate "Món" %}</th><th>{% translate "Mẻ" %}</th><th>{% translate "Buổi" %}</th><th>{% translate "Ô tủ" %}</th><th>{% translate "Xác thực" %}</th></tr></thead>
 <tbody>{% for s in samples %}<tr>
-<td class="primary">{{ s.meal }}<br><span class="chain">{% if s.batch %}<b>{{ s.batch }}</b> →{% else %}mẻ? →{% endif %} {{ s.meal }}{% if s.session %} → {{ s.session.location }}{% endif %}</span></td>
-<td>{% if s.batch %}{{ s.batch }}{% else %}<span class="st st-MISSING">Chưa gắn mẻ</span>{% endif %}</td>
-<td>{% if s.session %}{{ s.session }}{% else %}<span class="st st-MISSING">Chưa gắn buổi</span>{% endif %}</td>
+<td class="primary">{{ s.meal }}<br><span class="chain">{% if s.batch %}<b>{{ s.batch }}</b> →{% else %}{% translate "mẻ?" %} →{% endif %} {{ s.meal }}{% if s.session %} → {{ s.session.location }}{% endif %}</span></td>
+<td>{% if s.batch %}{{ s.batch }}{% else %}{% status_chip "MISSING" label=_("Chưa gắn mẻ") %}{% endif %}</td>
+<td>{% if s.session %}{{ s.session }}{% else %}{% status_chip "MISSING" label=_("Chưa gắn buổi") %}{% endif %}</td>
 <td class="num">{{ s.storage_slot|default:"—" }}</td>
-<td>{% load kitchen %}<span class="st st-{{ s.provenance }}">{{ s.provenance|prov }}</span></td>
+<td>{% load kitchen %}{% status_chip s.provenance %}</td>
 </tr>{% endfor %}</tbody></table>
+{% elif filtered %}
+<div class="empty"><p><strong>{% translate "Không có kết quả phù hợp." %}</strong></p></div>
 {% else %}
-<div class="empty"><p><strong>Chưa có mẫu nào.</strong></p>{% if can.SAMPLE_CREATE %}<p><a class="btn-big" href="{% url 'sample_new' %}">Lưu mẫu đầu tiên</a></p>{% endif %}</div>
+{% if can.SAMPLE_CREATE %}{% url 'sample_new' as empty_url %}{% endif %}
+{% include "components/empty_state.html" with title=_("Chưa có mẫu nào.") action_url=empty_url action_label=_("Lưu mẫu đầu tiên") %}
 {% endif %}
-{% include "components/pager.html" %}
+{% include "components/pagination.html" %}
 {% endblock %}

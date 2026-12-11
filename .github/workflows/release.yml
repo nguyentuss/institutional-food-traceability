@@ -1,0 +1,134 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  IMAGE_ARTIFACT: kitchentrace-image
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+  build:
+    needs: verify
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image
+        run: |
+          docker build \
+            --label "org.opencontainers.image.version=$TAG" \
+            --label "org.opencontainers.image.revision=$SHA" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            -t kitchentrace:release .
+      - name: Save the image
+        run: docker save kitchentrace:release | gzip > image.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.IMAGE_ARTIFACT }}
+          path: image.tar.gz
+          retention-days: 1
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: kitchentrace
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SECRET_KEY: ci-only-abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGH
+      ALLOWED_HOSTS: localhost
+      CSRF_TRUSTED_ORIGINS: https://localhost
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/kitchentrace
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.IMAGE_ARTIFACT }}
+      - run: gunzip -c image.tar.gz | docker load
+      - name: Migrate the database
+        run: |
+          docker run --rm --network host -e SECRET_KEY -e ALLOWED_HOSTS -e CSRF_TRUSTED_ORIGINS \
+            -e DATABASE_URL kitchentrace:release python manage.py migrate --noinput
+      - name: Make sure that the deploy check prints no issue
+        run: |
+          docker run --rm --network host -e SECRET_KEY -e ALLOWED_HOSTS -e CSRF_TRUSTED_ORIGINS \
+            -e DATABASE_URL kitchentrace:release \
+            python manage.py check --deploy --fail-level WARNING
+      - name: Make sure that the health URL and the login page answer
+        run: |
+          docker run -d --name kt --network host -e SECRET_KEY -e ALLOWED_HOSTS \
+            -e CSRF_TRUSTED_ORIGINS -e DATABASE_URL kitchentrace:release
+          health=000
+          for i in $(seq 1 30); do
+            health=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/healthz || true)
+            test "$health" = "200" && break
+            sleep 2
+          done
+          login=$(curl -s -o /dev/null -w '%{http_code}' \
+            -H 'X-Forwarded-Proto: https' http://localhost:8000/accounts/login/ || true)
+          echo "healthz=$health login=$login"
+          if test "$health" != "200" || test "$login" != "200"; then
+            docker logs kt
+            exit 1
+          fi
+  publish:
+    needs: smoke
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ${{ env.IMAGE_ARTIFACT }}
+      - run: gunzip -c image.tar.gz | docker load
+      - name: Push the image
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker tag kitchentrace:release "$image:$TAG"
+          docker push "$image:$TAG"
+          case "$TAG" in
+            *-*) ;;
+            *)
+              docker tag kitchentrace:release "$image:latest"
+              docker push "$image:latest"
+              ;;
+          esac
+  release:
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create the release
+        run: |
+          case "$TAG" in
+            *-*) gh release create "$TAG" --title "$TAG" --generate-notes --verify-tag --prerelease ;;
+            *) gh release create "$TAG" --title "$TAG" --generate-notes --verify-tag ;;
+          esac

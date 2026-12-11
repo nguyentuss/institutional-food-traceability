@@ -11,6 +11,9 @@ Run each command from the repo root.
 - Install: `uv sync`
 - All tests: `uv run pytest`
 - One test: `uv run pytest tests/path/test_file.py::test_name`
+- Types: `uv run mypy kitchentrace`
+- Browser tests: `uv run pytest -m e2e`
+- Coverage gate: `uv run python tools/coverage_gate.py --lines 90 --branches 80`
 - Lint: `uv run ruff check .`
 - Format: `uv run ruff format .`
 - System test: `uv run python manage.py check`

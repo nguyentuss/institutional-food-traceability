@@ -55,18 +55,18 @@ PR-01 copies it into the repo as `docs/plan/`.
 | PR-06 | `pr-06-enums-tenant-user.md` | PR-05 | no | yes |
 | PR-07 | `pr-07-domain-model.md` | PR-06 | no | yes |
 | PR-08 | `pr-08-policy-views-forms.md` | PR-07 | no | yes |
-| PR-09 | `pr-09-lineage-graph.md` | PR-08 | no | no |
-| PR-10 | `pr-10-workflows.md` | PR-09 | no | no |
-| PR-11 | `pr-11-audit-evidence.md` | PR-10 | no | no |
-| PR-12 | `pr-12-provenance-exceptions.md` | PR-11 | yes | no |
-| PR-13 | `pr-13-auth.md` | PR-08 | yes | no |
-| PR-14 | `pr-14-ui-foundation.md` | PR-12, PR-13 | yes | no |
-| PR-15 | `pr-15-prod-hardening.md` | PR-14 | no | no |
-| PR-16 | `pr-16-capture-ux.md` | PR-14 | yes | no |
-| PR-17 | `pr-17-incident-ux.md` | PR-14 | yes | no |
-| PR-18 | `pr-18-e2e-gates.md` | PR-15, PR-16, PR-17 | no | no |
-| PR-19 | `pr-19-docs-architecture.md` | PR-12, PR-13 | no | no |
-| PR-20 | `pr-20-release.md` | PR-18, PR-19 | no | no |
+| PR-09 | `pr-09-lineage-graph.md` | PR-08 | no | yes |
+| PR-10 | `pr-10-workflows.md` | PR-09 | no | yes |
+| PR-11 | `pr-11-audit-evidence.md` | PR-10 | no | yes |
+| PR-12 | `pr-12-provenance-exceptions.md` | PR-11 | yes | yes |
+| PR-13 | `pr-13-auth.md` | PR-08 | yes | yes |
+| PR-14 | `pr-14-ui-foundation.md` | PR-12, PR-13 | yes | yes |
+| PR-15 | `pr-15-prod-hardening.md` | PR-14 | no | yes |
+| PR-16 | `pr-16-capture-ux.md` | PR-14 | yes | yes |
+| PR-17 | `pr-17-incident-ux.md` | PR-14 | yes | yes |
+| PR-18 | `pr-18-e2e-gates.md` | PR-15, PR-16, PR-17 | no | yes |
+| PR-19 | `pr-19-docs-architecture.md` | PR-12, PR-13 | no | yes |
+| PR-20 | `pr-20-release.md` | PR-18, PR-19 | no | yes |
 
 PR-04 can run beside PR-05 to PR-18, because it edits documents only.
 PR-13 can run beside PR-09 to PR-12, because it edits the `accounts` package only.

@@ -1,18 +1,18 @@
-{% extends "base.html" %}{% block title %}Lệnh giữ mới{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Sự cố · giữ hàng</p><h1>Lệnh giữ mới</h1></div></div>
+{% extends "base.html" %}{% block title %}{% translate "Lệnh giữ mới" %}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+{% include "components/page_header.html" with eyebrow=_("Sự cố · giữ hàng") title=_("Lệnh giữ mới") %}
 <form method="post" novalidate>{% csrf_token %}
-{{ form.non_field_errors }}
-<fieldset><legend>Phạm vi giữ</legend>
-<p class="help">Chọn một lô, mẻ hoặc món ăn, hoặc ghi mô tả phạm vi.</p>
-<p><label for="{{ form.scope_lot.id_for_label }}">Lô nguyên liệu</label>{{ form.scope_lot }}{{ form.scope_lot.errors }}</p>
-<p><label for="{{ form.scope_batch.id_for_label }}">Mẻ chế biến</label>{{ form.scope_batch }}{{ form.scope_batch.errors }}</p>
-<p><label for="{{ form.scope_meal.id_for_label }}">Món ăn</label>{{ form.scope_meal }}{{ form.scope_meal.errors }}</p>
-<p><label for="{{ form.scope_note.id_for_label }}">Mô tả phạm vi</label>{{ form.scope_note }}{{ form.scope_note.errors }}<span class="help">VD: toàn bộ thịt heo LOT-HP-0610-A còn trong kho</span></p>
+{% include "components/form_errors.html" %}
+<fieldset><legend>{% translate "Phạm vi giữ" %}</legend>
+<p class="help">{% translate "Chọn một lô, mẻ hoặc món ăn, hoặc ghi mô tả phạm vi." %}</p>
+{% include "components/field.html" with field=form.scope_lot %}
+{% include "components/field.html" with field=form.scope_batch %}
+{% include "components/field.html" with field=form.scope_meal %}
+{% include "components/field.html" with field=form.scope_note %}
 </fieldset>
-<fieldset><legend>Người làm + hạn</legend>
-<p><label for="{{ form.assignee.id_for_label }}">Người phụ trách</label>{{ form.assignee }}{{ form.assignee.errors }}</p>
-<p><label for="{{ form.deadline.id_for_label }}">Hạn hoàn tất</label>{{ form.deadline }}{{ form.deadline.errors }}</p>
+<fieldset><legend>{% translate "Người làm + hạn" %}</legend>
+{% include "components/field.html" with field=form.assignee %}
+{% include "components/field.html" with field=form.deadline %}
 </fieldset>
-<p><button class="btn-big" type="submit">Tạo lệnh giữ</button></p>
+<p><button class="btn-big" type="submit">{% translate "Tạo lệnh giữ" %}</button></p>
 </form>
 {% endblock %}

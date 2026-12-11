@@ -44,6 +44,20 @@ def test_record_delivery_creates_lots_and_audit(service, supplier, org):
 
 
 @pytest.mark.django_db
+def test_rejected_row_creates_no_lot(service, supplier, org):
+    rejected = DeliveryLineInput("Cá", Decimal(3), rejected=True, reject_reason="ươn")
+    accepted = DeliveryLineInput("Rau", Decimal(10))
+    delivery = service.record_delivery(
+        supplier=supplier, invoice_ref="", lines=[rejected, accepted]
+    )
+    by_name = {line.product.name: line for line in delivery.lines.select_related("product")}
+    assert by_name["Cá"].rejected
+    assert by_name["Cá"].lot is None
+    assert by_name["Rau"].lot is not None
+    assert Lot.objects.filter(org=org).count() == 1
+
+
+@pytest.mark.django_db
 def test_line_without_lot_code_gets_proxy_code(service, supplier):
     with_code = DeliveryLineInput("Gạo", Decimal(20), lot_code="NCC-77")
     without = DeliveryLineInput("Rau", Decimal(10))

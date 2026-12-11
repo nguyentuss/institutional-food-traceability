@@ -7,6 +7,7 @@ venv/
 # Django
 db.sqlite3*
 media/
+private_media/
 staticfiles/
 # Env / secrets
 .env
@@ -25,3 +26,4 @@ Thumbs.db
 # Harness runtime (skills, local state) — not repo content
 .opencode/
 site/
+coverage.json

@@ -1,16 +1,16 @@
-{# Shared lineage renderer. Expects `hops`: list of {node:(type,id,label), provenance, basis}. #}
+{# Shared lineage renderer. Expects `hops`: a list of `HopRow`. #}
 {% load kitchen %}
 {% if hops %}
 <ol class="lineage">
 {% for h in hops %}
 <li class="{% if h.provenance == Provenance.MISSING %}gap{% elif h.provenance == Provenance.CONFLICTING %}bad{% endif %}">
-<span class="stage">{% if h.node.0 == "lot" %}Lô{% elif h.node.0 == "batch" %}Mẻ chế biến{% elif h.node.0 == "meal" %}Món ăn{% elif h.node.0 == "session" %}Buổi ăn{% elif h.node.0 == "group" %}Nhóm ăn{% elif h.node.0 == "delivery" %}Phiếu giao{% elif h.node.0 == "supplier" %}Nhà cung cấp{% elif h.node.0 == "gap" %}Khoảng trống{% else %}{{ h.node.0 }}{% endif %}</span><br>
-<span class="lbl">{{ h.node.2 }}</span>
-<span class="st st-{{ h.provenance }}">{{ h.provenance|prov }}</span><br>
+<span class="stage">{% include "trace/_kind.html" %}</span><br>
+<span class="lbl">{{ h.label }}</span>
+{% status_chip h.provenance %}<br>
 <span class="basis">{{ h.basis }}</span>
 </li>
 {% endfor %}
 </ol>
 {% else %}
-<div class="empty">Chưa có mắt xích nào. <span class="help">Truy vết sẽ hiện từng chặng kèm nguồn gốc ngay khi có dữ liệu.</span></div>
+<div class="empty">{% translate "Chưa có mắt xích nào." %} <span class="help">{% translate "Truy vết sẽ hiện từng chặng kèm nguồn gốc ngay khi có dữ liệu." %}</span></div>
 {% endif %}

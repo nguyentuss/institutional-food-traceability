@@ -1,0 +1,15 @@
+<fieldset class="delrow">
+<legend>{% blocktranslate with number=index|add:1 trimmed %}Dòng hàng {{ number }}{% endblocktranslate %}</legend>
+{% include "components/field.html" with field=form.product_name force_required=True %}
+<div class="delrow-pair">
+{% include "components/field.html" with field=form.qty_received force_required=True %}
+{% include "components/field.html" with field=form.unit %}
+</div>
+{% include "components/field.html" with field=form.qty_invoiced %}
+{% include "components/field.html" with field=form.lot_code %}
+<div class="field check"><label for="{{ form.rejected.id_for_label }}">{% field_control form.rejected %} {{ form.rejected.label }}</label></div>
+<div class="delrow-reason">{% include "components/field.html" with field=form.reject_reason %}</div>
+{% include "components/field.html" with field=form.photo %}
+</fieldset>
+{% if oob %}<input type="hidden" name="lines-TOTAL_FORMS" id="id_lines-TOTAL_FORMS" value="{{ next_index }}" hx-swap-oob="true">
+{% include "operations/_add_row_button.html" %}{% endif %}

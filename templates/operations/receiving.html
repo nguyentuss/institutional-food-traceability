@@ -1,16 +1,20 @@
-{% extends "base.html" %}{% block title %}Tiếp nhận{% endblock %}{% block content %}
-<div class="pagehead"><div><p class="eyebrow">Vận hành · kiểm thực bước 1</p><h1>Tiếp nhận</h1></div><div class="spacer"></div>{% if can.RECEIVING_CREATE %}<a class="btn-big" href="{% url 'receiving_new' %}">+ Phiếu giao</a>{% endif %}</div>
+{% extends "base.html" %}{% block title %}{% translate "Tiếp nhận" %}{% endblock %}{% block content %}
+{% page_header eyebrow=_("Vận hành · kiểm thực bước 1") title=_("Tiếp nhận") %}{% if can.RECEIVING_CREATE %}<a class="btn-big" href="{% url 'receiving_new' %}">{% translate "+ Phiếu giao" %}</a>{% endif %}{% endpage_header %}
+{% include "components/list_filter.html" %}
 {% if deliveries %}
-<table class="resp"><caption>Phiếu giao gần đây</caption>
-<thead><tr><th>Nhà cung cấp</th><th>Ngày giờ</th><th>Hóa đơn</th><th>Trạng thái</th></tr></thead>
+<table class="resp" tabindex="0"><caption>{% translate "Phiếu giao gần đây" %}</caption>
+<thead><tr><th>{% translate "Nhà cung cấp" %}</th><th>{% translate "Ngày giờ" %}</th><th>{% translate "Hóa đơn" %}</th><th>{% translate "Trạng thái" %}</th></tr></thead>
 <tbody>{% for d in deliveries %}<tr>
 <td class="primary">{{ d.supplier }}</td>
 <td class="meta num">{{ d.received_at|date:"d/m H:i" }}</td>
 <td class="num">{{ d.invoice_ref|default:"—" }}</td>
-<td>{% if d.state == DeliveryState.DUPLICATE_FLAGGED %}<span class="st st-UNCERTAIN">Trùng phiếu — cần xác nhận</span>{% else %}Đã nhận{% endif %}</td>
+<td>{% if d.state == DeliveryState.DUPLICATE_FLAGGED %}{% status_chip "UNCERTAIN" label=_("Trùng phiếu — cần xác nhận") %}{% else %}{% translate "Đã nhận" %}{% endif %}</td>
 </tr>{% endfor %}</tbody></table>
+{% elif filtered %}
+<div class="empty"><p><strong>{% translate "Không có kết quả phù hợp." %}</strong></p></div>
 {% else %}
-<div class="empty"><p><strong>Chưa có phiếu giao nào hôm nay.</strong></p>{% if can.RECEIVING_CREATE %}<p><a class="btn-big" href="{% url 'receiving_new' %}">Nhập phiếu đầu tiên</a></p>{% endif %}</div>
+{% if can.RECEIVING_CREATE %}{% url 'receiving_new' as empty_url %}{% endif %}
+{% include "components/empty_state.html" with title=_("Chưa có phiếu giao nào hôm nay.") action_url=empty_url action_label=_("Nhập phiếu đầu tiên") %}
 {% endif %}
-{% include "components/pager.html" %}
+{% include "components/pagination.html" %}
 {% endblock %}

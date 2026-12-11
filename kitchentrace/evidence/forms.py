@@ -1,8 +1,15 @@
-from django import forms
+from typing import Any
 
-from kitchentrace.core.enums import EvidenceKind
+from django import forms
+from django.utils.translation import gettext_lazy as _
+
+from kitchentrace.accounts.models import Organization
+from kitchentrace.core.enums import EvidenceKind, Provenance
+from kitchentrace.core.errors import ProvenanceError
 from kitchentrace.core.forms import TenantFormMixin
 from kitchentrace.evidence.models import EvidenceItem
+from kitchentrace.evidence.storage import sha256_of, validate_upload
+from kitchentrace.lineage.provenance import ProvenanceMachine
 
 
 class EvidenceForm(TenantFormMixin, forms.ModelForm):
@@ -18,30 +25,54 @@ class EvidenceForm(TenantFormMixin, forms.ModelForm):
             "batch",
             "sample",
             "hold",
+            "supersedes",
         ]
         labels = {
-            "kind": "Loại",
-            "source": "Nguồn",
-            "note": "Ghi chú (vì sao mục này quan trọng)",
-            "file": "Tệp đính kèm",
-            "incident": "Vụ việc",
-            "delivery": "Phiếu giao",
-            "batch": "Mẻ chế biến",
-            "sample": "Mẫu lưu",
-            "hold": "Lệnh giữ",
+            "kind": _("Loại"),
+            "source": _("Nguồn"),
+            "note": _("Ghi chú (vì sao mục này quan trọng)"),
+            "file": _("Tệp đính kèm"),
+            "incident": _("Vụ việc"),
+            "delivery": _("Phiếu giao"),
+            "batch": _("Mẻ chế biến"),
+            "sample": _("Mẫu lưu"),
+            "hold": _("Lệnh giữ"),
+            "supersedes": _("Thay thế mục cũ"),
+        }
+        help_texts = {
+            "supersedes": _("Mục cũ sẽ chuyển sang trạng thái Cũ. Cả hai mục vẫn được giữ.")
         }
         widgets = {
             "kind": forms.Select(attrs={"id": "f-kind"}),
             "source": forms.TextInput(
-                attrs={"id": "f-src", "placeholder": "VD: kho, line 1, trạm y tế"}
+                attrs={"id": "f-src", "placeholder": _("VD: kho, line 1, trạm y tế")}
             ),
             "note": forms.TextInput(attrs={"id": "f-note"}),
             "file": forms.ClearableFileInput(attrs={"id": "f-file"}),
         }
 
-    def __init__(self, *args, org, **kwargs):
+    def __init__(self, *args: Any, org: Organization, **kwargs: Any) -> None:
         super().__init__(*args, org=org, **kwargs)
         self.instance.org = org
         self.fields["kind"].choices = EvidenceKind.choices
         self.fields["kind"].initial = EvidenceKind.NOTE
         self.fields["source"].required = False
+        self.fields["file"].validators.append(validate_upload)
+
+    def clean_supersedes(self) -> Any:
+        old = self.cleaned_data["supersedes"]
+        if old is not None:
+            try:
+                ProvenanceMachine.require(
+                    old.provenance, Provenance.OUTDATED, {"superseded_by": "new"}
+                )
+            except ProvenanceError as error:
+                raise forms.ValidationError(str(error)) from error
+        return old
+
+    def save(self, commit: bool = True) -> EvidenceItem:
+        upload = self.cleaned_data.get("file")
+        if upload and hasattr(upload, "chunks"):
+            self.instance.file_name = upload.name[:255]
+            self.instance.file_sha256 = sha256_of(upload)
+        return super().save(commit=commit)
