@@ -18,6 +18,7 @@ class PolicyRequiredMixin(LoginRequiredMixin):
     permission: Permission | None  # needed for each method. None means that a login is sufficient
     write_permission: Permission | None = None  # needed for unsafe methods in place of `permission`
     allow_anonymous = False
+    readonly_may_write = False  # True for a page where each user changes own account
 
     def dispatch(self, request, *args, **kwargs):
         if not request.user.is_authenticated:
@@ -30,7 +31,7 @@ class PolicyRequiredMixin(LoginRequiredMixin):
             raise PermissionDenied("Tài khoản chưa thuộc tổ chức nào.")
         unsafe = request.method not in SAFE_METHODS
         needed = (self.write_permission if unsafe else None) or self.permission
-        if unsafe and membership.role == Role.AUTHORITY_READONLY:
+        if unsafe and membership.role == Role.AUTHORITY_READONLY and not self.readonly_may_write:
             raise PermissionDenied(needed.value if needed else "")
         if needed is not None and not POLICY.allows(membership.role, needed):
             raise PermissionDenied(needed.value)

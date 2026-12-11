@@ -6,7 +6,7 @@ from kitchentrace.core.enums import Role
 
 
 class User(AbstractUser):
-    pass
+    must_change_password = models.BooleanField(default=False)
 
 
 class Organization(models.Model):

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Bật xác thực hai bước{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+<div class="pagehead"><div><p class="eyebrow">Tài khoản</p><h1>Bật xác thực hai bước</h1></div></div>
+<p class="statusline">Dùng ứng dụng xác thực trên điện thoại. Sau khi bật, mỗi lần đăng nhập cần thêm một mã 6 chữ số.</p>
+<fieldset><legend>Bước 1. Thêm khóa vào ứng dụng</legend>
+<div role="img" aria-label="Mã QR của khóa xác thực">{{ qr_svg }}</div>
+<p class="help">Nếu không quét được, nhập khóa này vào ứng dụng:</p>
+<p><code id="otp-key">{{ key }}</code></p>
+</fieldset>
+<fieldset><legend>Bước 2. Lưu mã dự phòng</legend>
+<p class="help">Mỗi mã dùng được một lần khi bạn mất điện thoại. Trang này chỉ hiện các mã một lần.</p>
+<ul id="backup-codes">{% for code in backup_codes %}<li><code>{{ code }}</code></li>{% endfor %}</ul>
+</fieldset>
+<form method="post">{% csrf_token %}
+<fieldset><legend>Bước 3. Nhập mã để hoàn tất</legend>
+{% include "components/form_fields.html" %}
+</fieldset>
+<p><button class="btn-big" type="submit">Bật xác thực hai bước</button></p>
+</form>
+{% endblock %}

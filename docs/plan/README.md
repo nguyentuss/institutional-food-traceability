@@ -59,7 +59,7 @@ PR-01 copies it into the repo as `docs/plan/`.
 | PR-10 | `pr-10-workflows.md` | PR-09 | no | yes |
 | PR-11 | `pr-11-audit-evidence.md` | PR-10 | no | yes |
 | PR-12 | `pr-12-provenance-exceptions.md` | PR-11 | yes | yes |
-| PR-13 | `pr-13-auth.md` | PR-08 | yes | no |
+| PR-13 | `pr-13-auth.md` | PR-08 | yes | yes |
 | PR-14 | `pr-14-ui-foundation.md` | PR-12, PR-13 | yes | no |
 | PR-15 | `pr-15-prod-hardening.md` | PR-14 | no | no |
 | PR-16 | `pr-16-capture-ux.md` | PR-14 | yes | no |

@@ -1,0 +1,62 @@
+from django import forms
+from django.contrib.auth import get_user_model
+from django.contrib.auth.validators import UnicodeUsernameValidator
+from django_otp import match_token
+
+from kitchentrace.core.enums import Role
+
+
+class UserCreateForm(forms.Form):
+    username = forms.CharField(
+        label="Tên đăng nhập", max_length=150, validators=[UnicodeUsernameValidator()]
+    )
+    full_name = forms.CharField(label="Họ và tên", max_length=150, required=False)
+    email = forms.EmailField(label="Email", required=False)
+    role = forms.ChoiceField(label="Vai trò", choices=Role.choices)
+
+    def clean_username(self):
+        username = self.cleaned_data["username"]
+        if get_user_model().objects.filter(username__iexact=username).exists():
+            raise forms.ValidationError("Tên đăng nhập đã được dùng.")
+        return username
+
+
+class UserUpdateForm(forms.Form):
+    full_name = forms.CharField(label="Họ và tên", max_length=150, required=False)
+    email = forms.EmailField(label="Email", required=False)
+    role = forms.ChoiceField(label="Vai trò", choices=Role.choices)
+    is_active = forms.BooleanField(label="Đang hoạt động", required=False)
+
+
+class OtpTokenForm(forms.Form):
+    """A code of the authenticator app, or one backup code."""
+
+    token = forms.CharField(label="Mã xác thực hoặc mã dự phòng", max_length=16)
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+        self.device = None
+
+    def clean_token(self):
+        token = self.cleaned_data["token"].replace(" ", "")
+        self.device = match_token(self.user, token)
+        if self.device is None:
+            raise forms.ValidationError("Mã không đúng hoặc đã dùng.")
+        return token
+
+
+class OtpSetupForm(forms.Form):
+    """The first code of the new device. A right code proves that the app holds the key."""
+
+    token = forms.CharField(label="Mã 6 chữ số từ ứng dụng", max_length=8)
+
+    def __init__(self, *args, device, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.device = device
+
+    def clean_token(self):
+        token = self.cleaned_data["token"].replace(" ", "")
+        if not token.isdigit() or not self.device.verify_token(token):
+            raise forms.ValidationError("Mã không đúng. Hãy nhập mã hiện tại của ứng dụng.")
+        return token

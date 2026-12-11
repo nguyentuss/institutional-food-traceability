@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Nhập mã xác thực{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+<div class="pagehead"><div><p class="eyebrow">Tài khoản</p><h1>Nhập mã xác thực</h1></div></div>
+<p class="statusline">Nhập mã 6 chữ số của ứng dụng xác thực, hoặc một mã dự phòng chưa dùng.</p>
+<form method="post">{% csrf_token %}
+<fieldset><legend>Mã xác thực</legend>
+{% include "components/form_fields.html" %}
+</fieldset>
+<p><button class="btn-big" type="submit">Xác nhận mã</button></p>
+</form>
+{% endblock %}

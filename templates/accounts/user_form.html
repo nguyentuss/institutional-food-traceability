@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}{% if editing %}Sửa {{ editing.username }}{% else %}Người dùng mới{% endif %}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+<div class="pagehead"><div><p class="eyebrow">Quản trị · người dùng</p><h1>{% if editing %}Sửa {{ editing.username }}{% else %}Người dùng mới{% endif %}</h1></div></div>
+{% if not editing %}<p class="statusline">Hệ thống tạo mật khẩu tạm thời và chỉ hiện một lần. Người dùng phải đổi mật khẩu ở lần đăng nhập đầu.</p>{% endif %}
+<form method="post">{% csrf_token %}
+<fieldset><legend>Thông tin</legend>
+{% include "components/form_fields.html" %}
+</fieldset>
+<p><button class="btn-big" type="submit">Lưu</button> <a class="btn btn-ghost" href="{% url 'user_list' %}">Quay lại</a></p>
+</form>
+{% if editing %}
+<form method="post" action="{% url 'user_reset_password' editing.pk %}">{% csrf_token %}
+<fieldset><legend>Đặt lại mật khẩu</legend>
+<p class="help">Tạo mật khẩu tạm thời mới và gỡ mọi thiết bị xác thực hai bước của người dùng này.</p>
+<button class="btn-danger" type="submit">Đặt lại mật khẩu</button>
+</fieldset>
+</form>
+{% endif %}
+{% endblock %}

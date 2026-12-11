@@ -18,6 +18,14 @@ Run each command from the repo root.
 If you have not installed the packages, run `uv sync` first.
 To run the tests, use `uv run pytest`.
 
+## First user of a new server
+
+A new database has no user.
+Run `uv run python manage.py create_org_admin --org "Name" --username name` to create an organization and its first `ORG_ADMIN` user.
+The command prints a temporary password one time, and the user must change it at the first login.
+A user of the role `ORG_ADMIN` must set up a one-time code before the first page.
+The variable `KT_OTP_REQUIRED_ROLES` lists the roles that need it, and `KT_SESSION_IDLE_SECONDS` sets the idle limit.
+
 ## Demo script
 
 Sign in as `demo_kitchen_staff` for steps 1 to 4, and then change the user as the step says.

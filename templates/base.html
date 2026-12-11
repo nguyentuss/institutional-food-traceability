@@ -211,7 +211,7 @@ footer.pagefoot{max-width:1080px;margin:0 auto;padding:var(--s4);color:var(--mut
 {% endif %}
 </nav>
 <span class="userbox">
-{% if user.is_authenticated %}{{ user.username }} · {{ role|default:"" }} · <form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}
+{% if user.is_authenticated %}{{ user.username }} · {{ role|default:"" }} · <a href="{% url 'password_change' %}" {% if n == "password_change" %}aria-current="page"{% endif %}>Mật khẩu</a> · <a href="{% url 'otp_setup' %}" {% if n == "otp_setup" or n == "otp_verify" %}aria-current="page"{% endif %}>Xác thực hai bước</a> · {% if can.USER_MANAGE %}<a href="{% url 'user_list' %}" {% if n == "user_list" or n == "user_new" or n == "user_edit" %}aria-current="page"{% endif %}>Người dùng</a> · {% endif %}<form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}
   <button type="submit" class="navlink-button">Đăng xuất</button>
 </form>
 {% else %}<a href="{% url 'login' %}">Đăng nhập</a>{% endif %}

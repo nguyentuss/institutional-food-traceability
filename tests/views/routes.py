@@ -20,6 +20,7 @@ URL_ARGUMENT = {
     "delivery": "pk",
     "meal_pk": "pk",
     "session_pk": "pk",
+    "account": "pk",
 }
 
 
@@ -30,6 +31,7 @@ class Route:
     write_permission: P | None = None
     kwargs: tuple[str, ...] = ()  # names of the object fixtures, for example ("incident",)
     post_only: bool = False
+    self_service: bool = False  # a page where each user changes own account, also a read-only role
 
     @property
     def needed_for_post(self) -> P | None:
@@ -78,4 +80,11 @@ ROUTES: list[Route] = [
     Route("evidence_file", P.EVIDENCE_VIEW, kwargs=("evidence",)),
     Route("hold_file", P.INCIDENT_VIEW, kwargs=("incident", "hold")),
     Route("delivery_line_photo", P.RECEIVING_VIEW, kwargs=("line",)),
+    Route("password_change", None, self_service=True),
+    Route("otp_setup", None, self_service=True),
+    Route("otp_verify", None, self_service=True),
+    Route("user_list", P.USER_MANAGE),
+    Route("user_new", P.USER_MANAGE),
+    Route("user_edit", P.USER_MANAGE, kwargs=("account",)),
+    Route("user_reset_password", P.USER_MANAGE, kwargs=("account",), post_only=True),
 ]

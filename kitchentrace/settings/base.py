@@ -1,9 +1,12 @@
 """KitchenTrace Respond settings. Env-driven, no secrets in repo."""
 
 import os
+from datetime import timedelta
 from pathlib import Path
 
 import dj_database_url
+
+from kitchentrace.core.enums import Role
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 DEBUG = False
@@ -16,6 +19,10 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django_otp",
+    "django_otp.plugins.otp_totp",
+    "django_otp.plugins.otp_static",
+    "axes",
     "kitchentrace.core",
     "kitchentrace.accounts",
     "kitchentrace.operations",
@@ -30,8 +37,13 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django_otp.middleware.OTPMiddleware",
+    "axes.middleware.AxesMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "kitchentrace.accounts.middleware.MembershipMiddleware",
+    "kitchentrace.accounts.middleware.SessionLimitMiddleware",
+    "kitchentrace.accounts.middleware.PasswordChangeRequiredMiddleware",
+    "kitchentrace.accounts.middleware.OtpRequiredMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
 
@@ -77,14 +89,41 @@ STORAGES = {
         "OPTIONS": {"location": str(KT_PRIVATE_MEDIA_ROOT)},
     },
 }
+PASSWORD_HASHERS = [
+    "django.contrib.auth.hashers.Argon2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
+    "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher",
+    "django.contrib.auth.hashers.BCryptSHA256PasswordHasher",
+    "django.contrib.auth.hashers.ScryptPasswordHasher",
+]
 AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
-        "OPTIONS": {"min_length": 8},
+        "OPTIONS": {"min_length": 12},
     },
     {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
 ]
-SESSION_COOKIE_AGE = 8 * 3600
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+AXES_ENABLED = True
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = timedelta(minutes=15)
+AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
+AXES_RESET_ON_SUCCESS = True
+AXES_LOCKOUT_TEMPLATE = "accounts/locked.html"
+KT_SESSION_IDLE_SECONDS = int(os.environ.get("KT_SESSION_IDLE_SECONDS", "1800"))
+KT_SESSION_MAX_SECONDS = 8 * 3600
+KT_OTP_REQUIRED_ROLES = [
+    role.strip()
+    for role in os.environ.get("KT_OTP_REQUIRED_ROLES", Role.ORG_ADMIN.value).split(",")
+    if role.strip()
+]
+OTP_TOTP_ISSUER = "KitchenTrace Respond"
+SESSION_COOKIE_AGE = KT_SESSION_MAX_SECONDS
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 CSRF_COOKIE_HTTPONLY = False
 LOGIN_URL = "/accounts/login/"

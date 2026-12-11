@@ -58,6 +58,7 @@ def _urls(org):
         "delivery": line.delivery,
         "meal_pk": session.meals.order_by("pk").first(),
         "session_pk": session,
+        "account": get_user_model().objects.get(username="demo_storekeeper"),
     }
     return [(r.name, r.url(objects), r.permission) for r in GET_ROUTES]
 

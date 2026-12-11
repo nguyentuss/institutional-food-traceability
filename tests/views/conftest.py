@@ -1,6 +1,7 @@
 import pytest
 from django.core.files.base import ContentFile
 
+from kitchentrace.core.enums import Role
 from tests.factories import (
     BatchFactory,
     BatchLotUseFactory,
@@ -18,7 +19,7 @@ from tests.factories import (
 
 
 @pytest.fixture
-def route_objects(org):
+def route_objects(org, member):
     """One object of each fixture name that a `Route` can ask for, all in `org`."""
     lot = LotFactory(org=org)
     batch = BatchFactory(org=org)
@@ -46,4 +47,5 @@ def route_objects(org):
         "delivery": line.delivery,
         "meal_pk": meal_batch.meal,
         "session_pk": session,
+        "account": member(Role.STOREKEEPER),
     }
