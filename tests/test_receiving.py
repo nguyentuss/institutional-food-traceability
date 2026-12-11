@@ -2,7 +2,7 @@
 
 import pytest
 
-from operations.models import Delivery, DeliveryLine, Supplier
+from kitchentrace.operations.models import Delivery, DeliveryLine, Supplier
 from tests.conftest import login
 
 

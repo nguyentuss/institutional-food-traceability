@@ -15,7 +15,7 @@ def _without_csrf(content):
 def test_dossier_reproducible_and_missing(client, seeded):
     from django.contrib.auth.models import User
 
-    from incidents.models import Incident
+    from kitchentrace.incidents.models import Incident
 
     inc = Incident.objects.first()
     u = User.objects.get(username="demo_food_service_manager")
@@ -32,7 +32,7 @@ def test_dossier_reproducible_and_missing(client, seeded):
 
 @pytest.mark.django_db
 def test_lab_not_interpreted(seeded):
-    from evidence.models import EvidenceItem
+    from kitchentrace.evidence.models import EvidenceItem
 
     # model has no verdict field by construction
     assert not any(f.name == "verdict" for f in EvidenceItem._meta.get_fields())

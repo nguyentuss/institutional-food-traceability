@@ -2,7 +2,7 @@
 
 import pytest
 
-from operations.models import Lot, Meal, Product, ServingLocation, Supplier
+from kitchentrace.operations.models import Lot, Meal, Product, ServingLocation, Supplier
 from tests.conftest import login
 
 
@@ -19,7 +19,7 @@ def test_batch_session_sample(client, org, users):
         {"dish": "Canh", "kitchen": "Bếp", "lot_ids": ",".join(str(lot.pk) for lot in lots)},
     )
     assert r.status_code in (302, 200)
-    from operations.models import PreparationBatch
+    from kitchentrace.operations.models import PreparationBatch
 
     b = PreparationBatch.objects.get(org=org, dish="Canh")
     assert b.lot_uses.count() == 3
@@ -46,12 +46,12 @@ def test_batch_session_sample(client, org, users):
             "meal_ids": f"{m1.pk},{m2.pk}",
         },
     )
-    from operations.models import ServingSession
+    from kitchentrace.operations.models import ServingSession
 
     sess = ServingSession.objects.get(org=org, roster_ref="R-1")
     assert sess.headcount_mismatch and sess.meals.count() == 2
     # unlinked sample -> exception queue
     c.post("/samples/new/", {"meal": m1.pk, "storage_slot": "T9"})
-    from operations.models import RetainedSample
+    from kitchentrace.operations.models import RetainedSample
 
     assert RetainedSample.objects.filter(org=org, batch__isnull=True).exists()

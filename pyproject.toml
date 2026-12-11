@@ -6,6 +6,8 @@ requires-python = ">=3.12"
 dependencies = [
     "django>=5.2,<5.3",
     "pillow>=10",
+    "dj-database-url>=2.2",
+    "psycopg[binary]>=3.2",
 ]
 
 [dependency-groups]
@@ -24,12 +26,12 @@ docs = [
 package = false
 
 [tool.pytest.ini_options]
-DJANGO_SETTINGS_MODULE = "config.settings"
+DJANGO_SETTINGS_MODULE = "kitchentrace.settings.test"
 python_files = ["test_*.py"]
 addopts = "--strict-markers --cov --cov-report=term-missing:skip-covered"
 
 [tool.coverage.run]
-source = ["accounts", "operations", "trace", "incidents", "evidence"]
+source = ["kitchentrace"]
 omit = ["*/migrations/*"]
 
 [tool.coverage.report]
@@ -47,11 +49,11 @@ ignore = ["E501", "RUF001", "RUF002", "RUF003", "RUF012"]
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["S101", "S105", "S106"]
 "tests/test_*.py" = ["PT018", "PT015", "B011", "C401"]  # PR-06 removes this line
-"operations/views.py" = ["BLE001", "S112"]  # PR-08 removes this line
-"incidents/views.py" = ["BLE001", "S112", "SIM105"]  # PR-08 removes this line
-"evidence/views.py" = ["BLE001"]  # PR-08 removes this line
-"trace/*.py" = ["BLE001"]  # PR-09 removes this line
-"operations/management/commands/evaluate.py" = ["C401"]  # PR-09 removes this line
-"operations/management/commands/seed_demo.py" = ["S311"]  # Seeded demo data needs no secure random
-"*/models.py" = ["DJ001", "DJ008", "DJ012"]  # PR-07 removes this line
-"incidents/transitions.py" = ["SIM102"]  # PR-10 removes this line
+"kitchentrace/operations/views.py" = ["BLE001", "S112"]  # PR-08 removes this line
+"kitchentrace/incidents/views.py" = ["BLE001", "S112", "SIM105"]  # PR-08 removes this line
+"kitchentrace/evidence/views.py" = ["BLE001"]  # PR-08 removes this line
+"kitchentrace/lineage/*.py" = ["BLE001"]  # PR-09 removes this line
+"kitchentrace/operations/management/commands/evaluate.py" = ["C401"]  # PR-09 removes this line
+"kitchentrace/operations/management/commands/seed_demo.py" = ["S311"]  # Seeded demo data needs no secure random
+"kitchentrace/*/models.py" = ["DJ001", "DJ008", "DJ012"]  # PR-07 removes this line
+"kitchentrace/incidents/transitions.py" = ["SIM102"]  # PR-10 removes this line

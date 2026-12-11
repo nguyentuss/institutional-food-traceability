@@ -2,8 +2,8 @@
 
 import pytest
 
-from incidents.models import HoldAction, Incident
-from incidents.transitions import TransitionError, apply_transition, check_notify
+from kitchentrace.incidents.models import HoldAction, Incident
+from kitchentrace.incidents.transitions import TransitionError, apply_transition, check_notify
 from tests.conftest import login
 
 
@@ -28,7 +28,7 @@ def test_external_notify_blocked_from_reported(seeded):
 def test_full_walk_with_gates(seeded):
     from django.contrib.auth.models import User
 
-    from accounts.models import Organization
+    from kitchentrace.accounts.models import Organization
 
     org = Organization.objects.get(name="An Phát Catering")
     mgr = User.objects.get(username="demo_incident_manager")
@@ -42,7 +42,7 @@ def test_full_walk_with_gates(seeded):
         assert False
     except TransitionError:
         pass
-    from operations.models import Lot
+    from kitchentrace.operations.models import Lot
 
     pork = Lot.objects.get(proxy_code="LOT-HP-0610-A")
     HoldAction.objects.create(
@@ -55,7 +55,7 @@ def test_full_walk_with_gates(seeded):
         assert False
     except TransitionError:
         pass
-    from evidence.models import EvidenceItem
+    from kitchentrace.evidence.models import EvidenceItem
 
     EvidenceItem.objects.create(
         org=org, source="lab", uploader=mgr, kind="LAB", incident=inc, note="PCR neg"
@@ -65,7 +65,7 @@ def test_full_walk_with_gates(seeded):
     inc.save()
     apply_transition(inc, "RESOLVED", actor=mgr)
     # DOCUMENTED requires dossier checklist (needs notification)
-    from incidents.models import Notification
+    from kitchentrace.incidents.models import Notification
 
     Notification.objects.create(
         org=org,

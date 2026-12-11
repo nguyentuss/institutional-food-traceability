@@ -3,7 +3,7 @@
 import pytest
 from django.contrib.auth.models import User
 
-from accounts.models import Membership, Organization
+from kitchentrace.accounts.models import Membership, Organization
 from tests.conftest import login
 
 POST_ROUTES = [
@@ -27,7 +27,7 @@ def test_authorized_and_unauthorized(client, org, users):
 
 @pytest.mark.django_db
 def test_cross_org_isolation(client, org, users):
-    from operations.models import Supplier
+    from kitchentrace.operations.models import Supplier
 
     other = Organization.objects.create(name="Other")
     u2 = User.objects.create_user(username="other", password="xY123456!")
@@ -42,7 +42,7 @@ def test_cross_org_isolation(client, org, users):
 
 @pytest.mark.django_db
 def test_readonly_has_no_post(client, org, users):
-    from operations.models import Delivery
+    from kitchentrace.operations.models import Delivery
 
     c = login(client, users["AUTHORITY_READONLY"])
     assert c.get("/evidence/").status_code == 200

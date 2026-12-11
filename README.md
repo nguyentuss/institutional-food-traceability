@@ -36,7 +36,7 @@ Sign in as `demo_kitchen_staff` for steps 1 to 4, and then change the user as th
 ## Demo users
 
 The seed creates one user for each role.
-The password is in `operations/management/commands/seed_demo.py`.
+The password is in `kitchentrace/operations/management/commands/seed_demo.py`.
 
 | User name | Role |
 | --- | --- |

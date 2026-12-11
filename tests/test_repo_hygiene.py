@@ -49,7 +49,7 @@ def test_pages_load_no_remote_script(client):
 
 
 def test_no_dead_module():
-    assert importlib.util.find_spec("incidents.permissions") is None
+    assert importlib.util.find_spec("kitchentrace.incidents.permissions") is None
 
 
 def _load_mermaid_tool():

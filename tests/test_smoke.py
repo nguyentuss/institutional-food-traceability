@@ -3,10 +3,10 @@ from django.contrib.auth.models import User
 from django.test import Client
 from django.urls import reverse
 
-from accounts.models import Membership
-from accounts.permissions import can
-from incidents.models import Incident
-from operations.models import Lot, ServingSession
+from kitchentrace.accounts.models import Membership
+from kitchentrace.accounts.permissions import can
+from kitchentrace.incidents.models import Incident
+from kitchentrace.operations.models import Lot, ServingSession
 
 ROLES = [
     "KITCHEN_STAFF",

@@ -1,7 +1,7 @@
 import pytest
 from django.contrib.auth.models import User
 
-from accounts.models import Membership, Organization
+from kitchentrace.accounts.models import Membership, Organization
 
 
 @pytest.fixture
@@ -33,7 +33,7 @@ def seeded(db):
 
     call_command("seed_demo", seed=42)
     call_command("seed_incident")
-    from accounts.models import Organization
+    from kitchentrace.accounts.models import Organization
 
     return Organization.objects.get(name="An Phát Catering")
 

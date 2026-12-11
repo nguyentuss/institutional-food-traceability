@@ -1,9 +1,9 @@
 """M4: engine both directions, six states, illegal transitions, exceptions surface."""
 
-from trace import provenance as pv
-from trace.engine import backward_trace, forward_trace
-
 import pytest
+
+from kitchentrace.lineage import provenance as pv
+from kitchentrace.lineage.engine import backward_trace, forward_trace
 
 
 def test_provenance_transitions():
@@ -31,7 +31,7 @@ def test_provenance_transitions():
 
 @pytest.mark.django_db
 def test_six_states_render(seeded):
-    from operations.models import Lot
+    from kitchentrace.operations.models import Lot
 
     pork = Lot.objects.get(proxy_code="LOT-HP-0610-A")
     hops = forward_trace(pork.pk)
@@ -42,7 +42,7 @@ def test_six_states_render(seeded):
 
 @pytest.mark.django_db
 def test_forward_backward_correct(seeded):
-    from operations.models import Lot, ServingSession
+    from kitchentrace.operations.models import Lot, ServingSession
 
     pork = Lot.objects.get(proxy_code="LOT-HP-0610-A")
     s1 = ServingSession.objects.get(roster_ref="R-D1")

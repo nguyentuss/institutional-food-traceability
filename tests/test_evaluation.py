@@ -5,9 +5,8 @@ import pytest
 
 @pytest.mark.django_db
 def test_seed_trace_matches_ground_truth(seeded):
-    from trace.engine import backward_trace, forward_trace
-
-    from operations.models import Lot, ServingSession
+    from kitchentrace.lineage.engine import backward_trace, forward_trace
+    from kitchentrace.operations.models import Lot, ServingSession
 
     pork = Lot.objects.get(proxy_code="LOT-HP-0610-A")
     s1 = ServingSession.objects.get(roster_ref="R-D1")
