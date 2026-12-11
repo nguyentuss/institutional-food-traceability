@@ -2,7 +2,16 @@ import pytest
 
 from kitchentrace.core.enums import Role
 from kitchentrace.operations.models import Delivery
-from tests.factories import LocationFactory, LotFactory, MealBatchFactory, SupplierFactory
+from tests.factories import (
+    DeliveryFactory,
+    LocationFactory,
+    LotFactory,
+    MealBatchFactory,
+    SampleFactory,
+    SessionFactory,
+    SessionMealFactory,
+    SupplierFactory,
+)
 
 pytestmark = pytest.mark.e2e
 
@@ -89,3 +98,23 @@ def test_rejected_row_shows_its_reason_in_browser(live_server, phone, member, or
     assert not reason.is_visible()
     phone.check('[name="lines-0-rejected"]')
     assert reason.is_visible()
+
+
+@pytest.mark.parametrize("path", ["/receiving/", "/batches/", "/sessions/", "/samples/"])
+def test_wide_list_scrolls_by_keyboard_at_360(
+    path, live_server, phone, member, org, login_as, axe_scan
+):
+    meal_link = MealBatchFactory(meal__org=org, batch__org=org, batch__dish="M" * 90)
+    session = SessionFactory(org=org, location=LocationFactory(org=org, name="L" * 90))
+    SessionMealFactory(session=session, meal=meal_link.meal)
+    SampleFactory(
+        org=org,
+        meal=meal_link.meal,
+        batch=meal_link.batch,
+        session=session,
+        storage_slot="S" * 90,
+    )
+    DeliveryFactory(org=org, supplier__org=org, supplier__canonical_name="D" * 90)
+    login_as(phone, member(Role.ORG_ADMIN))
+    phone.goto(f"{live_server.url}{path}")
+    assert axe_scan(phone) == []

@@ -2,7 +2,7 @@
 {% page_header eyebrow=_("Vận hành · kiểm thực bước 2") title=_("Mẻ chế biến") %}{% if can.BATCH_CREATE %}<a class="btn-big" href="{% url 'batch_new' %}">{% translate "+ Mẻ mới" %}</a>{% endif %}{% endpage_header %}
 {% include "components/list_filter.html" %}
 {% if batches %}
-<table class="resp"><caption>{% translate "Mẻ gần đây" %}</caption>
+<table class="resp" tabindex="0"><caption>{% translate "Mẻ gần đây" %}</caption>
 <thead><tr><th>{% translate "Món" %}</th><th>{% translate "Bếp" %}</th><th>{% translate "Bắt đầu" %}</th><th>{% translate "Nguồn gốc" %}</th></tr></thead>
 <tbody>{% for b in batches %}<tr>
 <td class="primary">{{ b.dish }}</td>

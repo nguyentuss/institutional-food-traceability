@@ -3,7 +3,7 @@
 {% page_header eyebrow=eyebrow_text title=_("Giữ hàng") %}{% if can.HOLD_MANAGE %}<a class="btn" href="{% url 'hold_bulk_new' inc.pk %}">{% translate "Giữ theo phạm vi" %}</a> <a class="btn-big" href="{% url 'hold_new' inc.pk %}">{% translate "+ Lệnh giữ mới" %}</a>{% endif %}{% endpage_header %}
 <p class="statusline">{% translate "Câu hỏi duy nhất: còn việc gì chưa xong thì lệnh này mới được coi là hoàn tất? Quá hạn không xác nhận thì lệnh giữ được leo thang theo lịch chạy của hệ thống." %}</p>
 {% if holds %}
-<table class="resp"><caption>{% translate "Danh sách lệnh giữ" %}</caption>
+<table class="resp" tabindex="0"><caption>{% translate "Danh sách lệnh giữ" %}</caption>
 <thead><tr><th>{% translate "Phạm vi" %}</th><th>{% translate "Trạng thái" %}</th><th>{% translate "Hạn" %}</th><th>{% translate "Xác nhận hoàn tất" %}</th></tr></thead>
 <tbody>{% for h in holds %}<tr>
 <td class="primary"><span class="meta">{{ h.scope_kind }}</span> {{ h.scope_label }}{% if h.assignee %}<br><span class="meta">{% blocktranslate with name=h.assignee.username trimmed %}Phụ trách: {{ name }}{% endblocktranslate %}</span>{% endif %}</td>

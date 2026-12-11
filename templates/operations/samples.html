@@ -3,7 +3,7 @@
 <p class="statusline">{% translate "Hũ mẫu phải gắn được với mẻ nấu và buổi ăn — không thì khi thu giữ sẽ vô dụng." %}</p>
 {% include "components/list_filter.html" %}
 {% if samples %}
-<table class="resp"><caption>{% translate "Hũ mẫu đang lưu" %}</caption>
+<table class="resp" tabindex="0"><caption>{% translate "Hũ mẫu đang lưu" %}</caption>
 <thead><tr><th>{% translate "Món" %}</th><th>{% translate "Mẻ" %}</th><th>{% translate "Buổi" %}</th><th>{% translate "Ô tủ" %}</th><th>{% translate "Xác thực" %}</th></tr></thead>
 <tbody>{% for s in samples %}<tr>
 <td class="primary">{{ s.meal }}<br><span class="chain">{% if s.batch %}<b>{{ s.batch }}</b> →{% else %}{% translate "mẻ?" %} →{% endif %} {{ s.meal }}{% if s.session %} → {{ s.session.location }}{% endif %}</span></td>

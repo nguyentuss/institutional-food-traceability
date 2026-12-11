@@ -6,7 +6,7 @@
 <div class="daystrip" aria-label="{% translate "Buổi theo ngày" %}">
 {% for d in daylist %}<span class="day{% if d.list|length > 3 %} flag{% endif %}"><b>{{ d.grouper|date:"d/m" }}</b> · <span class="num">{{ d.list|length }}</span> {% translate "buổi" %}</span>{% endfor %}
 </div>
-<table class="resp"><caption>{% translate "Buổi phục vụ gần đây" %}</caption>
+<table class="resp" tabindex="0"><caption>{% translate "Buổi phục vụ gần đây" %}</caption>
 <thead><tr><th>{% translate "Điểm" %}</th><th>{% translate "Ngày · ca" %}</th><th>{% translate "Số suất" %}</th><th>{% translate "Đối chiếu" %}</th></tr></thead>
 <tbody>{% for s in sessions %}<tr>
 <td class="primary">{{ s.location }}</td>

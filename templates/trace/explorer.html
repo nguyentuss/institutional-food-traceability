@@ -74,7 +74,7 @@
 <section class="block" id="table-view" aria-labelledby="table-h">
 <h2 id="table-h">{% translate "Dạng bảng" %}</h2>
 {% if table %}
-<table class="resp" id="hop-table"><caption class="vh">{% translate "Các chặng của sơ đồ" %}</caption>
+<table class="resp" id="hop-table" tabindex="0"><caption class="vh">{% translate "Các chặng của sơ đồ" %}</caption>
 <thead><tr><th scope="col">{% translate "Loại" %}</th><th scope="col">{% translate "Tên" %}</th><th scope="col">{% translate "Nguồn gốc" %}</th><th scope="col">{% translate "Căn cứ" %}</th></tr></thead>
 <tbody>{% for h in table %}<tr><td class="meta">{% include "trace/_kind.html" %}</td><td class="primary">{{ h.label }}</td><td>{% status_chip h.provenance %}</td><td class="meta">{{ h.basis }}</td></tr>{% endfor %}</tbody></table>
 {% else %}<p>{% translate "Chưa có mắt xích nào." %}</p>{% endif %}

@@ -2,7 +2,7 @@
 {% page_header eyebrow=_("Hồ sơ · theo dòng sự việc") title=_("Minh chứng") %}{% if can.EVIDENCE_CREATE %}<a class="btn-big" href="{% url 'evidence_new' %}">{% translate "+ Thêm" %}</a>{% endif %}{% endpage_header %}
 <p class="statusline">{% translate "Mỗi mục trả lời: cái gì · vì sao quan trọng · ai đưa · lúc nào · gắn với hồ sơ nào." %}</p>
 {% if items %}
-<table class="resp"><caption>{% translate "Danh sách minh chứng" %}</caption>
+<table class="resp" tabindex="0"><caption>{% translate "Danh sách minh chứng" %}</caption>
 <thead><tr><th>{% translate "Mục" %}</th><th>{% translate "Nguồn" %}</th><th>{% translate "Vụ việc" %}</th><th>{% translate "Xác thực" %}</th></tr></thead>
 <tbody>{% for e in items %}<tr>
 <td class="primary">{{ e.kind }} · {{ e.note|truncatechars:80|default:_("(không ghi chú)") }}{% if e.file %} · <a href="{% url 'evidence_file' e.pk %}">{{ e.file_name|default:_("tệp đính kèm") }}</a>{% endif %}<br><span class="meta num">{{ e.timestamp|date:"d/m H:i" }}</span></td>

@@ -2,7 +2,7 @@
 {% blocktranslate with org=request.org trimmed asvar eyebrow_text %}Quản trị · tổ chức {{ org }}{% endblocktranslate %}
 {% page_header eyebrow=eyebrow_text title=_("Người dùng") %}<a class="btn-big" href="{% url 'user_new' %}">{% translate "+ Người dùng mới" %}</a>{% endpage_header %}
 <p class="statusline">{% translate "Chỉ hiện người dùng thuộc tổ chức của bạn. Quản trị viên đặt lại mật khẩu khi người dùng quên." %}</p>
-<table class="resp"><caption>{% translate "Danh sách người dùng" %}</caption>
+<table class="resp" tabindex="0"><caption>{% translate "Danh sách người dùng" %}</caption>
 <thead><tr><th>{% translate "Tên đăng nhập" %}</th><th>{% translate "Họ và tên" %}</th><th>{% translate "Vai trò" %}</th><th>{% translate "Trạng thái" %}</th><th></th></tr></thead>
 <tbody>{% for u in users %}<tr>
 <td class="primary">{{ u.username }}</td>

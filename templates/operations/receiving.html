@@ -2,7 +2,7 @@
 {% page_header eyebrow=_("Vận hành · kiểm thực bước 1") title=_("Tiếp nhận") %}{% if can.RECEIVING_CREATE %}<a class="btn-big" href="{% url 'receiving_new' %}">{% translate "+ Phiếu giao" %}</a>{% endif %}{% endpage_header %}
 {% include "components/list_filter.html" %}
 {% if deliveries %}
-<table class="resp"><caption>{% translate "Phiếu giao gần đây" %}</caption>
+<table class="resp" tabindex="0"><caption>{% translate "Phiếu giao gần đây" %}</caption>
 <thead><tr><th>{% translate "Nhà cung cấp" %}</th><th>{% translate "Ngày giờ" %}</th><th>{% translate "Hóa đơn" %}</th><th>{% translate "Trạng thái" %}</th></tr></thead>
 <tbody>{% for d in deliveries %}<tr>
 <td class="primary">{{ d.supplier }}</td>

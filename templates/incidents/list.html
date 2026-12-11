@@ -1,7 +1,7 @@
 {% extends "base.html" %}{% block title %}{% translate "Sự cố" %}{% endblock %}{% block content %}
 {% page_header eyebrow=_("Ứng phó · danh sách vụ việc") title=_("Sự cố") %}{% if can.INCIDENT_CREATE %}<a class="btn-big" href="{% url 'incident_new' %}">{% translate "Báo nghi ngờ" %}</a>{% endif %}{% endpage_header %}
 {% if incidents %}
-<table class="resp"><caption>{% translate "Danh sách vụ việc" %}</caption>
+<table class="resp" tabindex="0"><caption>{% translate "Danh sách vụ việc" %}</caption>
 <thead><tr><th>{% translate "Tiêu đề" %}</th><th>{% translate "Trạng thái" %}</th><th>{% translate "Ca" %}</th><th>{% translate "Báo lúc" %}</th></tr></thead>
 <tbody>{% for i in incidents %}<tr>
 <td class="primary"><a href="{% url 'incident_detail' i.pk %}">{{ i.title }}</a></td>

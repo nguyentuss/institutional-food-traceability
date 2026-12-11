@@ -5,7 +5,7 @@
 {% if lots or batches %}
 <section class="block" aria-labelledby="bulk-h">
 <h2 id="bulk-h">{% blocktranslate with count=total trimmed %}Sẽ tạo {{ count }} lệnh giữ{% endblocktranslate %}</h2>
-<table class="resp"><caption class="vh">{% translate "Các lệnh giữ sẽ được tạo" %}</caption>
+<table class="resp" tabindex="0"><caption class="vh">{% translate "Các lệnh giữ sẽ được tạo" %}</caption>
 <thead><tr><th>{% translate "Loại" %}</th><th>{% translate "Phạm vi" %}</th></tr></thead>
 <tbody>
 {% for lot in lots %}<tr><td class="meta">{% translate "Lô" %}</td><td class="primary">{{ lot.code }}</td></tr>{% endfor %}
