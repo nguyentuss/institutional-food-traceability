@@ -1,0 +1,1 @@
+<button type="button" id="add-row" class="btn btn-ghost" hx-get="{% url 'receiving_row' %}?index={{ next_index }}" hx-target="#delivery-rows" hx-swap="beforeend"{% if oob %} hx-swap-oob="true"{% endif %}>{% translate "+ Thêm dòng hàng" %}</button>

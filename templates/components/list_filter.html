@@ -1,0 +1,5 @@
+<form class="listfilter" method="get" role="search" aria-label="{% translate "Tìm trong danh sách" %}">
+<div class="field"><label for="{{ filters.q.id_for_label }}">{{ filters.q.label }}</label>{{ filters.q }}</div>
+<div class="field"><label for="{{ filters.date.id_for_label }}">{{ filters.date.label }}</label>{{ filters.date }}</div>
+<div class="field"><button type="submit">{% translate "Tìm" %}</button>{% if filtered %} <a class="btn btn-ghost" href="{{ request.path }}">{% translate "Xóa bộ lọc" %}</a>{% endif %}</div>
+</form>

@@ -1,0 +1,25 @@
+{% extends "home.html" %}{% block variant %}
+<section class="capture-actions" aria-label="{% translate "Ghi nhận mới" %}">
+{% if can.RECEIVING_CREATE %}<a class="btn-big" data-action="receiving_new" href="{% url 'receiving_new' %}">{% translate "+ Phiếu tiếp nhận" %}</a>{% endif %}
+{% if can.BATCH_CREATE %}<a class="btn-big" data-action="batch_new" href="{% url 'batch_new' %}">{% translate "+ Mẻ chế biến" %}</a>{% endif %}
+{% if can.SESSION_CREATE %}<a class="btn-big" data-action="session_new" href="{% url 'session_new' %}">{% translate "+ Buổi ăn" %}</a>{% endif %}
+{% if can.SAMPLE_CREATE %}<a class="btn-big" data-action="sample_new" href="{% url 'sample_new' %}">{% translate "+ Mẫu lưu" %}</a>{% endif %}
+</section>
+
+<section class="block" aria-label="{% translate "Trạng thái trong ngày" %}">
+<h2>{% translate "Hôm nay" %}</h2>
+<div class="kv">
+<div><div class="k">{% translate "Phiếu tiếp nhận hôm nay" %}</div><div class="v">{{ today_deliveries }}</div></div>
+<div><div class="k">{% translate "Mẻ chế biến hôm nay" %}</div><div class="v">{{ today_batches }}</div></div>
+<div><div class="k">{% translate "Buổi ăn hôm nay" %}</div><div class="v">{{ today_sessions }}</div></div>
+<div><div class="k">{% translate "Mẫu lưu hôm nay" %}</div><div class="v">{{ today_samples }}</div></div>
+</div>
+</section>
+
+<section class="block" aria-label="{% translate "Ghi nhận gần đây của bạn" %}">
+<h2>{% translate "Ghi nhận gần đây của bạn" %}</h2>
+{% if own_records %}
+<ul class="timeline">{% for a in own_records %}<li><time>{{ a.timestamp|date:"d/m H:i" }}</time>{{ a.action }} — {{ a.detail|truncatechars:60 }}</li>{% endfor %}</ul>
+{% else %}<div class="empty">{% translate "Bạn chưa ghi nhận gì." %}</div>{% endif %}
+</section>
+{% endblock %}

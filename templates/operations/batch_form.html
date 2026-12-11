@@ -3,8 +3,21 @@
 <p class="statusline">{% translate "Nguyên liệu → lô → mẻ nấu. Lô hôm nay đã chọn sẵn — chỉ chạm để bỏ bớt." %}</p>
 <form method="post">{% csrf_token %}
 <fieldset><legend>{% translate "Mẻ nấu" %}</legend>
-{% include "components/form_fields.html" %}
+{% include "components/form_errors.html" %}
+{% include "components/field.html" with field=form.dish %}
+{% include "components/field.html" with field=form.kitchen %}
+<div class="field">
+<label for="lot-search">{% translate "Lô nguyên liệu" %}</label>
+<input type="search" id="lot-search" name="q" autocomplete="off" placeholder="{% translate "Tìm theo mã lô, mặt hàng, nhà cung cấp" %}" hx-get="{% url 'batch_lot_options' %}" hx-trigger="input changed delay:300ms, search" hx-target="#lot-options" hx-swap="outerHTML" hx-include="#lot-options input:checked">
+<p class="help" id="lot-help">{% translate "Lô của 3 ngày gần nhất. Lô hôm nay đã chọn sẵn, bỏ chọn lô không dùng." %}</p>
+{% if form.lots.errors %}<ul class="errorlist">{% for error in form.lots.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+{% include "operations/_lot_options.html" %}
+</div>
+{% include "components/field.html" with field=form.meal %}
+{% include "components/field.html" with field=form.new_meal_name %}
+<div class="field check"><label for="{{ form.entered_late.id_for_label }}">{% field_control form.entered_late %} {{ form.entered_late.label }}</label><p class="help" id="{{ form.entered_late.auto_id }}_helptext">{{ form.entered_late.help_text }}</p></div>
+{% include "components/field.html" with field=form.notes %}
 </fieldset>
-<p><button class="btn-big" type="submit">{% translate "Lưu mẻ" %}</button> <a class="btn btn-ghost" href="{% url 'batches' %}">{% translate "Quay lại" %}</a></p>
+<div class="savebar"><button class="btn-big" type="submit">{% translate "Lưu mẻ" %}</button> <a class="btn btn-ghost" href="{% url 'batches' %}">{% translate "Quay lại" %}</a></div>
 </form>
 {% endblock %}

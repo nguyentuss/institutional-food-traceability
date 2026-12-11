@@ -1,7 +1,7 @@
 {% if is_paginated %}
 <nav class="pager" aria-label="{% translate "Phân trang" %}"><p>
-{% if page_obj.has_previous %}<a class="btn btn-ghost" href="?page=1">{% translate "« Trang đầu" %}</a> <a class="btn btn-ghost" href="?page={{ page_obj.previous_page_number }}">{% translate "← Trang trước" %}</a>{% endif %}
+{% if page_obj.has_previous %}<a class="btn btn-ghost" href="?{{ page_query }}page=1">{% translate "« Trang đầu" %}</a> <a class="btn btn-ghost" href="?{{ page_query }}page={{ page_obj.previous_page_number }}">{% translate "← Trang trước" %}</a>{% endif %}
 <span class="num">{% blocktranslate with number=page_obj.number total=paginator.num_pages trimmed %}Trang {{ number }} / {{ total }}{% endblocktranslate %}</span>
-{% if page_obj.has_next %}<a class="btn btn-ghost" href="?page={{ page_obj.next_page_number }}">{% translate "Trang sau →" %}</a> <a class="btn btn-ghost" href="?page={{ paginator.num_pages }}">{% translate "Trang cuối »" %}</a>{% endif %}
+{% if page_obj.has_next %}<a class="btn btn-ghost" href="?{{ page_query }}page={{ page_obj.next_page_number }}">{% translate "Trang sau →" %}</a> <a class="btn btn-ghost" href="?{{ page_query }}page={{ paginator.num_pages }}">{% translate "Trang cuối »" %}</a>{% endif %}
 </p></nav>
 {% endif %}

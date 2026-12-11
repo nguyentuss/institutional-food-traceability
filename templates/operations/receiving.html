@@ -1,5 +1,6 @@
 {% extends "base.html" %}{% block title %}{% translate "Tiếp nhận" %}{% endblock %}{% block content %}
 {% page_header eyebrow=_("Vận hành · kiểm thực bước 1") title=_("Tiếp nhận") %}{% if can.RECEIVING_CREATE %}<a class="btn-big" href="{% url 'receiving_new' %}">{% translate "+ Phiếu giao" %}</a>{% endif %}{% endpage_header %}
+{% include "components/list_filter.html" %}
 {% if deliveries %}
 <table class="resp"><caption>{% translate "Phiếu giao gần đây" %}</caption>
 <thead><tr><th>{% translate "Nhà cung cấp" %}</th><th>{% translate "Ngày giờ" %}</th><th>{% translate "Hóa đơn" %}</th><th>{% translate "Trạng thái" %}</th></tr></thead>
@@ -9,6 +10,8 @@
 <td class="num">{{ d.invoice_ref|default:"—" }}</td>
 <td>{% if d.state == DeliveryState.DUPLICATE_FLAGGED %}{% status_chip "UNCERTAIN" label=_("Trùng phiếu — cần xác nhận") %}{% else %}{% translate "Đã nhận" %}{% endif %}</td>
 </tr>{% endfor %}</tbody></table>
+{% elif filtered %}
+<div class="empty"><p><strong>{% translate "Không có kết quả phù hợp." %}</strong></p></div>
 {% else %}
 {% if can.RECEIVING_CREATE %}{% url 'receiving_new' as empty_url %}{% endif %}
 {% include "components/empty_state.html" with title=_("Chưa có phiếu giao nào hôm nay.") action_url=empty_url action_label=_("Nhập phiếu đầu tiên") %}

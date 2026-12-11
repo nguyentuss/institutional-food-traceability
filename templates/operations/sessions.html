@@ -1,5 +1,6 @@
 {% extends "base.html" %}{% block title %}{% translate "Buổi ăn" %}{% endblock %}{% block content %}
 {% page_header eyebrow=_("Vận hành · kiểm thực bước 3") title=_("Buổi ăn") %}{% if can.SESSION_CREATE %}<a class="btn-big" href="{% url 'session_new' %}">{% translate "+ Buổi mới" %}</a>{% endif %}{% endpage_header %}
+{% include "components/list_filter.html" %}
 {% if sessions %}
 {% regroup sessions by date as daylist %}
 <div class="daystrip" aria-label="{% translate "Buổi theo ngày" %}">
@@ -13,6 +14,8 @@
 <td class="n">{{ s.headcount }}</td>
 <td>{% if s.headcount_mismatch %}{% status_chip "UNCERTAIN" label=_("Lệch danh sách") %}{% else %}{% translate "Khớp" %}{% endif %}</td>
 </tr>{% endfor %}</tbody></table>
+{% elif filtered %}
+<div class="empty"><p><strong>{% translate "Không có kết quả phù hợp." %}</strong></p></div>
 {% else %}
 {% if can.SESSION_CREATE %}{% url 'session_new' as empty_url %}{% endif %}
 {% include "components/empty_state.html" with title=_("Chưa có buổi ăn nào.") action_url=empty_url action_label=_("Tạo buổi đầu tiên") %}

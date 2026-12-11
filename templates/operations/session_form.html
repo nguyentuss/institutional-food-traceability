@@ -2,8 +2,25 @@
 {% include "components/page_header.html" with eyebrow=_("Vận hành · mẻ → món → buổi → nhóm") title=_("Buổi ăn mới") %}
 <form method="post">{% csrf_token %}
 <fieldset><legend>{% translate "Buổi phục vụ" %}</legend>
-{% include "components/form_fields.html" %}
+{% include "components/form_errors.html" %}
+{% include "components/field.html" with field=form.location %}
+{% include "components/field.html" with field=form.date %}
+<div id="meal-choices" class="field">
+<p class="label" id="meal-label">{{ form.meals.label }}</p>
+{% with selected=form.chosen_meals %}
+<div class="lotlist" role="group" aria-labelledby="meal-label">
+{% for meal in form.meals_of_date %}<label class="lotopt"><input type="checkbox" name="meals" value="{{ meal.pk }}"{% if meal.pk|stringformat:"s" in selected %} checked{% endif %}> <span><b>{{ meal.name }}</b>{% for batch in meal.batches.all %}{% if forloop.first %} · {% else %}, {% endif %}{{ batch.dish }}{% empty %} · {% translate "chưa có mẻ" %}{% endfor %}</span></label>
+{% empty %}<p class="help">{% translate "Không có món ăn nào trong ngày này." %}</p>{% endfor %}
+</div>
+{% endwith %}
+{% if form.meals.errors %}<ul class="errorlist">{% for error in form.meals.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+</div>
+{% include "components/field.html" with field=form.slot %}
+{% include "components/field.html" with field=form.roster_ref %}
+{% include "components/field.html" with field=form.headcount %}
+{% include "components/field.html" with field=form.roster_count %}
+{% include "components/field.html" with field=form.notes %}
 </fieldset>
-<p><button class="btn-big" type="submit">{% translate "Lưu buổi" %}</button> <a class="btn btn-ghost" href="{% url 'sessions' %}">{% translate "Quay lại" %}</a></p>
+<div class="savebar"><button class="btn-big" type="submit">{% translate "Lưu buổi" %}</button> <a class="btn btn-ghost" href="{% url 'sessions' %}">{% translate "Quay lại" %}</a></div>
 </form>
 {% endblock %}

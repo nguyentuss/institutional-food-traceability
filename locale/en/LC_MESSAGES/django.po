@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KitchenTrace Respond\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 20:16+0700\n"
+"POT-Creation-Date: 2026-12-11 20:45+0700\n"
 "PO-Revision-Date: 2026-12-11 20:16+0700\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -420,30 +420,50 @@ msgstr ""
 msgid "Không thể chuyển lệnh giữ từ %(source)s sang %(target)s."
 msgstr "Cannot move the hold order from %(source)s to %(target)s."
 
-#, python-format
-msgid "Dòng %(number)s: cần dạng «tên hàng, số lượng, đơn vị»."
-msgstr "Line %(number)s: use the form \"item, quantity, unit\"."
+msgid "cái"
+msgstr "piece"
 
-#, python-format
-msgid "Dòng %(number)s: số lượng «%(value)s» không phải là số."
-msgstr "Line %(number)s: the quantity \"%(value)s\" is not a number."
+msgid "hộp"
+msgstr "box"
 
-#, python-format
-msgid "Dòng %(number)s: số lượng phải từ 0 đến dưới %(max)s."
-msgstr "Line %(number)s: the quantity must be from 0 to less than %(max)s."
+msgid "túi"
+msgstr "bag"
 
 msgid "Số hóa đơn"
 msgstr "Invoice number"
 
-msgid "Các dòng hàng"
-msgstr "Item lines"
+msgid "Tên hàng"
+msgstr "Item name"
 
-msgid ""
-"Mỗi dòng: tên hàng, số lượng, đơn vị (ví dụ: Thịt heo, 40, kg). Bỏ trống đơn "
-"vị thì dùng kg."
-msgstr ""
-"Each line: item, quantity, unit (example: Pork, 40, kg). If the unit is "
-"empty, kg is used."
+msgid "Số nhận"
+msgstr "Received quantity"
+
+msgid "Đơn vị"
+msgstr "Unit"
+
+msgid "Số trên hóa đơn"
+msgstr "Invoice quantity"
+
+msgid "Mã lô nhà cung cấp"
+msgstr "Supplier lot code"
+
+msgid "Trả lại hàng này"
+msgstr "Return this item"
+
+msgid "Lý do trả hàng"
+msgstr "Reason for return"
+
+msgid "Ảnh hàng"
+msgstr "Photo of the item"
+
+msgid "Cần nhập tên hàng."
+msgstr "Enter the item name."
+
+msgid "Cần nhập số lượng nhận."
+msgstr "Enter the received quantity."
+
+msgid "Cần ghi lý do trả hàng."
+msgstr "Enter the reason for the return."
 
 msgid "Cần ít nhất một dòng hàng."
 msgstr "At least one item line is needed."
@@ -453,6 +473,9 @@ msgstr "Dish"
 
 msgid "Nhập trễ (ghi bù sau ca)"
 msgstr "Late entry (recorded after the shift)"
+
+msgid "Mẻ nhập trễ chỉ được ghi là «có thể», không phải «đã xác nhận»."
+msgstr "A late batch is recorded as \"probable\", not as \"confirmed\"."
 
 msgid "Lô hôm nay đã chọn sẵn. Bỏ chọn lô không dùng."
 msgstr "Today's lots are already selected. Clear the lots that were not used."
@@ -550,11 +573,20 @@ msgstr ""
 msgid "Cần chọn ít nhất một mẻ chế biến."
 msgstr "Choose at least one preparation batch."
 
+msgid "Tìm kiếm"
+msgstr "Search"
+
 msgid "Cảnh báo trùng: đã có phiếu giao giống hệt hôm nay."
 msgstr "Duplicate warning: an identical delivery note already exists today."
 
+msgid "Xử lý phiếu nghi trùng"
+msgstr "Handle a suspected duplicate note"
+
 msgid "Lệch sĩ số: số suất thực tế khác danh sách."
 msgstr "Headcount mismatch: the actual portions differ from the roster."
+
+msgid "Điều chỉnh sĩ số"
+msgstr "Adjust the headcount"
 
 msgid "Lưu"
 msgstr "Save"
@@ -628,15 +660,6 @@ msgstr "Settle quantity"
 
 msgid "Đã chốt số lượng."
 msgstr "The quantity was settled."
-
-msgid "Số nhận"
-msgstr "Received quantity"
-
-msgid "Số trên hóa đơn"
-msgstr "Invoice quantity"
-
-msgid "Xử lý phiếu nghi trùng"
-msgstr "Handle a suspected duplicate note"
 
 msgid "Cùng nhà cung cấp, cùng ngày và cùng mặt hàng với một phiếu đã có."
 msgstr "Same supplier, same day, and same item as an existing note."
@@ -978,6 +1001,15 @@ msgstr ""
 msgid "Ngôn ngữ"
 msgstr "Language"
 
+msgid "Tìm trong danh sách"
+msgstr "Search in the list"
+
+msgid "Tìm"
+msgstr "Search"
+
+msgid "Xóa bộ lọc"
+msgstr "Clear filters"
+
 msgid "Phân trang"
 msgstr "Pagination"
 
@@ -1202,20 +1234,26 @@ msgstr ""
 "Deliveries → preparation → meal sessions → incidents → trace → holds → "
 "records."
 
-msgid "Cần chú ý ngay"
-msgstr "Needs attention now"
+msgid "Ghi nhận mới"
+msgstr "New records"
 
-msgid "Lệnh giữ quá hạn:"
-msgstr "Overdue hold order:"
+msgid "+ Phiếu tiếp nhận"
+msgstr "+ Delivery note"
 
-msgid "Dòng vận hành hôm nay"
-msgstr "Operations flow today"
+msgid "+ Mẻ chế biến"
+msgstr "+ Preparation batch"
 
-msgid "Phục vụ"
-msgstr "Serving"
+msgid "+ Buổi ăn"
+msgstr "+ Serving session"
+
+msgid "+ Mẫu lưu"
+msgstr "+ Retained sample"
 
 msgid "Trạng thái trong ngày"
 msgstr "State of the day"
+
+msgid "Hôm nay"
+msgstr "Today"
 
 msgid "Phiếu tiếp nhận hôm nay"
 msgstr "Delivery notes today"
@@ -1225,6 +1263,21 @@ msgstr "Preparation batches today"
 
 msgid "Buổi ăn hôm nay"
 msgstr "Meal sessions today"
+
+msgid "Mẫu lưu hôm nay"
+msgstr "Retained samples today"
+
+msgid "Ghi nhận gần đây của bạn"
+msgstr "Your recent records"
+
+msgid "Bạn chưa ghi nhận gì."
+msgstr "You have not recorded anything yet."
+
+msgid "Cần chú ý ngay"
+msgstr "Needs attention now"
+
+msgid "Lệnh giữ quá hạn:"
+msgstr "Overdue hold order:"
 
 msgid "Lệnh giữ đang mở"
 msgstr "Open hold orders"
@@ -1241,12 +1294,6 @@ msgstr "No exception is open. Each link is clear."
 
 msgid "Sức khỏe truy vết: các nhóm ngoại lệ theo số lượng"
 msgstr "Trace health: the exception groups by count"
-
-msgid "+ Phiếu tiếp nhận"
-msgstr "+ Delivery note"
-
-msgid "+ Mẻ chế biến"
-msgstr "+ Preparation batch"
 
 msgid "Báo nghi ngờ"
 msgstr "Report a suspicion"
@@ -1562,6 +1609,16 @@ msgstr "The incident is in its last state and has no next step."
 msgid "Minh chứng kèm theo"
 msgstr "Attached evidence"
 
+msgid "+ Thêm dòng hàng"
+msgstr "+ Add an item row"
+
+#, python-format
+msgid "Dòng hàng %(number)s"
+msgstr "Item row %(number)s"
+
+msgid "Không có lô nào khớp."
+msgstr "No lot matches."
+
 msgid "Mẻ mới"
 msgstr "New batch"
 
@@ -1575,6 +1632,12 @@ msgstr ""
 
 msgid "Mẻ nấu"
 msgstr "Cooking batch"
+
+msgid "Tìm theo mã lô, mặt hàng, nhà cung cấp"
+msgstr "Search by lot code, product, or supplier"
+
+msgid "Lô của 3 ngày gần nhất. Lô hôm nay đã chọn sẵn, bỏ chọn lô không dùng."
+msgstr "Lots of the last 3 days. Today's lots are already selected. Clear the lots that were not used."
 
 msgid "Lưu mẻ"
 msgstr "Save batch"
@@ -1599,6 +1662,9 @@ msgstr "Provenance"
 
 msgid "Tại lúc nấu"
 msgstr "At cooking time"
+
+msgid "Không có kết quả phù hợp."
+msgstr "No result matches."
 
 msgid "Chưa có mẻ nào."
 msgstr "No batch yet."
@@ -1846,6 +1912,12 @@ msgstr "Operations · batch → dish → session → group"
 
 msgid "Buổi phục vụ"
 msgstr "Serving session"
+
+msgid "chưa có mẻ"
+msgstr "no batch yet"
+
+msgid "Không có món ăn nào trong ngày này."
+msgstr "No meal on this day."
 
 msgid "Lưu buổi"
 msgstr "Save session"

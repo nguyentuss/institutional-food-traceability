@@ -3,8 +3,14 @@
 <p class="statusline">{% translate "Gắn mẻ + buổi ngay — mẫu thiếu liên kết sẽ vào ngoại lệ." %}</p>
 <form method="post">{% csrf_token %}
 <fieldset><legend>{% translate "Hũ mẫu" %}</legend>
-{% include "components/form_fields.html" %}
+{% include "components/form_errors.html" %}
+{% include "components/field.html" with field=form.meal force_required=True %}
+<div id="sample-fields">
+{% include "components/field.html" with field=form.batch %}
+{% include "components/field.html" with field=form.session %}
+{% include "components/field.html" with field=form.storage_slot %}
+</div>
 </fieldset>
-<p><button class="btn-big" type="submit">{% translate "Lưu mẫu" %}</button> <a class="btn btn-ghost" href="{% url 'samples' %}">{% translate "Quay lại" %}</a></p>
+<div class="savebar"><button class="btn-big" type="submit">{% translate "Lưu mẫu" %}</button> <a class="btn btn-ghost" href="{% url 'samples' %}">{% translate "Quay lại" %}</a></div>
 </form>
 {% endblock %}

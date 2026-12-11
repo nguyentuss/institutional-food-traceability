@@ -5,7 +5,7 @@ from django.urls import reverse
 from kitchentrace.core.enums import Role
 from tests.views.routes import ROUTES
 
-GET_ROUTES = [r for r in ROUTES if not r.post_only]
+GET_ROUTES = [r for r in ROUTES if not r.post_only and not r.fragment]
 
 
 @pytest.mark.django_db

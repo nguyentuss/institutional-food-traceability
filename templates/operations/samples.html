@@ -1,6 +1,7 @@
 {% extends "base.html" %}{% block title %}{% translate "Lưu mẫu" %}{% endblock %}{% block content %}
 {% page_header eyebrow=_("Vận hành · mẫu gắn mẻ + buổi") title=_("Lưu mẫu") %}{% if can.SAMPLE_CREATE %}<a class="btn-big" href="{% url 'sample_new' %}">{% translate "+ Mẫu mới" %}</a>{% endif %}{% endpage_header %}
 <p class="statusline">{% translate "Hũ mẫu phải gắn được với mẻ nấu và buổi ăn — không thì khi thu giữ sẽ vô dụng." %}</p>
+{% include "components/list_filter.html" %}
 {% if samples %}
 <table class="resp"><caption>{% translate "Hũ mẫu đang lưu" %}</caption>
 <thead><tr><th>{% translate "Món" %}</th><th>{% translate "Mẻ" %}</th><th>{% translate "Buổi" %}</th><th>{% translate "Ô tủ" %}</th><th>{% translate "Xác thực" %}</th></tr></thead>
@@ -11,6 +12,8 @@
 <td class="num">{{ s.storage_slot|default:"—" }}</td>
 <td>{% load kitchen %}{% status_chip s.provenance %}</td>
 </tr>{% endfor %}</tbody></table>
+{% elif filtered %}
+<div class="empty"><p><strong>{% translate "Không có kết quả phù hợp." %}</strong></p></div>
 {% else %}
 {% if can.SAMPLE_CREATE %}{% url 'sample_new' as empty_url %}{% endif %}
 {% include "components/empty_state.html" with title=_("Chưa có mẫu nào.") action_url=empty_url action_label=_("Lưu mẫu đầu tiên") %}

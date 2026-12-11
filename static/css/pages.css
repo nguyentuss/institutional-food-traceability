@@ -387,3 +387,110 @@ body.focus .pagefoot {
     grid-template-columns: 8rem 1fr 2.5rem;
   }
 }
+
+/* capture forms: rows, lot lists, and the sticky save bar */
+.savebar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  gap: var(--s2);
+  flex-wrap: wrap;
+  padding: var(--s3) 0;
+  background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+
+.delrow {
+  display: grid;
+  gap: 0 var(--s3);
+  grid-template-columns: 1fr;
+}
+
+.delrow .field,
+.delrow-reason {
+  min-width: 0;
+}
+
+.delrow-pair {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--s3);
+}
+
+.delrow-reason {
+  display: none;
+}
+
+.delrow:has(input[name$="-rejected"]:checked) .delrow-reason {
+  display: block;
+}
+
+.field.check label {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--target);
+  font-weight: 600;
+}
+
+.lotlist {
+  display: grid;
+  gap: var(--s1);
+  max-height: 18rem;
+  overflow-y: auto;
+  margin-top: var(--s2);
+}
+
+.lotopt {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--target);
+  padding: 0 var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  font-weight: 400;
+  margin: 0;
+}
+
+.lotopt.held {
+  background: var(--miss-bg);
+  color: var(--muted);
+}
+
+.capture-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: var(--s3);
+  margin-bottom: var(--s5);
+}
+
+.listfilter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s2) var(--s3);
+  margin-bottom: var(--s4);
+}
+
+.listfilter .field {
+  margin: 0;
+}
+
+p.label {
+  font-weight: 600;
+  font-size: 0.88rem;
+  margin: 0 0 var(--s1);
+}
+
+@media (max-width: 720px) {
+  .capture-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .listfilter .field {
+    flex: 1 1 100%;
+  }
+}

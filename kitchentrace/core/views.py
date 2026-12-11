@@ -69,23 +69,77 @@ def private_file_response(field_file, *, filename: str = "") -> FileResponse:
     return response
 
 
+CAPTURE_CREATE = (
+    Permission.RECEIVING_CREATE,
+    Permission.BATCH_CREATE,
+    Permission.SESSION_CREATE,
+    Permission.SAMPLE_CREATE,
+)
+
+
+def home_variant(role) -> str:
+    """`capture` for a role that records work in the kitchen, `oversight` for the other roles."""
+    allowed = POLICY.permissions_for(role)
+    if Permission.INCIDENT_TRANSITION in allowed:
+        return "oversight"
+    return "capture" if allowed.intersection(CAPTURE_CREATE) else "oversight"
+
+
 class HomeView(PolicyRequiredMixin, TemplateView):
     permission = None
     allow_anonymous = True
     template_name = "home.html"
 
-    def get_context_data(self, **kwargs):
-        from kitchentrace.evidence.models import AuditEntry
-        from kitchentrace.incidents.models import HoldAction, Incident
-        from kitchentrace.operations.models import Delivery, PreparationBatch, ServingSession
-        from kitchentrace.operations.queries import ExceptionQueue
+    def get_template_names(self):
+        if self.org is None:
+            return [self.template_name]
+        return [f"home_{home_variant(self.role)}.html"]
 
+    def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context["authed"] = self.request.user.is_authenticated
-        org = self.org
-        if org is None:
+        if self.org is None:
             return context
-        today = timezone.localdate()
+        if home_variant(self.role) == "capture":
+            context.update(self.capture_context())
+        else:
+            context.update(self.oversight_context())
+        return context
+
+    def capture_context(self):
+        from kitchentrace.evidence.models import AuditEntry
+        from kitchentrace.operations.models import (
+            Delivery,
+            PreparationBatch,
+            RetainedSample,
+            ServingSession,
+        )
+
+        org, today = self.org, timezone.localdate()
+        return {
+            "today_deliveries": Delivery.objects.for_org(org)
+            .filter(received_at__date=today)
+            .count(),
+            "today_batches": PreparationBatch.objects.for_org(org)
+            .filter(started_at__date=today)
+            .count(),
+            "today_sessions": ServingSession.objects.for_org(org).filter(date=today).count(),
+            "today_samples": RetainedSample.objects.for_org(org)
+            .filter(taken_at__date=today)
+            .count(),
+            "own_records": list(
+                AuditEntry.objects.for_org(org)
+                .filter(actor=self.request.user)
+                .order_by("-timestamp", "-pk")[:5]
+            ),
+        }
+
+    def oversight_context(self):
+        from kitchentrace.evidence.models import AuditEntry
+        from kitchentrace.incidents.models import HoldAction, Incident
+        from kitchentrace.operations.queries import ExceptionQueue
+
+        org = self.org
         counts = ExceptionQueue(org).counts()
         exc = {
             _("Lô thiếu mã"): counts["lots_without_code"],
@@ -96,26 +150,16 @@ class HomeView(PolicyRequiredMixin, TemplateView):
             _("Nhập trễ"): counts["late_batches"],
             _("Món chưa có mẻ"): counts["meals_without_batch"],
         }
-        context.update(
-            {
-                "incidents": Incident.objects.for_org(org)
-                .filter(state__in=IncidentState.ACTIVE)
-                .order_by("-reported_at")[:5],
-                "overdue_holds": list(HoldAction.objects.for_org(org).overdue(timezone.now())[:50]),
-                "open_holds": HoldAction.objects.for_org(org).open().count(),
-                "today_deliveries": Delivery.objects.for_org(org)
-                .filter(received_at__date=today)
-                .count(),
-                "today_batches": PreparationBatch.objects.for_org(org)
-                .filter(started_at__date=today)
-                .count(),
-                "today_sessions": ServingSession.objects.for_org(org).filter(date=today).count(),
-                "exc": exc,
-                "exc_total": sum(exc.values()),
-                "recent": AuditEntry.objects.for_org(org).order_by("-timestamp")[:8],
-            }
-        )
-        return context
+        return {
+            "incidents": Incident.objects.for_org(org)
+            .filter(state__in=IncidentState.ACTIVE)
+            .order_by("-reported_at")[:5],
+            "overdue_holds": list(HoldAction.objects.for_org(org).overdue(timezone.now())[:50]),
+            "open_holds": HoldAction.objects.for_org(org).open().count(),
+            "exc": exc,
+            "exc_total": sum(exc.values()),
+            "recent": AuditEntry.objects.for_org(org).order_by("-timestamp")[:8],
+        }
 
 
 def permission_denied(request, exception=None):

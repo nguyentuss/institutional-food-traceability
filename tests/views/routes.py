@@ -32,6 +32,7 @@ class Route:
     kwargs: tuple[str, ...] = ()  # names of the object fixtures, for example ("incident",)
     post_only: bool = False
     self_service: bool = False  # a page where each user changes own account, also a read-only role
+    fragment: bool = False  # a GET that returns a piece of a page for htmx
 
     @property
     def needed_for_post(self) -> P | None:
@@ -46,8 +47,10 @@ ROUTES: list[Route] = [
     Route("home", None),
     Route("receiving", P.RECEIVING_VIEW),
     Route("receiving_new", P.RECEIVING_CREATE),
+    Route("receiving_row", P.RECEIVING_CREATE, fragment=True),
     Route("batches", P.BATCH_VIEW),
     Route("batch_new", P.BATCH_CREATE),
+    Route("batch_lot_options", P.BATCH_CREATE, fragment=True),
     Route("sessions", P.SESSION_VIEW),
     Route("session_new", P.SESSION_CREATE),
     Route("samples", P.SAMPLE_VIEW),

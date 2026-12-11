@@ -1,17 +1,27 @@
+from urllib.parse import urlencode
+
+from django import forms
 from django.contrib import messages
-from django.shortcuts import get_object_or_404
-from django.urls import reverse_lazy
+from django.db.models import Q
+from django.http import HttpResponseBadRequest
+from django.shortcuts import get_object_or_404, render
+from django.urls import reverse, reverse_lazy
 from django.utils.functional import cached_property
+from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 from django.views.generic import FormView, ListView, TemplateView, View
 
 from kitchentrace.core.enums import DeliveryState
 from kitchentrace.core.errors import DomainError
-from kitchentrace.core.policy import Permission
+from kitchentrace.core.policy import POLICY, Permission
 from kitchentrace.core.views import OrgFormMixin, PolicyRequiredMixin, private_file_response
 from kitchentrace.operations.forms import (
+    DELIVERY_ROWS,
+    MAX_DELIVERY_ROWS,
     BatchForm,
     DeliveryForm,
+    DeliveryLineForm,
+    DeliveryLineFormSet,
     DuplicateResolveForm,
     LineSettleForm,
     LotCodeForm,
@@ -27,10 +37,11 @@ from kitchentrace.operations.models import (
     Lot,
     Meal,
     PreparationBatch,
+    Product,
     RetainedSample,
     ServingSession,
 )
-from kitchentrace.operations.queries import ExceptionQueue
+from kitchentrace.operations.queries import ExceptionQueue, lot_options
 from kitchentrace.operations.services import (
     BatchService,
     ReceivingService,
@@ -39,16 +50,80 @@ from kitchentrace.operations.services import (
 )
 
 
-class DeliveryListView(PolicyRequiredMixin, ListView):
+class ListFilterForm(forms.Form):
+    """The `q` and `date` of a capture list. A bad value is dropped, and the list stays open."""
+
+    q = forms.CharField(
+        max_length=100,
+        required=False,
+        label=_("Tìm kiếm"),
+        widget=forms.TextInput(attrs={"type": "search"}),
+    )
+    date = forms.DateField(
+        required=False,
+        label=_("Ngày"),
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+    )
+
+
+class FilteredListView(PolicyRequiredMixin, ListView):
+    """A capture list with a search field and a date. A subclass names the fields to search."""
+
+    paginate_by = 50
+    search_fields: tuple[str, ...] = ()
+    date_field = ""
+
+    @cached_property
+    def filters(self):
+        form = ListFilterForm(self.request.GET)
+        form.is_valid()
+        return form
+
+    def get_queryset(self):
+        queryset = self.base_queryset()
+        q = self.filters.cleaned_data.get("q", "").strip()
+        if q:
+            match = Q()
+            for field in self.search_fields:
+                match |= Q(**{f"{field}__icontains": q})
+            queryset = queryset.filter(match)
+        day = self.filters.cleaned_data.get("date")
+        if day:
+            queryset = queryset.filter(**{self.date_field: day})
+        return queryset
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        kept = {
+            name: value
+            for name, value in self.filters.cleaned_data.items()
+            if value not in ("", None)
+        }
+        kept = {name: str(value).strip() for name, value in kept.items()}
+        context["filters"] = self.filters
+        context["filtered"] = bool(kept)
+        context["page_query"] = f"{urlencode(kept)}&" if kept else ""
+        return context
+
+
+class DeliveryListView(FilteredListView):
     permission = Permission.RECEIVING_VIEW
     template_name = "operations/receiving.html"
     context_object_name = "deliveries"
-    paginate_by = 50
+    search_fields = ("supplier__canonical_name", "invoice_ref")
+    date_field = "received_at__date"
 
-    def get_queryset(self):
+    def base_queryset(self):
         return (
             Delivery.objects.for_org(self.org).select_related("supplier").order_by("-received_at")
         )
+
+
+def warning_with_link(role, text, url_name, pk, label):
+    """The text of a warning, with a link to a resolve page only if the role can open it."""
+    if not POLICY.allows(role, Permission.EXCEPTION_RESOLVE):
+        return text
+    return format_html('{} <a href="{}">{}</a>', text, reverse(url_name, kwargs={"pk": pk}), label)
 
 
 class DeliveryCreateView(PolicyRequiredMixin, OrgFormMixin, FormView):
@@ -57,16 +132,68 @@ class DeliveryCreateView(PolicyRequiredMixin, OrgFormMixin, FormView):
     template_name = "operations/receiving_form.html"
     success_url = reverse_lazy("receiving")
 
+    @cached_property
+    def formset(self):
+        if self.request.method == "POST":
+            return DeliveryLineFormSet(self.request.POST, self.request.FILES)
+        return DeliveryLineFormSet()
+
+    def get_context_data(self, **kwargs):
+        products = Product.objects.for_org(self.org).order_by("name").values_list("name", flat=True)
+        return {
+            **super().get_context_data(**kwargs),
+            "formset": self.formset,
+            "products": products,
+            "next_index": len(self.formset.forms),
+        }
+
+    def post(self, request, *args, **kwargs):
+        form = self.get_form()
+        form_ok, rows_ok = form.is_valid(), self.formset.is_valid()
+        if form_ok and rows_ok:
+            return self.form_valid(form)
+        return self.form_invalid(form)
+
     def form_valid(self, form):
         service = ReceivingService(org=self.org, actor=self.request.user)
         delivery = service.record_delivery(
             supplier=form.cleaned_data["supplier"],
             invoice_ref=form.cleaned_data["invoice_ref"],
-            lines=form.cleaned_data["lines_text"],
+            lines=self.formset.to_inputs(),
         )
         if delivery.state == DeliveryState.DUPLICATE_FLAGGED:
-            messages.warning(self.request, _("Cảnh báo trùng: đã có phiếu giao giống hệt hôm nay."))
+            text = _("Cảnh báo trùng: đã có phiếu giao giống hệt hôm nay.")
+            messages.warning(
+                self.request,
+                warning_with_link(
+                    self.role,
+                    text,
+                    "exception_duplicate",
+                    delivery.pk,
+                    _("Xử lý phiếu nghi trùng"),
+                ),
+            )
         return super().form_valid(form)
+
+
+class DeliveryRowView(PolicyRequiredMixin, View):
+    """One more empty row of the delivery form, for the button that adds a row."""
+
+    permission = Permission.RECEIVING_CREATE
+
+    def get(self, request):
+        try:
+            index = int(request.GET.get("index", DELIVERY_ROWS))
+        except ValueError:
+            return HttpResponseBadRequest("index")
+        if not 0 <= index < MAX_DELIVERY_ROWS:
+            return HttpResponseBadRequest("index")
+        form = DeliveryLineForm(prefix=f"lines-{index}")
+        return render(
+            request,
+            "operations/_delivery_row.html",
+            {"form": form, "index": index, "oob": True, "next_index": index + 1},
+        )
 
 
 class DeliveryLinePhotoView(PolicyRequiredMixin, View):
@@ -77,13 +204,14 @@ class DeliveryLinePhotoView(PolicyRequiredMixin, View):
         return private_file_response(line.photo)
 
 
-class BatchListView(PolicyRequiredMixin, ListView):
+class BatchListView(FilteredListView):
     permission = Permission.BATCH_VIEW
     template_name = "operations/batches.html"
     context_object_name = "batches"
-    paginate_by = 50
+    search_fields = ("dish",)
+    date_field = "started_at__date"
 
-    def get_queryset(self):
+    def base_queryset(self):
         return PreparationBatch.objects.for_org(self.org).order_by("-started_at")
 
 
@@ -92,6 +220,12 @@ class BatchCreateView(PolicyRequiredMixin, OrgFormMixin, FormView):
     form_class = BatchForm
     template_name = "operations/batch_form.html"
     success_url = reverse_lazy("batches")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        form = context["form"]
+        context["lots"] = lot_options(self.org, selected=form["lots"].value() or ())
+        return context
 
     def form_valid(self, form):
         data = form.cleaned_data
@@ -107,13 +241,25 @@ class BatchCreateView(PolicyRequiredMixin, OrgFormMixin, FormView):
         return super().form_valid(form)
 
 
-class SessionListView(PolicyRequiredMixin, ListView):
+class BatchLotOptionsView(PolicyRequiredMixin, View):
+    """The list of lots for the search field of the batch form."""
+
+    permission = Permission.BATCH_CREATE
+
+    def get(self, request):
+        selected = [value for value in request.GET.getlist("lots") if value.isdigit()]
+        lots = lot_options(self.org, q=request.GET.get("q", "")[:100], selected=selected)
+        return render(request, "operations/_lot_options.html", {"lots": lots})
+
+
+class SessionListView(FilteredListView):
     permission = Permission.SESSION_VIEW
     template_name = "operations/sessions.html"
     context_object_name = "sessions"
-    paginate_by = 50
+    search_fields = ("location__name",)
+    date_field = "date"
 
-    def get_queryset(self):
+    def base_queryset(self):
         return (
             ServingSession.objects.for_org(self.org)
             .select_related("location")
@@ -127,22 +273,38 @@ class SessionCreateView(PolicyRequiredMixin, OrgFormMixin, FormView):
     template_name = "operations/session_form.html"
     success_url = reverse_lazy("sessions")
 
+    def get_initial(self):
+        initial = super().get_initial()
+        if self.request.GET.get("date"):
+            initial["date"] = self.request.GET["date"]
+        return initial
+
     def form_valid(self, form):
         session = SessionService(org=self.org, actor=self.request.user).record_session(
             **form.cleaned_data
         )
         if session.headcount_mismatch:
-            messages.warning(self.request, _("Lệch sĩ số: số suất thực tế khác danh sách."))
+            messages.warning(
+                self.request,
+                warning_with_link(
+                    self.role,
+                    _("Lệch sĩ số: số suất thực tế khác danh sách."),
+                    "exception_session_counts",
+                    session.pk,
+                    _("Điều chỉnh sĩ số"),
+                ),
+            )
         return super().form_valid(form)
 
 
-class SampleListView(PolicyRequiredMixin, ListView):
+class SampleListView(FilteredListView):
     permission = Permission.SAMPLE_VIEW
     template_name = "operations/samples.html"
     context_object_name = "samples"
-    paginate_by = 50
+    search_fields = ("meal__name",)
+    date_field = "taken_at__date"
 
-    def get_queryset(self):
+    def base_queryset(self):
         return (
             RetainedSample.objects.for_org(self.org)
             .select_related("meal", "batch", "session__location")
@@ -155,6 +317,12 @@ class SampleCreateView(PolicyRequiredMixin, OrgFormMixin, FormView):
     form_class = SampleForm
     template_name = "operations/sample_form.html"
     success_url = reverse_lazy("samples")
+
+    def get_initial(self):
+        initial = super().get_initial()
+        if self.request.GET.get("meal"):
+            initial["meal"] = self.request.GET["meal"]
+        return initial
 
     def form_valid(self, form):
         SampleService(org=self.org, actor=self.request.user).record_sample(**form.cleaned_data)

@@ -67,13 +67,15 @@ class ReceivingService(TenantService):
             product, _ = Product.objects.get_or_create(
                 org=self.org, name=line.product_name, defaults={"unit_options": [line.unit]}
             )
-            lot = Lot.objects.create(
-                org=self.org,
-                supplier=supplier,
-                product=product,
-                external_code=line.lot_code or None,
-                proxy_code=None if line.lot_code else f"PROXY-{delivery.pk}-{number:02d}",
-            )
+            lot = None
+            if not line.rejected:
+                lot = Lot.objects.create(
+                    org=self.org,
+                    supplier=supplier,
+                    product=product,
+                    external_code=line.lot_code or None,
+                    proxy_code=None if line.lot_code else f"PROXY-{delivery.pk}-{number:02d}",
+                )
             DeliveryLine.objects.create(
                 delivery=delivery,
                 product=product,
