@@ -1,8 +1,14 @@
 """M6: lab never interpreted, dossier reproducibility + MISSING, audit append."""
 
+import re
+
 import pytest
 
 from tests.conftest import login
+
+
+def _without_csrf(content):
+    return re.sub(rb'name="csrfmiddlewaretoken" value="[^"]+"', b"", content)
 
 
 @pytest.mark.django_db
@@ -16,7 +22,7 @@ def test_dossier_reproducible_and_missing(client, seeded):
     c = login(client, u)
     r1 = c.get(f"/incidents/{inc.pk}/report/")
     r2 = c.get(f"/incidents/{inc.pk}/report/")
-    assert r1.status_code == 200 and r1.content == r2.content
+    assert r1.status_code == 200 and _without_csrf(r1.content) == _without_csrf(r2.content)
     # seeded gaps render explicit MISSING
     assert b"MISSING" in r1.content
     # CSV edges

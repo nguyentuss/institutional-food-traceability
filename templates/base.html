@@ -49,6 +49,8 @@ p{margin:0 0 var(--s3);max-width:70ch}
 .nav[aria-current="page"]{background:rgba(255,255,255,.18);color:#fff;font-weight:600}
 .userbox{margin-left:auto;font-size:.82rem;color:#cfe3d6;display:flex;align-items:center;gap:var(--s2)}
 .userbox a{color:#fff}
+.logout-form{display:inline;margin:0}
+.navlink-button{background:none;border:0;color:#fff;font:inherit;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 .4rem}
 /* page */
 main{max-width:1080px;margin:0 auto;padding:var(--s5) var(--s4) var(--s6)}
 main.narrow{max-width:860px}
@@ -208,7 +210,9 @@ footer.pagefoot{max-width:1080px;margin:0 auto;padding:var(--s4);color:var(--mut
 </span>
 </nav>
 <span class="userbox">
-{% if user.is_authenticated %}{{ user.username }} · {{ role|default:"" }} · <a href="/accounts/logout/">Đăng xuất</a>
+{% if user.is_authenticated %}{{ user.username }} · {{ role|default:"" }} · <form method="post" action="{% url 'logout' %}" class="logout-form">{% csrf_token %}
+  <button type="submit" class="navlink-button">Đăng xuất</button>
+</form>
 {% else %}<a href="/accounts/login/">Đăng nhập</a>{% endif %}
 </span>
 {% endwith %}

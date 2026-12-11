@@ -30,7 +30,7 @@ source = ["accounts", "operations", "trace", "incidents", "evidence"]
 omit = ["*/migrations/*"]
 
 [tool.coverage.report]
-fail_under = 79
+fail_under = 80
 
 [tool.ruff]
 line-length = 100
