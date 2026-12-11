@@ -1,4 +1,4 @@
-"""\u00a719 metrics against seed ground truth. Prints score table."""
+"""§19 metrics against seed ground truth. Prints score table."""
 
 import time
 from trace.engine import backward_trace, forward_trace
@@ -22,7 +22,7 @@ class Command(BaseCommand):
     help = "Evaluate trace metrics vs ground truth"
 
     def handle(self, *args, **opts):
-        org = Organization.objects.get(name="An Ph\u00e1t Catering")
+        org = Organization.objects.get(name="An Phát Catering")
         pork = Lot.objects.filter(org=org, proxy_code="LOT-HP-0610-A").first()
         s1 = ServingSession.objects.filter(org=org, roster_ref="R-D1").first()
         # ground truth: sessions reachable via ORM from pork lot

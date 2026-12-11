@@ -1,6 +1,6 @@
 # UI Audit — KitchenTrace Respond (pre-redesign)
 
-Scope: 27 Django templates + `templates/base.html` shell. No JS framework; htmx CDN only.
+Scope: 27 Django templates + `templates/base.html` shell. No JS framework and no remote script.
 Mode per Impeccable: Operate. Design read: operational incident-response tool for kitchen/site/incident staff under time pressure; calm trust-first language; native CSS + lineage trees + tabular data.
 
 ## Information architecture (current)

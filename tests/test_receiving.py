@@ -12,7 +12,7 @@ def test_delivery_with_proxy_and_rejection(client, org, users):
     c = login(client, users["KITCHEN_STAFF"])
     r = c.post(
         "/receiving/new/",
-        {"supplier": s.pk, "invoice_ref": "HD-1", "lines_text": "Rau,10,kg\nC\u1ea3i,5,kg"},
+        {"supplier": s.pk, "invoice_ref": "HD-1", "lines_text": "Rau,10,kg\nCải,5,kg"},
     )
     assert r.status_code in (302, 200)
     d = Delivery.objects.get(org=org, invoice_ref="HD-1")
@@ -23,7 +23,7 @@ def test_delivery_with_proxy_and_rejection(client, org, users):
     # rejection first-class
     line = d.lines.first()
     line.rejected = True
-    line.reject_reason = "h\u00e9o"
+    line.reject_reason = "héo"
     line.save()
     assert DeliveryLine.objects.filter(rejected=True).exists()
 
@@ -32,12 +32,10 @@ def test_delivery_with_proxy_and_rejection(client, org, users):
 def test_duplicate_warning_and_conflict(client, org, users):
     s = Supplier.objects.create(org=org, canonical_name="NCC Dup")
     c = login(client, users["KITCHEN_STAFF"])
-    c.post(
-        "/receiving/new/", {"supplier": s.pk, "invoice_ref": "HD-A", "lines_text": "G\u1ea1o,10,kg"}
-    )
+    c.post("/receiving/new/", {"supplier": s.pk, "invoice_ref": "HD-A", "lines_text": "Gạo,10,kg"})
     c.post(
         "/receiving/new/",
-        {"supplier": s.pk, "invoice_ref": "HD-A2", "lines_text": "G\u1ea1o,10,kg"},
+        {"supplier": s.pk, "invoice_ref": "HD-A2", "lines_text": "Gạo,10,kg"},
     )
     d2 = Delivery.objects.filter(org=org, invoice_ref="HD-A2").first()
     assert d2 is not None and d2.state == "DUPLICATE_FLAGGED"

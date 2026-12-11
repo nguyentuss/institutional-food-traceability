@@ -112,7 +112,7 @@ class PreparationBatch(models.Model):
     objects = OrgManager()
     org = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="batches")
     dish = models.CharField(max_length=200)
-    kitchen = models.CharField(max_length=200, default="B\u1ebfp trung t\u00e2m")
+    kitchen = models.CharField(max_length=200, default="Bếp trung tâm")
     started_at = models.DateTimeField(default=timezone.now)
     cook = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True
@@ -173,7 +173,7 @@ class ServingSession(models.Model):
     org = models.ForeignKey(Organization, on_delete=models.CASCADE, related_name="sessions")
     location = models.ForeignKey(ServingLocation, on_delete=models.CASCADE, related_name="sessions")
     date = models.DateField(default=timezone.now)
-    slot = models.CharField(max_length=50, default="tr\u01b0a")
+    slot = models.CharField(max_length=50, default="trưa")
     roster_ref = models.CharField(max_length=200, blank=True)
     headcount = models.PositiveIntegerField(default=0)
     roster_count = models.PositiveIntegerField(default=0)
@@ -226,4 +226,4 @@ class RetainedSample(models.Model):
         return self.batch is None or self.session is None
 
     def __str__(self):
-        return f"M\u1eabu {self.meal} @ {self.storage_slot}"
+        return f"Mẫu {self.meal} @ {self.storage_slot}"

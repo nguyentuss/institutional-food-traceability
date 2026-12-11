@@ -47,7 +47,7 @@ def incident_new(request):
     if request.method == "POST":
         inc = Incident.objects.create(
             org=request.org,
-            title=request.POST.get("title", "S\u1ef1 c\u1ed1")[:300],
+            title=request.POST.get("title", "Sự cố")[:300],
             reported_by=request.user,
             case_count=int(request.POST.get("case_count", "1") or 1),
             common_meals=request.POST.get("common_meals", ""),
@@ -144,9 +144,9 @@ def incident_transition(request, pk):
         inc.save()
         try:
             apply_transition(inc, to_state, actor=request.user)
-            messages.success(request, f"Chuy\u1ec3n {to_state} th\u00e0nh c\u00f4ng.")
+            messages.success(request, f"Chuyển {to_state} thành công.")
         except TransitionError as e:
-            messages.error(request, f"Chuy\u1ec3n tr\u1ea1ng th\u00e1i b\u1ecb ch\u1eb7n: {e}")
+            messages.error(request, f"Chuyển trạng thái bị chặn: {e}")
         return redirect("incident_detail", pk=pk)
     return render(request, "incidents/transition.html", {"inc": inc})
 
@@ -245,9 +245,7 @@ def hold_confirm(request, pk, hid):
         note = request.POST.get("evidence_note", "")
         has_file = bool(request.FILES.get("evidence"))
         if not (has_file or note):
-            messages.error(
-                request, "CONFIRMED c\u1ea7n \u1ea3nh ho\u1eb7c x\u00e1c nh\u1eadn (photo/ack)."
-            )
+            messages.error(request, "CONFIRMED cần ảnh hoặc xác nhận (photo/ack).")
             return redirect("incident_holds", pk=pk)
         if has_file:
             h.evidence = request.FILES["evidence"]
@@ -255,30 +253,30 @@ def hold_confirm(request, pk, hid):
         h.state = "CONFIRMED"
         h.save()
         _audit(request, "hold.confirmed", h.pk, note[:200], incident=inc)
-        messages.success(request, "Hold \u0111\u00e3 CONFIRMED.")
+        messages.success(request, "Hold đã CONFIRMED.")
     return redirect("incident_holds", pk=pk)
 
 
 NOTIF_TEMPLATES = {
     ("INTERNAL", "REPORTED"): (
-        "[N\u1ed9i b\u1ed9] Ghi nh\u1eadn nghi ng\u1edd]",
-        "M\u00f4 t\u1ea3 s\u1ef1 vi\u1ec7c, s\u1ed1 ca, b\u1eefa \u0103n chung.",
+        "[Nội bộ] Ghi nhận nghi ngờ]",
+        "Mô tả sự việc, số ca, bữa ăn chung.",
     ),
     ("SITE", "CONTAINED"): (
-        "[Site] Gi\u1eef h\u00e0ng t\u1ea1m th\u1eddi]",
-        "Danh s\u00e1ch m\u00f3n/l\u00f4 b\u1ecb gi\u1eef + h\u1ea1n x\u1eed l\u00fd.",
+        "[Site] Giữ hàng tạm thời]",
+        "Danh sách món/lô bị giữ + hạn xử lý.",
     ),
     ("SUPPLIER", "CONTAINED"): (
-        "[NCC] Y\u00eau c\u1ea7u gi\u1eef l\u00f4]",
-        "M\u00e3 l\u00f4, h\u00f3a \u0111\u01a1n, y\u00eau c\u1ea7u x\u00e1c nh\u1eadn.",
+        "[NCC] Yêu cầu giữ lô]",
+        "Mã lô, hóa đơn, yêu cầu xác nhận.",
     ),
     ("AUTHORITY", "CONTAINED"): (
-        "[B\u00e1o c\u00e1o] Nghi ng\u1eddf ATTP]",
-        "S\u1ed1 ca, b\u1eefa \u0103n, m\u1eabu l\u01b0u, ph\u1ea1m vi.",
+        "[Báo cáo] Nghi ngờf ATTP]",
+        "Số ca, bữa ăn, mẫu lưu, phạm vi.",
     ),
     ("GROUP_REPS", "CONTAINED"): (
-        "[\u0110\u1ea1i di\u1ec7n] Th\u00f4ng b\u00e1o]",
-        "B\u1eefa \u0103n li\u00ean quan, h\u01b0\u1edbng d\u1eabn theo d\u00f5i.",
+        "[Đại diện] Thông báo]",
+        "Bữa ăn liên quan, hướng dẫn theo dõi.",
     ),
 }
 
@@ -295,7 +293,7 @@ def incident_notify(request, pk):
             return redirect("incident_detail", pk=pk)
         subj, body = NOTIF_TEMPLATES.get(
             (audience, inc.state),
-            (request.POST.get("subject", "Th\u00f4ng b\u00e1o"), request.POST.get("body", "")),
+            (request.POST.get("subject", "Thông báo"), request.POST.get("body", "")),
         )
         simulated = audience in ("SUPPLIER", "AUTHORITY")  # SIMULATED external endpoint for demo
         Notification.objects.create(
@@ -321,7 +319,7 @@ def incident_notify(request, pk):
         )
         messages.success(
             request,
-            f"\u0110\u00e3 g\u1eedi {audience}."
+            f"Đã gửi {audience}."
             + (" (SIMULATED external endpoint — demo only)" if simulated else ""),
         )
         return redirect("incident_detail", pk=pk)

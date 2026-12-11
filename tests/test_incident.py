@@ -30,7 +30,7 @@ def test_full_walk_with_gates(seeded):
 
     from accounts.models import Organization
 
-    org = Organization.objects.get(name="An Ph\u00e1t Catering")
+    org = Organization.objects.get(name="An Phát Catering")
     mgr = User.objects.get(username="demo_incident_manager")
     inc = Incident.objects.filter(state="REPORTED").first()
     # missing evidence blocks UNDER_INVESTIGATION? incident seeded complete -> passes

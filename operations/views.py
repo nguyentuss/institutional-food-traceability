@@ -98,7 +98,7 @@ def receiving_new(request):
                 d.save(update_fields=["state", "duplicate_of", "resolution"])
                 messages.warning(
                     request,
-                    "C\u1ea3nh b\u00e1o tr\u00f9ng: \u0111\u00e3 c\u00f3 phi\u1ebfu giao c\u00f9ng NCC/h\u00f4m nay. \u0110\u00e3 \u0111\u00e1nh d\u1ea5u, kh\u00f4ng ghi \u0111\u00e8.",
+                    "Cảnh báo trùng: đã có phiếu giao cùng NCC/hôm nay. Đã đánh dấu, không ghi đè.",
                 )
             _audit(
                 request,
@@ -189,7 +189,7 @@ def session_new(request):
             if s.headcount_mismatch:
                 messages.warning(
                     request,
-                    "L\u1ec7ch s\u0129 s\u1ed1 l\u01b0\u1ee3ng: headcount kh\u00e1c roster.",
+                    "Lệch sĩ số lượng: headcount khác roster.",
                 )
             _audit(request, "session.create", "session", s.pk, str(s))
             return redirect("sessions")

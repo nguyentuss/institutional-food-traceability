@@ -16,7 +16,7 @@ def test_batch_session_sample(client, org, users):
     c = login(client, users["KITCHEN_STAFF"])
     r = c.post(
         "/batches/new/",
-        {"dish": "Canh", "kitchen": "B\u1ebfp", "lot_ids": ",".join(str(lot.pk) for lot in lots)},
+        {"dish": "Canh", "kitchen": "Bếp", "lot_ids": ",".join(str(lot.pk) for lot in lots)},
     )
     assert r.status_code in (302, 200)
     from operations.models import PreparationBatch
@@ -26,9 +26,9 @@ def test_batch_session_sample(client, org, users):
     # late back-fill -> PROBABLE at best
     r = c.post(
         "/batches/new/",
-        {"dish": "Tr\u1ec5", "kitchen": "B", "lot_ids": str(lots[0].pk), "entered_late": "on"},
+        {"dish": "Trễ", "kitchen": "B", "lot_ids": str(lots[0].pk), "entered_late": "on"},
     )
-    b2 = PreparationBatch.objects.get(org=org, dish="Tr\u1ec5")
+    b2 = PreparationBatch.objects.get(org=org, dish="Trễ")
     assert b2.entered_late and b2.lot_uses.first().provenance == "PROBABLE"
     # session binds 2 meals + headcount mismatch flagged
     loc = ServingLocation.objects.create(org=org, name="L1")
@@ -39,7 +39,7 @@ def test_batch_session_sample(client, org, users):
         {
             "location": loc.pk,
             "date": "2026-09-10",
-            "slot": "tr\u01b0a",
+            "slot": "trưa",
             "roster_ref": "R-1",
             "headcount": 800,
             "roster_count": 1000,

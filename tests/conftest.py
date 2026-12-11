@@ -35,7 +35,7 @@ def seeded(db):
     call_command("seed_incident")
     from accounts.models import Organization
 
-    return Organization.objects.get(name="An Ph\u00e1t Catering")
+    return Organization.objects.get(name="An Phát Catering")
 
 
 def login(client, user):

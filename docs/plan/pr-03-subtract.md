@@ -17,7 +17,7 @@ Goal: the repo holds no module, page, or script tag without a caller or a reader
 
 ## Present state
 
-- 20 files hold literal `\uXXXX` escapes, so README shows the text `\u2192` in the place of an arrow.
+- 20 files hold literal `\uXXXX` escapes, so README shows the escape text of an arrow in the place of the arrow.
 - `incidents/permissions.py` has no caller.
 - `incidents/management/` and `trace/management/` hold empty packages.
 - `templates/base.html` loads htmx from `unpkg.com`, and no template has an `hx-` attribute.

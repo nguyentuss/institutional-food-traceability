@@ -1,0 +1,52 @@
+import importlib.util
+from pathlib import Path
+
+from django.urls import reverse
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _load_tool():
+    spec = importlib.util.spec_from_file_location(
+        "unescape_unicode", ROOT / "tools" / "unescape_unicode.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+# The runtime values below hold one backslash, so the source needs two.
+BS = "\\"
+
+
+def test_unescape_joins_surrogate_pair():
+    tool = _load_tool()
+    assert tool.unescape_text(BS + "ud83d" + BS + "ude00") == "\U0001f600"
+
+
+def test_unescape_keeps_control_and_quote_escapes():
+    tool = _load_tool()
+    for code in ("000a", "0022", "005c"):
+        text = BS + "u" + code
+        assert tool.unescape_text(text) == text
+    assert tool.unescape_text(BS + "u00e1" + BS + "u000a") == "á" + BS + "u000a"
+
+
+def test_unescape_keeps_escaped_backslash():
+    tool = _load_tool()
+    text = BS + BS + "u00e1"
+    assert tool.unescape_text(text) == text
+
+
+def test_repo_has_no_unicode_escape():
+    tool = _load_tool()
+    assert tool.find_escapes(ROOT) == []
+
+
+def test_pages_load_no_remote_script(client):
+    html = client.get(reverse("login")).content.decode()
+    assert '<script src="http' not in html
+
+
+def test_no_dead_module():
+    assert importlib.util.find_spec("incidents.permissions") is None

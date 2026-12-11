@@ -16,9 +16,7 @@ def require(action):
                 return redirect(f"{settings.LOGIN_URL}?next={request.path}")
             m = getattr(request, "membership", None)
             if m is None:
-                return HttpResponseForbidden(
-                    "No organization membership (li\u00ean h\u1ec7 qu\u1ea3n tr\u1ecb)."
-                )
+                return HttpResponseForbidden("No organization membership (liên hệ quản trị).")
             if is_readonly(m.role) and request.method == "POST":
                 return HttpResponseForbidden("Read-only role: no mutations.")
             if not can(m.role, action):

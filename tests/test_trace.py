@@ -63,12 +63,12 @@ def test_exceptions_surface(client, seeded):
     r = c.get("/exceptions/")
     html = r.content.decode()
     for section in [
-        "thi\u1ebfu m\u00e3",
-        "ch\u01b0a li\u00ean k\u1ebft",
-        "Xung \u0111\u1ed9t",
-        "Tr\u00f9ng phi\u1ebfu",
-        "L\u1ec7ch headcount",
-        "Nh\u1eadp tr\u1ec5",
-        "ch\u01b0a c\u00f3 m\u1ebb",
+        "thiếu mã",
+        "chưa liên kết",
+        "Xung đột",
+        "Trùng phiếu",
+        "Lệch headcount",
+        "Nhập trễ",
+        "chưa có mẻ",
     ]:
         assert section in html or section.lower() in html.lower(), section
