@@ -1,14 +1,16 @@
 from django.contrib import messages
+from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.utils.translation import gettext as _
-from django.views.generic import FormView, ListView, TemplateView
+from django.views.generic import FormView, ListView, TemplateView, View
 
 from kitchentrace.core.enums import DeliveryState
 from kitchentrace.core.policy import Permission
-from kitchentrace.core.views import OrgFormMixin, PolicyRequiredMixin
+from kitchentrace.core.views import OrgFormMixin, PolicyRequiredMixin, private_file_response
 from kitchentrace.operations.forms import BatchForm, DeliveryForm, SampleForm, SessionForm
 from kitchentrace.operations.models import (
     Delivery,
+    DeliveryLine,
     PreparationBatch,
     RetainedSample,
     ServingSession,
@@ -50,6 +52,14 @@ class DeliveryCreateView(PolicyRequiredMixin, OrgFormMixin, FormView):
         if delivery.state == DeliveryState.DUPLICATE_FLAGGED:
             messages.warning(self.request, _("Cảnh báo trùng: đã có phiếu giao giống hệt hôm nay."))
         return super().form_valid(form)
+
+
+class DeliveryLinePhotoView(PolicyRequiredMixin, View):
+    permission = Permission.RECEIVING_VIEW
+
+    def get(self, request, pk):
+        line = get_object_or_404(DeliveryLine.objects.for_org(self.org), pk=pk)
+        return private_file_response(line.photo)
 
 
 class BatchListView(PolicyRequiredMixin, ListView):

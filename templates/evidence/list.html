@@ -5,7 +5,7 @@
 <table class="resp"><caption>Danh sách minh chứng</caption>
 <thead><tr><th>Mục</th><th>Nguồn</th><th>Vụ việc</th><th>Xác thực</th></tr></thead>
 <tbody>{% for e in items %}<tr>
-<td class="primary">{{ e.kind }} · {{ e.note|truncatechars:80|default:"(không ghi chú)" }}<br><span class="meta num">{{ e.timestamp|date:"d/m H:i" }}</span></td>
+<td class="primary">{{ e.kind }} · {{ e.note|truncatechars:80|default:"(không ghi chú)" }}{% if e.file %} · <a href="{% url 'evidence_file' e.pk %}">{{ e.file_name|default:"tệp đính kèm" }}</a>{% endif %}<br><span class="meta num">{{ e.timestamp|date:"d/m H:i" }}</span></td>
 <td class="meta">{{ e.source|default:"—" }} · {{ e.uploader|default:"?" }}</td>
 <td class="meta">{{ e.incident|default:"—" }}</td>
 <td>{% load kitchen %}<span class="st st-{{ e.provenance }}">{{ e.provenance|prov }}</span></td>

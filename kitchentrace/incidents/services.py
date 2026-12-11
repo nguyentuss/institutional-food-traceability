@@ -121,7 +121,7 @@ class HoldService(TenantService):
             raise IllegalTransition("Cần ghi chú hoặc ảnh minh chứng để xác nhận lệnh giữ.")
         HoldWorkflow(hold).apply(HoldState.CONFIRMED)
         if file:
-            hold.evidence = file
+            hold.evidence_file = file
         hold.evidence_note = note
         hold.confirmed_by = self.actor
         hold.confirmed_at = timezone.now()

@@ -2,6 +2,7 @@ from django import forms
 
 from kitchentrace.core.enums import Audience, IncidentState
 from kitchentrace.core.forms import TenantFormMixin
+from kitchentrace.evidence.storage import validate_upload
 from kitchentrace.incidents.models import HoldAction, Incident
 
 SCOPE_KEYS = ("scope_lot", "scope_batch", "scope_meal")
@@ -86,6 +87,7 @@ class HoldConfirmForm(forms.Form):
     )
     evidence = forms.FileField(
         required=False,
+        validators=[validate_upload],
         label="Ảnh minh chứng",
         widget=forms.ClearableFileInput(attrs={"style": "max-width:12rem"}),
     )

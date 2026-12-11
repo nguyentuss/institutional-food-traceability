@@ -19,6 +19,13 @@ class HopRow:
     depth: int
 
 
+def write_hop_csv(rows: list[HopRow], stream) -> None:
+    writer = csv.writer(stream)
+    writer.writerow(["hop_type", "id", "label", "provenance", "basis"])
+    for row in rows:
+        writer.writerow([row.kind.value, row.id, row.label, row.provenance.value, row.basis])
+
+
 class HopTable:
     def __init__(self, result: TraceResult):
         self.result = result
@@ -58,7 +65,4 @@ class HopTable:
         return [row for row in self.rows() if row.provenance in GAP_STATES]
 
     def write_csv(self, stream) -> None:
-        writer = csv.writer(stream)
-        writer.writerow(["hop_type", "id", "label", "provenance", "basis"])
-        for row in self.rows():
-            writer.writerow([row.kind.value, row.id, row.label, row.provenance.value, row.basis])
+        write_hop_csv(self.rows(), stream)

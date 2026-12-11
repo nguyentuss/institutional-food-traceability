@@ -1,12 +1,15 @@
 import pytest
 from django.contrib.auth import get_user_model
+from django.core.files.base import ContentFile
 from django.test import Client
 from django.urls import reverse
 
 from kitchentrace.accounts.models import Membership
 from kitchentrace.core.policy import POLICY
+from kitchentrace.evidence.models import EvidenceItem
 from kitchentrace.incidents.models import HoldAction, Incident
-from kitchentrace.operations.models import Lot, ServingSession
+from kitchentrace.operations.models import DeliveryLine, Lot, ServingSession
+from tests.factories import HoldFactory
 from tests.views.routes import ROUTES
 
 ROLES = [
@@ -22,15 +25,34 @@ ROLES = [
 GET_ROUTES = [r for r in ROUTES if not r.post_only]
 
 
+PNG = b"\x89PNG\r\n\x1a\nx"
+
+
+def _with_files(org, incident):
+    """The seed stores no file, and a file view answers 404 for a row without one."""
+    hold = HoldAction.objects.filter(incident=incident).first() or HoldFactory(
+        org=org, incident=incident, scope_note="Kho lạnh"
+    )
+    hold.evidence_file.save("a.png", ContentFile(PNG))
+    evidence = EvidenceItem.objects.create(org=org, incident=incident, kind="NOTE")
+    evidence.file.save("a.png", ContentFile(PNG))
+    line = DeliveryLine.objects.for_org(org).first()
+    line.photo.save("a.png", ContentFile(PNG))
+    return hold, evidence, line
+
+
 def _urls(org):
     session = ServingSession.objects.get(org=org, roster_ref="R-D1")
     incident = Incident.objects.get(org=org)
+    hold, evidence, line = _with_files(org, incident)
     objects = {
+        "evidence": evidence,
+        "line": line,
         "lot": Lot.objects.get(org=org, proxy_code="LOT-HP-0610-A"),
         "session": session,
         "meal": session.meals.order_by("pk").first(),
         "incident": incident,
-        "hold": HoldAction.objects.filter(incident=incident).first(),
+        "hold": hold,
     }
     return [(r.name, r.url(objects), r.permission) for r in GET_ROUTES]
 

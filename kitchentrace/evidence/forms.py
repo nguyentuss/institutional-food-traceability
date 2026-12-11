@@ -3,6 +3,7 @@ from django import forms
 from kitchentrace.core.enums import EvidenceKind
 from kitchentrace.core.forms import TenantFormMixin
 from kitchentrace.evidence.models import EvidenceItem
+from kitchentrace.evidence.storage import sha256_of, validate_upload
 
 
 class EvidenceForm(TenantFormMixin, forms.ModelForm):
@@ -45,3 +46,11 @@ class EvidenceForm(TenantFormMixin, forms.ModelForm):
         self.fields["kind"].choices = EvidenceKind.choices
         self.fields["kind"].initial = EvidenceKind.NOTE
         self.fields["source"].required = False
+        self.fields["file"].validators.append(validate_upload)
+
+    def save(self, commit=True):
+        upload = self.cleaned_data.get("file")
+        if upload and hasattr(upload, "chunks"):
+            self.instance.file_name = upload.name[:255]
+            self.instance.file_sha256 = sha256_of(upload)
+        return super().save(commit=commit)

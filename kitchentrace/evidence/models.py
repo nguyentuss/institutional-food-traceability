@@ -3,7 +3,8 @@ from django.db import models
 from django.utils import timezone
 
 from kitchentrace.core.enums import EvidenceKind, Provenance
-from kitchentrace.core.models import TenantModel
+from kitchentrace.core.models import TenantModel, TenantQuerySet
+from kitchentrace.evidence.storage import evidence_path, private_storage
 
 
 class EvidenceItem(TenantModel):
@@ -32,7 +33,9 @@ class EvidenceItem(TenantModel):
     hold = models.ForeignKey(
         "incidents.HoldAction", on_delete=models.SET_NULL, null=True, blank=True
     )
-    file = models.FileField(upload_to="evidence/", null=True, blank=True)
+    file = models.FileField(upload_to=evidence_path, storage=private_storage, null=True, blank=True)
+    file_name = models.CharField(max_length=255, blank=True)
+    file_sha256 = models.CharField(max_length=64, blank=True)
     note = models.TextField(blank=True)
     provenance = models.CharField(
         max_length=20, choices=Provenance.choices, default=Provenance.UNCERTAIN
@@ -42,9 +45,25 @@ class EvidenceItem(TenantModel):
     )
 
 
+class AuditQuerySet(TenantQuerySet):
+    """An audit entry never changes after its write."""
+
+    def update(self, **kwargs):
+        raise TypeError("An audit entry cannot be updated.")
+
+    def delete(self):
+        raise TypeError("An audit entry cannot be deleted.")
+
+    def bulk_update(self, objs, fields, batch_size=None):
+        raise TypeError("An audit entry cannot be updated.")
+
+
 class AuditEntry(TenantModel):
+    objects = AuditQuerySet.as_manager()
+
+    seq = models.PositiveBigIntegerField()  # counts from 1 inside one organization
     actor = models.ForeignKey(
-        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT, null=True, blank=True
     )
     action = models.CharField(max_length=300)
     timestamp = models.DateTimeField(default=timezone.now)
@@ -53,11 +72,22 @@ class AuditEntry(TenantModel):
     detail = models.TextField(blank=True)
     incident = models.ForeignKey(
         "incidents.Incident",
-        on_delete=models.SET_NULL,
+        on_delete=models.PROTECT,
         null=True,
         blank=True,
         related_name="audit_entries",
     )
+    prev_hash = models.CharField(max_length=64, blank=True)
+    entry_hash = models.CharField(max_length=64, blank=True)
 
     class Meta:
-        ordering = ["timestamp"]
+        ordering = ["timestamp", "id"]
+        constraints = [models.UniqueConstraint(fields=["org", "seq"], name="audit_org_seq_unique")]
+
+    def save(self, *args, **kwargs):
+        if not self._state.adding:
+            raise TypeError("An audit entry cannot be updated.")
+        super().save(*args, **kwargs)
+
+    def delete(self, *args, **kwargs):
+        raise TypeError("An audit entry cannot be deleted.")

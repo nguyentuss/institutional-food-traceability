@@ -5,6 +5,7 @@ from django.utils import timezone
 
 from kitchentrace.core.enums import DeliveryState, LotStatus, Provenance
 from kitchentrace.core.models import SameOrgMixin, TenantModel, TenantQuerySet
+from kitchentrace.evidence.storage import evidence_path, private_storage
 
 
 class DeliveryLineQuerySet(models.QuerySet):
@@ -141,7 +142,9 @@ class DeliveryLine(SameOrgMixin, models.Model):
     )
     rejected = models.BooleanField(default=False)
     reject_reason = models.CharField(max_length=300, blank=True)
-    photo = models.ImageField(upload_to="delivery/", null=True, blank=True)
+    photo = models.FileField(
+        upload_to=evidence_path, storage=private_storage, null=True, blank=True
+    )
 
     class Meta:
         constraints = [

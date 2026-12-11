@@ -5,6 +5,11 @@ from kitchentrace.operations import views
 urlpatterns = [
     path("receiving/", views.DeliveryListView.as_view(), name="receiving"),
     path("receiving/new/", views.DeliveryCreateView.as_view(), name="receiving_new"),
+    path(
+        "receiving/lines/<int:pk>/photo/",
+        views.DeliveryLinePhotoView.as_view(),
+        name="delivery_line_photo",
+    ),
     path("batches/", views.BatchListView.as_view(), name="batches"),
     path("batches/new/", views.BatchCreateView.as_view(), name="batch_new"),
     path("sessions/", views.SessionListView.as_view(), name="sessions"),

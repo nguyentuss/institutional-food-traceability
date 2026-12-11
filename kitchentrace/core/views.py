@@ -1,11 +1,15 @@
+import os
+
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
+from django.http import FileResponse, Http404
 from django.shortcuts import render
 from django.utils import timezone
 from django.views.generic import TemplateView, View
 
 from kitchentrace.core.enums import IncidentState, Role
 from kitchentrace.core.policy import POLICY, Permission
+from kitchentrace.evidence.storage import CONTENT_TYPES
 
 SAFE_METHODS = ("GET", "HEAD", "OPTIONS", "TRACE")
 
@@ -40,6 +44,26 @@ class OrgFormMixin:
 
     def get_form_kwargs(self):
         return {**super().get_form_kwargs(), "org": self.org}
+
+
+def private_file_response(field_file, *, filename: str = "") -> FileResponse:
+    """Streams a stored upload. The caller has loaded the row with `for_org`."""
+    if not field_file:
+        raise Http404("Không có tệp.")
+    extension = os.path.splitext(field_file.name)[1].lower()
+    try:
+        handle = field_file.storage.open(field_file.name, "rb")
+    except FileNotFoundError as error:
+        raise Http404("Không tìm thấy tệp.") from error
+    response = FileResponse(
+        handle,
+        content_type=CONTENT_TYPES.get(extension, "application/octet-stream"),
+        as_attachment=extension not in CONTENT_TYPES,
+        filename=filename or os.path.basename(field_file.name),
+    )
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 class HomeView(PolicyRequiredMixin, TemplateView):

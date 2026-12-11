@@ -1,8 +1,25 @@
 """M6: lab never interpreted, dossier reproducibility + MISSING, audit append."""
 
+import hashlib
 import re
 
 import pytest
+from django.core.files.base import ContentFile
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.urls import reverse
+
+from kitchentrace.core.enums import EvidenceKind, Role
+from kitchentrace.evidence.models import EvidenceItem
+from kitchentrace.evidence.storage import ALLOWED_UPLOADS
+from tests.factories import (
+    DeliveryFactory,
+    DeliveryLineFactory,
+    EvidenceFactory,
+    HoldFactory,
+    IncidentFactory,
+)
+
+PNG = ALLOWED_UPLOADS[".png"] + b"image-body"
 
 
 def _without_csrf(content):
@@ -28,6 +45,10 @@ def test_dossier_reproducible_and_missing(client_for, seeded):
     r3 = c.get(f"/incidents/{inc.pk}/report/?format=csv")
     assert r3.status_code == 200
     assert b"provenance" in r3.content
+    digest = r3["X-Dossier-Digest"]
+    assert len(digest) == 64
+    assert digest in r1.content.decode()
+    assert digest in r2.content.decode()
 
 
 @pytest.mark.django_db
@@ -60,3 +81,77 @@ def test_report_csv_has_stable_header(client_for, seeded):
     lines = response.content.decode().splitlines()
     assert lines[0] == "hop_type,id,label,provenance,basis"
     assert len(lines) > 1
+
+
+@pytest.fixture
+def files(org):
+    """One stored file of each of the three kinds, all in `org`."""
+    incident = IncidentFactory(org=org)
+    item = EvidenceFactory(org=org, incident=incident)
+    item.file.save("a.png", ContentFile(PNG))
+    hold = HoldFactory(org=org, incident=incident)
+    hold.evidence_file.save("b.png", ContentFile(PNG))
+    line = DeliveryLineFactory(delivery=DeliveryFactory(org=org))
+    line.photo.save("c.png", ContentFile(PNG))
+    return {
+        "evidence": reverse("evidence_file", kwargs={"pk": item.pk}),
+        "hold": reverse("hold_file", kwargs={"pk": incident.pk, "hid": hold.pk}),
+        "line": reverse("delivery_line_photo", kwargs={"pk": line.pk}),
+    }
+
+
+@pytest.mark.django_db
+def test_evidence_upload_stores_name_and_hash(org, member, client_for):
+    client = client_for(member(Role.INCIDENT_MANAGER))
+    upload = SimpleUploadedFile("Phiếu giao.png", PNG, content_type="image/png")
+    response = client.post(
+        reverse("evidence_new"), {"kind": EvidenceKind.PHOTO, "note": "x", "file": upload}
+    )
+    assert response.status_code == 302
+    item = EvidenceItem.objects.get(org=org)
+    assert item.file_name == "Phiếu giao.png"
+    assert item.file_sha256 == hashlib.sha256(PNG).hexdigest()
+    assert "Phi" not in item.file.name
+
+
+@pytest.mark.django_db
+def test_evidence_upload_refuses_html(org, member, client_for):
+    client = client_for(member(Role.INCIDENT_MANAGER))
+    upload = SimpleUploadedFile("note.html", b"<html></html>", content_type="text/html")
+    response = client.post(
+        reverse("evidence_new"), {"kind": EvidenceKind.NOTE, "note": "x", "file": upload}
+    )
+    assert response.status_code == 200
+    assert response.context["form"].errors["file"]
+    assert not EvidenceItem.objects.filter(org=org).exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("kind", ["evidence", "hold", "line"])
+def test_file_view_serves_own_org(kind, files, member, client_for):
+    response = client_for(member(Role.INCIDENT_MANAGER)).get(files[kind])
+    assert response.status_code == 200
+    assert response["Content-Type"] == "image/png"
+    assert response["X-Content-Type-Options"] == "nosniff"
+    assert b"".join(response.streaming_content) == PNG
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("kind", ["evidence", "hold", "line"])
+def test_file_view_of_other_org_is_404(kind, files, other_org, member, client_for):
+    client = client_for(member(Role.ORG_ADMIN, org=other_org))
+    assert client.get(files[kind]).status_code == 404
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("kind", ["evidence", "hold", "line"])
+def test_file_view_needs_login(kind, files, client):
+    response = client.get(files[kind])
+    assert response.status_code == 302
+    assert response["Location"].startswith(reverse("login"))
+
+
+@pytest.mark.django_db
+def test_media_url_is_gone(settings, member, client_for):
+    settings.DEBUG = True
+    assert client_for(member(Role.ORG_ADMIN)).get("/media/x.png").status_code == 404

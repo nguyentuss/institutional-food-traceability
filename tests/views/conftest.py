@@ -1,8 +1,12 @@
 import pytest
+from django.core.files.base import ContentFile
 
 from tests.factories import (
     BatchFactory,
     BatchLotUseFactory,
+    DeliveryFactory,
+    DeliveryLineFactory,
+    EvidenceFactory,
     HoldFactory,
     IncidentFactory,
     LotFactory,
@@ -23,10 +27,17 @@ def route_objects(org):
     SessionMealFactory(session=session, meal=meal_batch.meal)
     incident = IncidentFactory(org=org)
     hold = HoldFactory(org=org, incident=incident, scope_lot=lot)
+    hold.evidence_file.save("a.png", ContentFile(b"\x89PNG\r\n\x1a\nx"))
+    evidence = EvidenceFactory(org=org, incident=incident)
+    evidence.file.save("a.png", ContentFile(b"\x89PNG\r\n\x1a\nx"))
+    line = DeliveryLineFactory(delivery=DeliveryFactory(org=org))
+    line.photo.save("a.png", ContentFile(b"\x89PNG\r\n\x1a\nx"))
     return {
         "lot": lot,
         "session": session,
         "meal": meal_batch.meal,
         "incident": incident,
         "hold": hold,
+        "evidence": evidence,
+        "line": line,
     }

@@ -2,12 +2,12 @@ from django.contrib import messages
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
-from django.views.generic import FormView, ListView, TemplateView
+from django.views.generic import FormView, ListView, TemplateView, View
 
 from kitchentrace.core.enums import IncidentState
 from kitchentrace.core.errors import DomainError, NotificationBlocked, TransitionBlocked
 from kitchentrace.core.policy import Permission
-from kitchentrace.core.views import OrgFormMixin, PolicyRequiredMixin
+from kitchentrace.core.views import OrgFormMixin, PolicyRequiredMixin, private_file_response
 from kitchentrace.incidents.forms import (
     HoldConfirmForm,
     HoldForm,
@@ -177,6 +177,14 @@ class HoldListView(IncidentMixin, TemplateView):
             "confirm_form": HoldConfirmForm(auto_id=False),
             "release_form": HoldReleaseForm(auto_id=False),
         }
+
+
+class HoldFileView(IncidentMixin, View):
+    permission = Permission.INCIDENT_VIEW
+
+    def get(self, request, pk, hid):
+        hold = get_object_or_404(self.incident.holds, pk=hid)
+        return private_file_response(hold.evidence_file)
 
 
 class HoldCreateView(IncidentMixin, OrgFormMixin, FormView):

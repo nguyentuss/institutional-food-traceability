@@ -7,6 +7,7 @@ from django.utils import timezone
 
 from kitchentrace.core.enums import Audience, HoldState, IncidentState, ScopeKind
 from kitchentrace.core.models import CrossOrgLink, TenantModel, TenantQuerySet
+from kitchentrace.evidence.storage import evidence_path, private_storage
 
 
 class Incident(TenantModel):
@@ -89,7 +90,9 @@ class HoldAction(TenantModel):
     )
     deadline = models.DateTimeField(null=True, blank=True)
     state = models.CharField(max_length=24, choices=HoldState.choices, default=HoldState.PENDING)
-    evidence = models.ImageField(upload_to="holds/", null=True, blank=True)
+    evidence_file = models.FileField(
+        upload_to=evidence_path, storage=private_storage, null=True, blank=True
+    )
     evidence_note = models.TextField(blank=True)
     confirmed_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

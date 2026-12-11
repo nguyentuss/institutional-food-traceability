@@ -99,7 +99,7 @@ def test_confirm_accepts_a_file(service, org, incident):
     service.confirm(hold, file=photo)
     hold.refresh_from_db()
     assert hold.state == HoldState.CONFIRMED
-    assert hold.evidence
+    assert hold.evidence_file
 
 
 def _overdue_hold(org, incident, state=HoldState.PENDING):

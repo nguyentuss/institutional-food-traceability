@@ -13,6 +13,8 @@ URL_ARGUMENT = {
     "meal": "meal_id",
     "incident": "pk",
     "hold": "hid",
+    "evidence": "pk",
+    "line": "pk",
 }
 
 
@@ -62,4 +64,7 @@ ROUTES: list[Route] = [
     Route("evidence_new", P.EVIDENCE_CREATE),
     Route("incident_report", P.REPORT_VIEW, kwargs=("incident",)),
     Route("audit_list", P.AUDIT_VIEW),
+    Route("evidence_file", P.EVIDENCE_VIEW, kwargs=("evidence",)),
+    Route("hold_file", P.INCIDENT_VIEW, kwargs=("incident", "hold")),
+    Route("delivery_line_photo", P.RECEIVING_VIEW, kwargs=("line",)),
 ]

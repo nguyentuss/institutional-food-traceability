@@ -53,9 +53,10 @@ def test_post_refused(route, role, member, client_for, route_objects):
 @pytest.mark.django_db
 @pytest.mark.parametrize("route", ROUTES, ids=_id)
 def test_readonly_role_cannot_post(route, member, client_for, route_objects, org):
+    before = Delivery.objects.filter(org=org).count()
     response = client_for(member(Role.AUTHORITY_READONLY)).post(route.url(route_objects), {})
     assert response.status_code == 403
-    assert not Delivery.objects.filter(org=org).exists()
+    assert Delivery.objects.filter(org=org).count() == before
 
 
 @pytest.mark.django_db

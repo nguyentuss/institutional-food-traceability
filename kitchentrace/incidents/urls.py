@@ -24,5 +24,10 @@ urlpatterns = [
         views.HoldReleaseView.as_view(),
         name="hold_release",
     ),
+    path(
+        "incidents/<int:pk>/holds/<int:hid>/file/",
+        views.HoldFileView.as_view(),
+        name="hold_file",
+    ),
     path("incidents/<int:pk>/notify/", views.NotifyView.as_view(), name="incident_notify"),
 ]

@@ -64,8 +64,19 @@ LANGUAGE_CODE = "vi"
 TIME_ZONE = "Asia/Ho_Chi_Minh"
 USE_TZ = True
 STATIC_URL = "static/"
-MEDIA_URL = "/media/"
-MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", str(BASE_DIR / "media")))
+KT_PRIVATE_MEDIA_ROOT = Path(
+    os.environ.get("KT_PRIVATE_MEDIA_ROOT", str(BASE_DIR / "private_media"))
+)
+KT_MAX_UPLOAD_BYTES = int(os.environ.get("KT_MAX_UPLOAD_BYTES", str(10 * 1024 * 1024)))
+STORAGES = {
+    "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+    "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    # No base URL: only a login-checked view reads these files.
+    "private": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+        "OPTIONS": {"location": str(KT_PRIVATE_MEDIA_ROOT)},
+    },
+}
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "django.contrib.auth.password_validation.MinimumLengthValidator",
