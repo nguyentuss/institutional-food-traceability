@@ -66,7 +66,7 @@ PR-01 copies it into the repo as `docs/plan/`.
 | PR-17 | `pr-17-incident-ux.md` | PR-14 | yes | yes |
 | PR-18 | `pr-18-e2e-gates.md` | PR-15, PR-16, PR-17 | no | yes |
 | PR-19 | `pr-19-docs-architecture.md` | PR-12, PR-13 | no | yes |
-| PR-20 | `pr-20-release.md` | PR-18, PR-19 | no | no |
+| PR-20 | `pr-20-release.md` | PR-18, PR-19 | no | yes |
 
 PR-04 can run beside PR-05 to PR-18, because it edits documents only.
 PR-13 can run beside PR-09 to PR-12, because it edits the `accounts` package only.

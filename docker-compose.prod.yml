@@ -1,7 +1,7 @@
 # Production stack. Set each variable in `.env`. A TLS proxy is outside this file.
 x-app: &app
   build: .
-  image: kitchentrace:local
+  image: ${KT_IMAGE:-kitchentrace:local}
   env_file: [.env]
   environment:
     DJANGO_SETTINGS_MODULE: kitchentrace.settings.prod

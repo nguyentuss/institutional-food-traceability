@@ -61,3 +61,17 @@ def test_stdlib_trace_is_importable():
 @pytest.mark.parametrize("name", ["accounts", "operations", "incidents", "evidence", "config"])
 def test_no_top_level_app_package(name):
     assert importlib.util.find_spec(name) is None
+
+
+def test_secret_key_fallbacks_are_read(monkeypatch):
+    first, second = "o" * 60, "p" * 60
+    module = _import_prod(monkeypatch, **_full_env(SECRET_KEY_FALLBACKS=f"{first}, {second}"))
+    fallbacks = module.SECRET_KEY_FALLBACKS
+    assert fallbacks == [first, second]
+
+
+def test_secret_key_fallbacks_default_to_empty(monkeypatch):
+    monkeypatch.delenv("SECRET_KEY_FALLBACKS", raising=False)
+    module = _import_prod(monkeypatch, **_full_env())
+    fallbacks = module.SECRET_KEY_FALLBACKS
+    assert fallbacks == []

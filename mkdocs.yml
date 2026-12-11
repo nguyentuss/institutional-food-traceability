@@ -34,6 +34,10 @@ nav:
   - Development:
       - Local setup: dev/setup.md
       - Testing: dev/testing.md
+      - CI and release: dev/ci-cd.md
+  - Operations:
+      - Deploy: ops/deploy.md
+      - Runbook: ops/runbook.md
   - Design:
       - User interface: design/ui.md
   - Decisions:
