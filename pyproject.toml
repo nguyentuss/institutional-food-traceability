@@ -42,8 +42,14 @@ package = false
 [tool.pytest.ini_options]
 DJANGO_SETTINGS_MODULE = "kitchentrace.settings.test"
 python_files = ["test_*.py"]
-addopts = "--strict-markers -m \"not e2e\" --cov --cov-report=term-missing:skip-covered --cov-report=json"
-filterwarnings = ["ignore:No directory at:UserWarning"]
+addopts = "--strict-markers --strict-config -m \"not e2e\" --cov --cov-report=term-missing:skip-covered --cov-report=json"
+xfail_strict = true
+filterwarnings = [
+    "error",
+    # Each exception names its cause. Remove it when the cause is gone.
+    "ignore:No directory at:UserWarning",  # whitenoise, when `staticfiles` has no build yet
+    "ignore:Session-scoped fixtures defined as instance methods:pytest.PytestRemovedIn10Warning",  # pytest-base-url
+]
 markers = ["e2e: browser tests that need Chromium and a live server"]
 
 [tool.coverage.run]
