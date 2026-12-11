@@ -12,6 +12,7 @@ from kitchentrace.core.enums import (
     LotStatus,
     Provenance,
     Role,
+    ScopeKind,
 )
 
 PACKAGE = Path(__file__).resolve().parent.parent.parent / "kitchentrace"
@@ -24,6 +25,7 @@ ENUMS = [
     EvidenceKind,
     LotStatus,
     DeliveryState,
+    ScopeKind,
 ]
 
 

@@ -7,6 +7,7 @@ from kitchentrace.accounts.decorators import require
 from kitchentrace.core.enums import EvidenceKind
 from kitchentrace.evidence.models import AuditEntry, EvidenceItem
 from kitchentrace.incidents.models import Incident
+from kitchentrace.lineage.engine import forward_trace
 from kitchentrace.lineage.provenance import GAP_STATES
 
 
@@ -56,14 +57,8 @@ def evidence_new(request):
 @require("report.view")
 def dossier(request, pk):
     inc = get_object_or_404(Incident, pk=pk, org=request.org)
-    hops = []
-    if inc.suspect_lot_id:
-        from kitchentrace.lineage.engine import forward_trace
-
-        try:
-            hops = forward_trace(inc.suspect_lot_id)
-        except Exception:
-            hops = []
+    suspect_lots = list(inc.suspect_lots.all())
+    hops = [hop for lot in suspect_lots for hop in forward_trace(lot.pk)]
     unresolved = [h for h in hops if h["provenance"] in GAP_STATES]
     sessions = sorted({h["node"][2] for h in hops if h["node"][0] == "session"})
     hold_states = {}
@@ -71,6 +66,9 @@ def dossier(request, pk):
         hold_states[h.state] = hold_states.get(h.state, 0) + 1
     ctx = {
         "inc": inc,
+        "suspect_lots": suspect_lots,
+        "common_sessions": list(inc.common_sessions.all()),
+        "common_meals": list(inc.common_meals.all()),
         "holds": inc.holds.all(),
         "notifs": inc.notifications.all(),
         "evidence": inc.evidence_items.all(),

@@ -1,6 +1,7 @@
 """M2: proxy, rejection, duplicate warning, conflict preservation."""
 
 import pytest
+import time_machine
 
 from kitchentrace.core.enums import Role
 from kitchentrace.operations.models import Delivery, DeliveryLine, Supplier
@@ -43,6 +44,20 @@ def test_duplicate_warning_and_conflict(org, member, client_for):
     assert d2.state == "DUPLICATE_FLAGGED"
     # conflicting quantities preserved as two values
     l1 = Delivery.objects.get(org=org, invoice_ref="HD-A").lines.first()
-    l1.resolution = "UNRESOLVED"
+    l1.qty_invoiced = l1.qty_received + 5
     l1.save()
-    assert DeliveryLine.objects.filter(resolution="UNRESOLVED").exists()
+    assert DeliveryLine.objects.open_conflicts().exists()
+
+
+@pytest.mark.django_db
+def test_duplicate_flag_at_0610_local(org, member, client_for):
+    s = Supplier.objects.create(org=org, canonical_name="NCC Local")
+    c = client_for(member(Role.KITCHEN_STAFF))
+    with time_machine.travel("2026-03-10 23:10 +0000", tick=False):
+        for ref in ("HD-L1", "HD-L2"):
+            c.post(
+                "/receiving/new/",
+                {"supplier": s.pk, "invoice_ref": ref, "lines_text": "Gạo,10,kg"},
+            )
+    flagged = Delivery.objects.filter(org=org, state="DUPLICATE_FLAGGED")
+    assert [d.invoice_ref for d in flagged] == ["HD-L2"]

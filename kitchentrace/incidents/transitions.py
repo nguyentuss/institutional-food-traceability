@@ -24,7 +24,8 @@ def check_transition(incident, to_state):
     if to_state not in GRAPH.get(frm, []):
         raise TransitionError(f"illegal {frm} -> {to_state}")
     if to_state == IncidentState.UNDER_INVESTIGATION:
-        if not (incident.case_count and incident.common_meals and incident.sample_status):
+        has_meals = incident.common_meals.exists() or bool(incident.common_meals_note)
+        if not (incident.case_count and has_meals and incident.sample_status):
             raise TransitionError(
                 "UNDER_INVESTIGATION requires case count + common session/meals + sample note (incl. explicit none)"
             )

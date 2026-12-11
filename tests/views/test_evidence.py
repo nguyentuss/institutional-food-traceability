@@ -36,3 +36,13 @@ def test_lab_not_interpreted(seeded):
 
     # model has no verdict field by construction
     assert not any(f.name == "verdict" for f in EvidenceItem._meta.get_fields())
+
+
+@pytest.mark.django_db
+def test_report_csv_of_other_org_is_404(org, other_org, member, client_for):
+    from kitchentrace.core.enums import Role
+    from tests.factories import IncidentFactory
+
+    inc = IncidentFactory(org=org)
+    c = client_for(member(Role.FOOD_SERVICE_MANAGER, org=other_org))
+    assert c.get(f"/incidents/{inc.pk}/report/?format=csv").status_code == 404

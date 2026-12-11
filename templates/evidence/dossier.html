@@ -7,7 +7,7 @@
 {% if hold_states %}<p class="help">Lệnh giữ: {% for k,v in hold_states.items %}{{ k }} × <span class="num">{{ v }}</span>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
 </section>
 <section class="block" aria-label="Tóm tắt"><h2>1. Tóm tắt</h2>
-<p><span class="num">{{ inc.case_count }} ca</span> · món chung: <strong>{{ inc.common_meals|default:"THIẾU (MISSING)" }}</strong> · mẫu: <strong>{{ inc.sample_status|default:"THIẾU (MISSING)" }}</strong> · nguyên nhân: <strong>{{ inc.cause|default:"THIẾU (MISSING)" }}</strong></p></section>
+<p><span class="num">{{ inc.case_count }} ca</span> · lô nghi ngờ: <strong>{% for l in suspect_lots %}{{ l.code }}{% if not forloop.last %}, {% endif %}{% empty %}THIẾU (MISSING){% endfor %}</strong> · món chung: <strong>{% for m in common_meals %}{{ m.name }}{% if not forloop.last %}, {% endif %}{% empty %}{{ inc.common_meals_note|default:"THIẾU (MISSING)" }}{% endfor %}</strong> · buổi chung: <strong>{% for s in common_sessions %}{{ s }}{% if not forloop.last %}, {% endif %}{% empty %}THIẾU (MISSING){% endfor %}</strong> · mẫu: <strong>{{ inc.sample_status|default:"THIẾU (MISSING)" }}</strong> · nguyên nhân: <strong>{{ inc.cause|default:"THIẾU (MISSING)" }}</strong></p></section>
 
 <section class="block" aria-label="Truy vết"><h2>3. Truy vết xuôi/ngược</h2>
 {% include "trace/_lineage.html" with hops=hops %}</section>

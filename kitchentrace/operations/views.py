@@ -1,5 +1,5 @@
 import logging
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 
 from django.contrib import messages
 from django.shortcuts import redirect, render
@@ -59,7 +59,7 @@ def receiving_new(request):
             supplier = form.cleaned_data["supplier"]
             invoice = form.cleaned_data["invoice_ref"]
             # duplicate detection: same supplier + date + overlapping lines
-            today = timezone.now().date()
+            today = timezone.localdate()
             dup = Delivery.objects.for_org(org).filter(supplier=supplier, received_at__date=today)
             d = Delivery.objects.create(
                 org=org, supplier=supplier, invoice_ref=invoice, receiver=request.user
@@ -77,7 +77,7 @@ def receiving_new(request):
                 pname = parts[0]
                 try:
                     qty = Decimal(parts[1])
-                except Exception:
+                except InvalidOperation:
                     qty = Decimal("0")
                 unit = parts[2] if len(parts) > 2 else "kg"
                 product, _ = Product.objects.get_or_create(
@@ -89,14 +89,14 @@ def receiving_new(request):
                     org=org, supplier=supplier, product=product, proxy_code=proxy
                 )
                 DeliveryLine.objects.create(
-                    delivery=d, product=product, qty=qty, unit=unit, lot=lot
+                    delivery=d, product=product, qty_received=qty, unit=unit, lot=lot
                 )
                 created_lines += 1
-            if dup.exists():
+            original = dup.exclude(pk=d.pk).order_by("pk").first()
+            if original:
                 d.state = DeliveryState.DUPLICATE_FLAGGED
-                d.duplicate_of = dup.first()
-                d.resolution = "UNRESOLVED"
-                d.save(update_fields=["state", "duplicate_of", "resolution"])
+                d.duplicate_of = original
+                d.save(update_fields=["state", "duplicate_of"])
                 messages.warning(
                     request,
                     "Cảnh báo trùng: đã có phiếu giao cùng NCC/hôm nay. Đã đánh dấu, không ghi đè.",
@@ -140,7 +140,7 @@ def batch_new(request):
             ]
             if not lot_ids:
                 # today's lots preselected default
-                today = timezone.now().date()
+                today = timezone.localdate()
                 lot_ids = [
                     str(lot.pk)
                     for lot in Lot.objects.for_org(org).filter(created_at__date=today)[:5]
@@ -155,7 +155,7 @@ def batch_new(request):
             return redirect("batches")
     else:
         form = BatchForm()
-        today = timezone.now().date()
+        today = timezone.localdate()
         todays = Lot.objects.for_org(org).filter(created_at__date=today)[:10]
         return render(request, "operations/batch_form.html", {"form": form, "todays": todays})
     return render(request, "operations/batch_form.html", {"form": form})
@@ -230,10 +230,8 @@ def sample_new(request):
 def exceptions(request):
     org = request.org
     missing_lots = Lot.objects.for_org(org).filter(external_code__isnull=True)
-    unlinked_samples = RetainedSample.objects.for_org(org).filter(
-        batch__isnull=True
-    ) | RetainedSample.objects.for_org(org).filter(session__isnull=True)
-    conflicts = DeliveryLine.objects.for_org(org).filter(resolution="UNRESOLVED")
+    unlinked_samples = RetainedSample.objects.for_org(org).unlinked()
+    conflicts = DeliveryLine.objects.for_org(org).open_conflicts()
     dupes = Delivery.objects.for_org(org).filter(state=DeliveryState.DUPLICATE_FLAGGED)
     mismatches = ServingSession.objects.for_org(org).filter(headcount_mismatch=True)
     late = PreparationBatch.objects.for_org(org).filter(entered_late=True)

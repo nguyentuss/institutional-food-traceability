@@ -17,7 +17,7 @@
 <section class="block" aria-label="Xung đột số lượng">
 <h2>Xung đột số lượng ({{ conflicts|length }})</h2>
 <p class="help">Hai nguồn ghi khác nhau — cả hai con số đều được giữ, vụ việc liên quan không được đóng khi còn xung đột chưa giải quyết. Đối chiếu với phiếu tiếp nhận.</p>
-<ul>{% for c in conflicts %}<li><a href="/receiving/">Dòng <span class="num">{{ c.pk }}</span> {{ c.product }} <span class="num">{{ c.qty }}</span></a> <span class="st st-CONFLICTING">Mâu thuẫn · CONFLICTING</span></li>{% empty %}<li>Không có.</li>{% endfor %}</ul>
+<ul>{% for c in conflicts %}<li><a href="/receiving/">Dòng <span class="num">{{ c.pk }}</span> {{ c.product }} <span class="num">{{ c.qty_received }} / {{ c.qty_invoiced }}</span></a> <span class="st st-CONFLICTING">Mâu thuẫn · CONFLICTING</span></li>{% empty %}<li>Không có.</li>{% endfor %}</ul>
 </section>
 
 <section class="block" aria-label="Trùng phiếu">

@@ -1,7 +1,7 @@
 from django.shortcuts import get_object_or_404, render
 
 from kitchentrace.accounts.decorators import require
-from kitchentrace.core.enums import DeliveryState, HoldState, IncidentState
+from kitchentrace.core.enums import DeliveryState, IncidentState
 from kitchentrace.operations.models import Lot, Meal, ServingSession
 
 
@@ -23,30 +23,18 @@ def home(request):
             ServingSession,
         )
 
-        today = timezone.now().date()
+        today = timezone.localdate()
         active = (
             Incident.objects.for_org(org)
             .filter(state__in=IncidentState.ACTIVE)
             .order_by("-reported_at")[:5]
         )
-        overdue = [
-            h
-            for h in HoldAction.objects.for_org(org).filter(state__in=HoldState.OPEN)[:50]
-            if h.is_overdue()
-        ]
-        open_holds = HoldAction.objects.for_org(org).filter(state__in=HoldState.OPEN).count()
+        overdue = list(HoldAction.objects.for_org(org).overdue(timezone.now())[:50])
+        open_holds = HoldAction.objects.for_org(org).open().count()
         exc = {
             "Lô thiếu mã": Lot.objects.for_org(org).filter(external_code__isnull=True).count(),
-            "Mẫu chưa liên kết": RetainedSample.objects.for_org(org)
-            .filter(batch__isnull=True)
-            .count()
-            + RetainedSample.objects.for_org(org)
-            .filter(session__isnull=True)
-            .exclude(batch__isnull=True)
-            .count(),
-            "Xung đột số lượng": DeliveryLine.objects.for_org(org)
-            .filter(resolution="UNRESOLVED")
-            .count(),
+            "Mẫu chưa liên kết": RetainedSample.objects.for_org(org).unlinked().count(),
+            "Xung đột số lượng": DeliveryLine.objects.for_org(org).open_conflicts().count(),
             "Trùng phiếu": Delivery.objects.for_org(org)
             .filter(state=DeliveryState.DUPLICATE_FLAGGED)
             .count(),
@@ -138,11 +126,8 @@ def explorer(request):
             .order_by("-reported_at")
             .first()
         )
-        if inc and inc.suspect_lot_id:
-            try:
-                lot = Lot.objects.for_org(org).get(pk=inc.suspect_lot_id)
-            except Lot.DoesNotExist:
-                lot = None
+        if inc:
+            lot = inc.suspect_lots.order_by("pk").first()
         if lot is None:
             lot = Lot.objects.for_org(org).order_by("pk").first()
     direction = "forward"

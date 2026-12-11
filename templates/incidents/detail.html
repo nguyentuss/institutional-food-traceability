@@ -20,7 +20,7 @@
 {% endif %}
 
 <section class="block scopeflow" aria-label="Phạm vi ảnh hưởng">
-<div class="flowstep"><span class="fk">Lô nghi ngờ</span><span class="fv num">{% if inc.suspect_lot_id %}1{% else %}0{% endif %}</span></div>
+<div class="flowstep"><span class="fk">Lô nghi ngờ</span><span class="fv num">{{ scope.lots }}</span></div>
 <span class="farrow" aria-hidden="true">→</span>
 <div class="flowstep"><span class="fk">Mẻ</span><span class="fv num">{{ scope.batches }}</span></div>
 <span class="farrow" aria-hidden="true">→</span>
@@ -38,7 +38,7 @@
 <h2>Hành động <span class="num">({{ open_holds }} mở)</span></h2>
 <ul class="checklist">
 {% for h in holds %}<li><span class="box">{% if h.state == HoldState.CONFIRMED or h.state == HoldState.RESOLVED %}✓{% elif h.state == HoldState.ESCALATED %}!{% else %}○{% endif %}</span>
-{{ h.scope_text|default:h.scope_type }} — <span class="hd hd-{{ h.state }}">{{ h.get_state_display }}</span>{% if h.deadline %} · hạn <span class="num">{{ h.deadline|date:"d/m H:i" }}</span>{% endif %}</li>
+<span class="meta">{{ h.scope_kind }}</span> {{ h.scope_label }} — <span class="hd hd-{{ h.state }}">{{ h.get_state_display }}</span>{% if h.deadline %} · hạn <span class="num">{{ h.deadline|date:"d/m H:i" }}</span>{% endif %}</li>
 {% empty %}<li>Chưa có lệnh giữ nào.{% if role == Role.INCIDENT_MANAGER or role == Role.FOOD_SERVICE_MANAGER or role == Role.ORG_ADMIN %} <a href="/incidents/{{ inc.pk }}/holds/new/">Đặt lệnh giữ</a>{% endif %}</li>{% endfor %}
 </ul>
 <p><a class="btn" href="/incidents/{{ inc.pk }}/holds/">Giữ hàng</a>{% if role == Role.INCIDENT_MANAGER or role == Role.FOOD_SERVICE_MANAGER or role == Role.ORG_ADMIN %} <a class="btn btn-ghost" href="/incidents/{{ inc.pk }}/notify/">Thông báo</a>{% endif %}</p>
@@ -56,7 +56,8 @@
 
 <section class="block" aria-label="Tình hình">
 <h2>Tình hình</h2>
-<p>Món chung: <strong>{{ inc.common_meals|default:"chưa rõ (MISSING)" }}</strong> · Buổi chung: <strong>{{ inc.common_sessions|default:"chưa rõ (MISSING)" }}</strong></p>
+<p>Lô nghi ngờ: <strong>{% for l in suspect_lots %}{{ l.code }}{% if not forloop.last %}, {% endif %}{% empty %}chưa rõ (MISSING){% endfor %}</strong></p>
+<p>Món chung: <strong>{% for m in common_meals %}{{ m.name }}{% if not forloop.last %}, {% endif %}{% empty %}{{ inc.common_meals_note|default:"chưa rõ (MISSING)" }}{% endfor %}</strong> · Buổi chung: <strong>{% for s in common_sessions %}{{ s }}{% if not forloop.last %}, {% endif %}{% empty %}chưa rõ (MISSING){% endfor %}</strong></p>
 <p>Mẫu lưu: {{ inc.sample_status|default:"chưa rõ (MISSING)" }}</p>
 {% if inc.cause %}<p>Nguyên nhân: {{ inc.cause }}</p>{% endif %}
 {% if inc.corrective_list %}<p>Khắc phục: {{ inc.corrective_list }}</p>{% endif %}

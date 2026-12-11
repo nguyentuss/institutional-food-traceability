@@ -45,7 +45,7 @@ class Command(BaseCommand):
         defects = {
             "missing_lots": Lot.objects.filter(org=org, external_code__isnull=True).count(),
             "unlinked_samples": RetainedSample.objects.filter(org=org, batch__isnull=True).count(),
-            "conflicts": DeliveryLine.objects.for_org(org).filter(resolution="UNRESOLVED").count(),
+            "conflicts": DeliveryLine.objects.for_org(org).open_conflicts().count(),
             "dupes": Delivery.objects.filter(
                 org=org, state=DeliveryState.DUPLICATE_FLAGGED
             ).count(),
@@ -81,9 +81,7 @@ class Command(BaseCommand):
         h = HoldAction.objects.create(
             org=org,
             incident=inc,
-            scope_type="LOT",
             scope_lot=pork,
-            scope_text="pork proxy hold",
             state=HoldState.ASSIGNED,
         )
         h.evidence_note = "photo ack"

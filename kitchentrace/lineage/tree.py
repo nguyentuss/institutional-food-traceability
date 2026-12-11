@@ -25,7 +25,7 @@ def _node(key, ntype, label, sub, prov, basis, detail=None):
 
 
 def _lot_code(lot):
-    return lot.external_code or lot.proxy_code or f"LOT-{lot.pk}"
+    return lot.code
 
 
 def forward_tree(lot_id):
@@ -34,7 +34,7 @@ def forward_tree(lot_id):
 
     lot = Lot.objects.select_related("product", "supplier").get(pk=lot_id)
     code = _lot_code(lot)
-    lprov = Provenance.MISSING if not lot.external_code else Provenance.CONFIRMED
+    lprov = Provenance.CONFIRMED if lot.has_supplier_code else Provenance.MISSING
     dl = lot.delivery_lines.select_related("delivery").first()
     root = _node(
         f"lot:{lot.pk}",
@@ -246,7 +246,7 @@ def backward_tree(session_id=None, meal_id=None):
                 lprov = (
                     u.provenance
                     if u.provenance != Provenance.CONFIRMED
-                    else (Provenance.MISSING if not lot.external_code else Provenance.CONFIRMED)
+                    else (Provenance.CONFIRMED if lot.has_supplier_code else Provenance.MISSING)
                 )
                 ln = _node(
                     f"lot:{lot.pk}",
@@ -274,8 +274,7 @@ def backward_tree(session_id=None, meal_id=None):
                     d = dl.delivery
                     cprov = (
                         Provenance.CONFLICTING
-                        if dl.resolution == "UNRESOLVED"
-                        or d.state == DeliveryState.DUPLICATE_FLAGGED
+                        if dl.has_open_conflict or d.state == DeliveryState.DUPLICATE_FLAGGED
                         else Provenance.CONFIRMED
                     )
                     dn = _node(

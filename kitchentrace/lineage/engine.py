@@ -9,8 +9,8 @@ def _hop(node, provenance, basis):
 
 
 def lot_label(lot):
-    code = lot.external_code or lot.proxy_code or f"LOT-{lot.pk}"
-    prov = Provenance.MISSING if not lot.external_code else Provenance.CONFIRMED
+    prov = Provenance.CONFIRMED if lot.has_supplier_code else Provenance.MISSING
+    code = lot.code
     return code, prov
 
 
@@ -122,8 +122,7 @@ def backward_trace(session_id=None, meal_id=None):
                     d = dl.delivery
                     cprov = (
                         Provenance.CONFLICTING
-                        if dl.resolution == "UNRESOLVED"
-                        or d.state == DeliveryState.DUPLICATE_FLAGGED
+                        if dl.has_open_conflict or d.state == DeliveryState.DUPLICATE_FLAGGED
                         else Provenance.CONFIRMED
                     )
                     hops.append(_hop(("delivery", d.pk, str(d)), cprov, f"invoice {d.invoice_ref}"))

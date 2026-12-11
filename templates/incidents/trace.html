@@ -9,10 +9,12 @@
 </section>
 <section class="block" aria-label="Truy xuôi từ lô nghi ngờ">
 <h2>Từ lô nghi ngờ ra nhóm ăn</h2>
+<p>Lô nghi ngờ: {% for l in inc.suspect_lots.all %}<strong class="num">{{ l.code }}</strong>{% if not forloop.last %}, {% endif %}{% empty %}<strong>chưa rõ (MISSING)</strong>{% endfor %}</p>
 {% include "trace/_lineage.html" with hops=hops %}
 </section>
 <section class="block" aria-label="Truy ngược buổi chung">
 <h2>Từ buổi chung về nguồn (<span class="num">{{ back_gaps }}</span> khoảng trống)</h2>
+<p>Buổi chung: {% for s in inc.common_sessions.all %}{{ s }}{% if not forloop.last %}, {% endif %}{% empty %}<strong>chưa rõ (MISSING)</strong>{% endfor %}</p>
 {% include "trace/_lineage.html" with hops=back %}
 </section>
 {% endwith %}

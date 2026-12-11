@@ -5,7 +5,7 @@
 <table class="resp"><caption>Danh sách lệnh giữ</caption>
 <thead><tr><th>Phạm vi</th><th>Trạng thái</th><th>Hạn</th><th>Xác nhận hoàn tất</th></tr></thead>
 <tbody>{% for h in holds %}<tr>
-<td class="primary">{{ h.scope_text|default:h.scope_type }}</td>
+<td class="primary"><span class="meta">{{ h.scope_kind }}</span> {{ h.scope_label }}</td>
 <td><span class="hd hd-{{ h.state }}">{{ h.get_state_display }}</span>{% if h.evidence_note %}<br><span class="meta">{{ h.evidence_note|truncatechars:80 }}</span>{% endif %}</td>
 <td class="meta num">{{ h.deadline|date:"d/m H:i"|default:"—" }}</td>
 <td>{% if h.state == HoldState.CONFIRMED or h.state == HoldState.RESOLVED %}<span class="meta">Đã xong.</span>

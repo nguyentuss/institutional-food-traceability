@@ -109,7 +109,7 @@ class Command(BaseCommand):
             invoice_ref="HD-0610-HP",
         )
         DeliveryLine.objects.create(
-            delivery=d0, product=pork_product, qty=Decimal("40"), unit="kg", lot=pork_lot
+            delivery=d0, product=pork_product, qty_received=Decimal("40"), unit="kg", lot=pork_lot
         )
         d1 = Delivery.objects.create(
             org=org,
@@ -119,7 +119,11 @@ class Command(BaseCommand):
             invoice_ref="HD-0610-X",
         )
         DeliveryLine.objects.create(
-            delivery=d1, product=greens_product, qty=Decimal("30"), unit="kg", lot=greens_lot
+            delivery=d1,
+            product=greens_product,
+            qty_received=Decimal("30"),
+            unit="kg",
+            lot=greens_lot,
         )
         # --- 20+ more deliveries (deterministic) ---
         pnames = list(products.keys())
@@ -144,12 +148,16 @@ class Command(BaseCommand):
                 invoice_ref=f"HD-{seed}-{i:04d}",
             )
             line = DeliveryLine.objects.create(
-                delivery=d, product=p, qty=Decimal(str(rng.randint(5, 60))), unit="kg", lot=lot
+                delivery=d,
+                product=p,
+                qty_received=Decimal(str(rng.randint(5, 60))),
+                unit="kg",
+                lot=lot,
             )
             if i == 3:
                 # quantity conflict invoice<->logbook (CONFLICTING)
-                line.resolution = "UNRESOLVED"
-                line.save(update_fields=["resolution"])
+                line.qty_invoiced = line.qty_received + 5
+                line.save(update_fields=["qty_invoiced"])
             if i == 5:
                 line.rejected = True
                 line.reject_reason = "Hôi, nhiệt độ cao"
@@ -163,10 +171,9 @@ class Command(BaseCommand):
             invoice_ref="HD-0610-HP-DUP",
             state=DeliveryState.DUPLICATE_FLAGGED,
             duplicate_of=d0,
-            resolution="UNRESOLVED",
         )
         DeliveryLine.objects.create(
-            delivery=ddup, product=pork_product, qty=Decimal("40"), unit="kg", lot=pork_lot
+            delivery=ddup, product=pork_product, qty_received=Decimal("40"), unit="kg", lot=pork_lot
         )
         # --- batches: 30+ (anchor two first) ---
         b_pork = PreparationBatch.objects.create(

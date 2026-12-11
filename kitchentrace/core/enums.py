@@ -85,3 +85,10 @@ HoldState.OPEN = frozenset({HoldState.PENDING, HoldState.ASSIGNED, HoldState.ESC
 IncidentState.ACTIVE = frozenset(
     {IncidentState.REPORTED, IncidentState.UNDER_INVESTIGATION, IncidentState.CONTAINED}
 )
+
+
+class ScopeKind(models.TextChoices):
+    LOT = "LOT", _("Lô")
+    BATCH = "BATCH", _("Mẻ")
+    MEAL = "MEAL", _("Món ăn")
+    NOTE = "NOTE", _("Ghi chú")

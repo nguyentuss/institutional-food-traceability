@@ -105,7 +105,7 @@ class DeliveryLineFactory(DjangoModelFactory):
     delivery = factory.SubFactory(DeliveryFactory)
     product = factory.SubFactory(ProductFactory, org=same_org("..delivery.org"))
     lot = factory.SubFactory(LotFactory, org=same_org("..delivery.org"))
-    qty = Decimal("10")
+    qty_received = Decimal("10")
 
 
 class BatchFactory(DjangoModelFactory):

@@ -9,7 +9,7 @@
 <h2>Cần chú ý ngay</h2>
 <ul>
 {% for i in incidents %}<li><a href="/incidents/{{ i.pk }}/"><strong>{{ i.title }}</strong></a> — {{ i.get_state_display }} · <span class="num">{{ i.case_count }} ca</span></li>{% endfor %}
-{% for h in overdue_holds %}<li>Lệnh giữ quá hạn: <a href="/incidents/{{ h.incident.pk }}/holds/">{{ h.scope_text|default:h.scope_type }}</a> [{{ h.get_state_display }}]</li>{% endfor %}
+{% for h in overdue_holds %}<li>Lệnh giữ quá hạn: <a href="/incidents/{{ h.incident.pk }}/holds/">{{ h.scope_kind }} {{ h.scope_label }}</a> [{{ h.get_state_display }}]</li>{% endfor %}
 </ul>
 </section>
 {% endif %}
