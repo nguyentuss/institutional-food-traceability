@@ -469,6 +469,18 @@ body.focus .pagefoot {
   margin: 0;
 }
 
+.lotopt[hidden] {
+  display: none;
+}
+
+.lotlist .nomatch {
+  display: none;
+}
+
+.lotlist:not(:has(.lotopt:not([hidden]))) .nomatch {
+  display: block;
+}
+
 .lotopt.held {
   background: var(--miss-bg);
   color: var(--muted);
