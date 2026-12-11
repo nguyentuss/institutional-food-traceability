@@ -1,6 +1,7 @@
 {% extends "base.html" %}{% block title %}Traceability Explorer{% endblock %}{% block content %}
 {% page_header eyebrow=_("Truy vết · chế độ khám phá") title="Traceability Explorer" %}<button class="btn btn-ghost" id="focusbtn" type="button">{% translate "Chế độ tập trung" %}</button>{% endpage_header %}
 <p class="statusline">{% translate "Chạm một nút để thấy cả dòng chảy của nó — phía trước, phía sau, và đúng chỗ dữ liệu đứt." %}</p>
+<p class="help" id="canvas-help">{% translate "Dùng phím Tab để vào sơ đồ, phím mũi tên để đi giữa các nút, phím Enter để chọn một nút." %}</p>
 
 <form method="get" class="pickbar" aria-label="{% translate "Chọn điểm bắt đầu" %}">
 <label>{% translate "Bắt đầu từ" %}
@@ -28,8 +29,8 @@
 </p>
 
 <div class="xwrap">
-<div class="canvas" id="canvas" role="img" aria-label="{% translate "Sơ đồ dòng thực phẩm" %}">
-<svg viewBox="0 0 {{ tree.width }} {{ tree.height }}" width="100%" role="group">
+<div class="canvas" id="canvas" role="group" aria-label="{% translate "Sơ đồ dòng thực phẩm" %}" aria-describedby="canvas-help">
+<svg viewBox="0 0 {{ tree.width }} {{ tree.height }}" width="100%">
 <defs>
 <marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#09422e"/></marker>
 <marker id="arwW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a5a00"/></marker>
@@ -43,7 +44,7 @@
 <g class="warnmark" data-from="{{ e.fkey }}" data-to="{{ e.tkey }}"><polygon points="0,-7 7,5 -7,5" transform="translate({{ e.mx }},{{ e.my }})"/><text x="{{ e.mx }}" y="{{ e.my|add:4 }}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">!</text></g>
 {% endif %}{% endfor %}
 {% for n in tree.nodes %}
-<g class="node n-{{ n.provenance }} t-{{ n.type }} {% if n.key == tree.root %}root{% endif %}" transform="translate({{ n.x }},{{ n.y }})" data-key="{{ n.key }}" tabindex="0" role="button" aria-label="{{ n.type }} {{ n.label }}">
+<g class="node n-{{ n.provenance }} t-{{ n.type }} {% if n.key == tree.root %}root{% endif %}" transform="translate({{ n.x }},{{ n.y }})" data-key="{{ n.key }}" data-col="{{ n.col }}" data-row="{{ n.row }}" tabindex="0" role="button" aria-label="{{ n.type }} {{ n.label }}">
 <rect x="-8" y="-23" width="176" height="46" rx="6"/>
 <circle class="pip" cx="4" cy="-11" r="4"/>
 <text x="14" y="-7" class="nl">{{ n.label|truncatechars:22 }}</text>
@@ -53,7 +54,7 @@
 {% endfor %}
 </svg>
 </div>
-<aside class="panel" id="panel" aria-live="polite" aria-label="{% translate "Chi tiết nút" %}">
+<aside class="panel" id="panel" aria-live="polite" aria-atomic="true" aria-label="{% translate "Chi tiết nút" %}">
 <p class="eyebrow">{% translate "Chi tiết" %}</p>
 <div id="panelbody" data-basis-label="{% translate 'Căn cứ' %}"><p class="help">{% translate "Chạm một nút trên sơ đồ để xem nguồn gốc, căn cứ và minh chứng của nó." %}</p></div>
 </aside>
@@ -67,6 +68,17 @@
 <span><svg width="46" height="10"><line x1="2" y1="5" x2="44" y2="5" class="edge e-CONFLICTING"/></svg> {% translate "mâu thuẫn" %}</span>
 <span><svg width="46" height="10"><line x1="2" y1="5" x2="44" y2="5" class="edge e-OUTDATED"/></svg> {% translate "cũ" %}</span>
 </div>
+
+<p class="help"><a href="#table-view">{% translate "Xem cùng các dòng này dưới dạng bảng" %}</a></p>
+
+<section class="block" id="table-view" aria-labelledby="table-h">
+<h2 id="table-h">{% translate "Dạng bảng" %}</h2>
+{% if table %}
+<table class="resp" id="hop-table"><caption class="vh">{% translate "Các chặng của sơ đồ" %}</caption>
+<thead><tr><th scope="col">{% translate "Loại" %}</th><th scope="col">{% translate "Tên" %}</th><th scope="col">{% translate "Nguồn gốc" %}</th><th scope="col">{% translate "Căn cứ" %}</th></tr></thead>
+<tbody>{% for h in table %}<tr><td class="meta">{% include "trace/_kind.html" %}</td><td class="primary">{{ h.label }}</td><td>{% status_chip h.provenance %}</td><td class="meta">{{ h.basis }}</td></tr>{% endfor %}</tbody></table>
+{% else %}<p>{% translate "Chưa có mắt xích nào." %}</p>{% endif %}
+</section>
 
 {{ details|json_script:"treedata" }}
 {% endblock %}{% block scripts %}<script src="{% static 'js/explorer.js' %}" defer></script>{% endblock %}

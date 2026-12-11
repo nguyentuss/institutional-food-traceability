@@ -52,6 +52,20 @@
   border-left-color: var(--unc-line);
 }
 
+.nextcard {
+  padding: var(--s3) 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.nextcard:last-of-type {
+  border-bottom: 0;
+}
+
+.nextcard h3 {
+  margin: 0 0 var(--s2);
+  font-size: var(--fs-md);
+}
+
 .cmdgrid {
   display: grid;
   grid-template-columns: 1.2fr 1fr;
@@ -493,4 +507,68 @@ p.label {
   .listfilter .field {
     flex: 1 1 100%;
   }
+}
+
+/* the audience choice of a notification */
+.audience {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1) var(--s3);
+  min-height: var(--target);
+}
+
+.audience label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: var(--target);
+  margin: 0;
+  font-weight: 600;
+}
+
+.audience.blocked label {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.audience .help {
+  margin: 0;
+}
+
+/* print: the report keeps each row and each heading with its text */
+@media print {
+  .block {
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    break-inside: auto;
+  }
+
+  .block h2 {
+    break-after: avoid;
+  }
+
+  tr,
+  li,
+  .lineage > li,
+  .timeline li {
+    break-inside: avoid;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  .savebar,
+  .pagehead-actions,
+  .listfilter,
+  .lang-form,
+  .logout-form {
+    display: none !important;
+  }
+}
+
+.audiences {
+  margin-bottom: var(--s3);
 }

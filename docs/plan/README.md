@@ -63,7 +63,7 @@ PR-01 copies it into the repo as `docs/plan/`.
 | PR-14 | `pr-14-ui-foundation.md` | PR-12, PR-13 | yes | yes |
 | PR-15 | `pr-15-prod-hardening.md` | PR-14 | no | yes |
 | PR-16 | `pr-16-capture-ux.md` | PR-14 | yes | yes |
-| PR-17 | `pr-17-incident-ux.md` | PR-14 | yes | no |
+| PR-17 | `pr-17-incident-ux.md` | PR-14 | yes | yes |
 | PR-18 | `pr-18-e2e-gates.md` | PR-15, PR-16, PR-17 | no | no |
 | PR-19 | `pr-19-docs-architecture.md` | PR-12, PR-13 | no | no |
 | PR-20 | `pr-20-release.md` | PR-18, PR-19 | no | no |

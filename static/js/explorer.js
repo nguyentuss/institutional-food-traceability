@@ -81,7 +81,36 @@
       panel.appendChild(ul);
     }
   }
-  document.querySelectorAll(".node").forEach(function (g) {
+  var nodes = Array.prototype.slice.call(document.querySelectorAll(".node"));
+  function pos(g, name) {
+    return parseInt(g.getAttribute(name), 10);
+  }
+  // The next node in a direction: the same column for Up and Down, the nearest row in the
+  // next column for Left and Right.
+  function neighbour(from, key) {
+    var col = pos(from, "data-col");
+    var row = pos(from, "data-row");
+    var best = null;
+    nodes.forEach(function (g) {
+      var c = pos(g, "data-col");
+      var r = pos(g, "data-row");
+      var rank = null;
+      if (key === "ArrowDown" && c === col && r > row) {
+        rank = r - row;
+      } else if (key === "ArrowUp" && c === col && r < row) {
+        rank = row - r;
+      } else if (key === "ArrowRight" && c > col) {
+        rank = (c - col) * 1000 + Math.abs(r - row);
+      } else if (key === "ArrowLeft" && c < col) {
+        rank = (col - c) * 1000 + Math.abs(r - row);
+      }
+      if (rank !== null && (best === null || rank < best.rank)) {
+        best = { node: g, rank: rank };
+      }
+    });
+    return best && best.node;
+  }
+  nodes.forEach(function (g) {
     g.addEventListener("click", function () {
       select(g.getAttribute("data-key"));
     });
@@ -89,6 +118,14 @@
       if (ev.key === "Enter" || ev.key === " ") {
         ev.preventDefault();
         select(g.getAttribute("data-key"));
+        return;
+      }
+      if (ev.key.indexOf("Arrow") === 0) {
+        var next = neighbour(g, ev.key);
+        if (next) {
+          ev.preventDefault();
+          next.focus();
+        }
       }
     });
   });

@@ -14,6 +14,7 @@ from kitchentrace.evidence.models import EvidenceItem
 from kitchentrace.incidents.models import HoldAction, Incident, Notification
 from kitchentrace.incidents.notifiers import Notifier, SimulatedNotifier, text_for
 from kitchentrace.incidents.workflow import HoldWorkflow, IncidentWorkflow
+from kitchentrace.lineage.service import TraceResult
 from kitchentrace.operations.models import Lot, Meal, PreparationBatch, ServingSession
 
 
@@ -112,6 +113,46 @@ class HoldService(TenantService):
             "hold.create", hold, detail=hold.scope_label or str(hold.scope_kind), incident=incident
         )
         return hold
+
+    def scope_to_hold(
+        self, incident: Incident, result: TraceResult
+    ) -> tuple[list[Lot], list[PreparationBatch]]:
+        """The suspect lots and the exposed batches that no open or confirmed hold covers yet."""
+        covered = HoldAction.objects.for_org(self.org).filter(
+            incident=incident, state__in=[*HoldState.OPEN, HoldState.CONFIRMED]
+        )
+        held_lots = set(covered.exclude(scope_lot=None).values_list("scope_lot_id", flat=True))
+        held_batches = set(
+            covered.exclude(scope_batch=None).values_list("scope_batch_id", flat=True)
+        )
+        lots = [lot for lot in incident.suspect_lots.order_by("pk") if lot.pk not in held_lots]
+        batches = list(
+            PreparationBatch.objects.for_org(self.org)
+            .filter(pk__in=set(result.exposure.batch_ids) - held_batches)
+            .order_by("pk")
+        )
+        return lots, batches
+
+    @transaction.atomic
+    def place_for_scope(
+        self,
+        incident: Incident,
+        result: TraceResult,
+        *,
+        assignee,
+        deadline: datetime | None,
+    ) -> list[HoldAction]:
+        """One hold for each suspect lot and each exposed batch. A scope that has a hold stays out."""
+        lots, batches = self.scope_to_hold(incident, result)
+        holds = [
+            self.place(incident, scope_lot=lot, assignee=assignee, deadline=deadline)
+            for lot in lots
+        ]
+        holds += [
+            self.place(incident, scope_batch=batch, assignee=assignee, deadline=deadline)
+            for batch in batches
+        ]
+        return holds
 
     @transaction.atomic
     def confirm(

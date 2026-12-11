@@ -178,3 +178,30 @@ def test_superseded_evidence_is_outdated(org, member, client_for):
     )
     assert again.status_code == 200
     assert again.context["form"].errors["supersedes"]
+
+
+SECTIONS = [
+    "1. Tóm tắt",
+    "2. Phạm vi",
+    "3. Truy vết xuôi/ngược",
+    "4. Chưa giải quyết",
+    "5. Minh chứng",
+    "6. Hành động giữ hàng",
+    "7. Thông báo",
+    "8. Dòng thời gian",
+    "9. Giải quyết",
+]
+
+
+@pytest.mark.django_db
+def test_report_shows_each_section(org, member, client_for):
+    incident = IncidentFactory(org=org)
+    html = (
+        client_for(member(Role.INCIDENT_MANAGER))
+        .get(reverse("incident_report", kwargs={"pk": incident.pk}))
+        .content.decode()
+    )
+    titles = re.findall(r"<h2[^>]*>([^<]+)</h2>", html)
+    assert titles == SECTIONS
+    assert "Chưa có lệnh giữ nào." in html
+    assert "Chưa có thông báo nào." in html

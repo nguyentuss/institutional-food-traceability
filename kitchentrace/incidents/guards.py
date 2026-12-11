@@ -1,11 +1,29 @@
 """The ten guards of the incident workflow. Each returns the unmet requirements of one rule."""
 
+from django.db.models import Exists, OuterRef, QuerySet
 from django.utils.translation import gettext_lazy as _
 
 from kitchentrace.core.enums import EvidenceKind
 from kitchentrace.evidence.models import EvidenceItem
 from kitchentrace.incidents.models import Incident
 from kitchentrace.incidents.workflow import Requirement
+
+
+def with_guard_facts(incidents: QuerySet[Incident]) -> QuerySet[Incident]:
+    """Adds the three facts that the guards read, so that a page which shows many guards saves queries."""
+    evidence = EvidenceItem.objects.filter(incident_id=OuterRef("pk"), org_id=OuterRef("org_id"))
+    meals = Incident.common_meals.through.objects.filter(incident_id=OuterRef("pk"))
+    return incidents.annotate(
+        has_common_meals=Exists(meals),
+        has_evidence=Exists(evidence),
+        has_lab_evidence=Exists(evidence.filter(kind=EvidenceKind.LAB)),
+    )
+
+
+def _fact(incident: Incident, name: str, query) -> bool:
+    """The annotation of `with_guard_facts` when the incident has it, and the query when not."""
+    known = getattr(incident, name, None)
+    return query() if known is None else known
 
 
 class CaseCountKnown:
@@ -17,7 +35,8 @@ class CaseCountKnown:
 
 class CommonMealsKnown:
     def unmet(self, incident: Incident) -> list[Requirement]:
-        if incident.common_meals.exists() or incident.common_meals_note:
+        meals = _fact(incident, "has_common_meals", incident.common_meals.exists)
+        if meals or incident.common_meals_note:
             return []
         return [
             Requirement("common_meals", _("Cần chọn món ăn chung hoặc ghi chú về món ăn chung."))
@@ -63,16 +82,18 @@ class CorrectiveActionsRecorded:
 
 class LabEvidenceAttached:
     def unmet(self, incident: Incident) -> list[Requirement]:
-        if EvidenceItem.objects.filter(
-            org=incident.org, incident=incident, kind=EvidenceKind.LAB
-        ).exists():
+        lab = EvidenceItem.objects.filter(
+            org_id=incident.org_id, incident=incident, kind=EvidenceKind.LAB
+        )
+        if _fact(incident, "has_lab_evidence", lab.exists):
             return []
         return [Requirement("lab_evidence", _("Cần đính kèm tài liệu lab."))]
 
 
 class HasEvidence:
     def unmet(self, incident: Incident) -> list[Requirement]:
-        if EvidenceItem.objects.filter(org=incident.org, incident=incident).exists():
+        items = EvidenceItem.objects.filter(org_id=incident.org_id, incident=incident)
+        if _fact(incident, "has_evidence", items.exists):
             return []
         return [Requirement("has_evidence", _("Cần ít nhất một minh chứng gắn với sự cố."))]
 

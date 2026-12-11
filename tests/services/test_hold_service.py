@@ -9,10 +9,18 @@ from django.utils import timezone
 from kitchentrace.core.enums import HoldState, LotStatus, Role
 from kitchentrace.core.errors import HeldLotError, IllegalTransition
 from kitchentrace.evidence.models import AuditEntry
+from kitchentrace.incidents.models import HoldAction
 from kitchentrace.incidents.services import HoldService
+from kitchentrace.lineage.service import TraceService
 from kitchentrace.operations.models import PreparationBatch
 from kitchentrace.operations.services import BatchService
-from tests.factories import HoldFactory, IncidentFactory, LotFactory
+from tests.factories import (
+    BatchFactory,
+    BatchLotUseFactory,
+    HoldFactory,
+    IncidentFactory,
+    LotFactory,
+)
 
 
 @pytest.fixture
@@ -135,3 +143,48 @@ def test_command_prints_count(org, incident):
     out = StringIO()
     call_command("escalate_overdue_holds", stdout=out)
     assert out.getvalue().strip() == "1"
+
+
+@pytest.fixture
+def scope(org, incident):
+    """A suspect lot that two batches used, one of them linked to no other lot."""
+    lot = LotFactory(org=org)
+    batches = [BatchFactory(org=org, dish=f"Món {n}") for n in range(2)]
+    for batch in batches:
+        BatchLotUseFactory(batch=batch, lot=lot)
+    incident.suspect_lots.add(lot)
+    return lot, batches, TraceService(org).forward([lot])
+
+
+@pytest.mark.django_db
+def test_place_for_scope_creates_lot_and_batch_holds(service, incident, scope, member):
+    lot, batches, result = scope
+    keeper = member(Role.STOREKEEPER)
+    deadline = timezone.now() + timedelta(hours=4)
+    holds = service.place_for_scope(incident, result, assignee=keeper, deadline=deadline)
+    assert len(holds) == 3
+    assert {h.scope_lot_id for h in holds if h.scope_lot_id} == {lot.pk}
+    assert {h.scope_batch_id for h in holds if h.scope_batch_id} == {b.pk for b in batches}
+    assert {(h.assignee, h.deadline, h.state) for h in holds} == {
+        (keeper, deadline, HoldState.ASSIGNED)
+    }
+    lot.refresh_from_db()
+    assert lot.status == LotStatus.HELD
+    assert AuditEntry.objects.filter(action="hold.create", incident=incident).count() == 3
+
+
+@pytest.mark.django_db
+def test_place_for_scope_is_safe_to_run_twice(service, incident, scope):
+    _, _, result = scope
+    assert len(service.place_for_scope(incident, result, assignee=None, deadline=None)) == 3
+    assert service.place_for_scope(incident, result, assignee=None, deadline=None) == []
+    assert HoldAction.objects.filter(incident=incident).count() == 3
+
+
+@pytest.mark.django_db
+def test_place_for_scope_places_again_after_a_release(service, incident, scope):
+    _, _, result = scope
+    first = service.place_for_scope(incident, result, assignee=None, deadline=None)
+    service.release(first[0], note="Lab đạt")
+    again = service.place_for_scope(incident, result, assignee=None, deadline=None)
+    assert [h.scope_label for h in again] == [first[0].scope_label]

@@ -5,7 +5,7 @@
 <section class="block attn calmer" aria-label="{% translate "Phạm vi phơi nhiễm" %}">
 <h2>{% blocktranslate with hops=fwd_hops gaps=fwd_gaps sessions=fwd_sessions trimmed %}Phạm vi: <span class="num">{{ hops }}</span> chặng · <span class="num">{{ gaps }}</span> khoảng trống · <span class="num">{{ sessions }}</span> buổi bị ảnh hưởng{% endblocktranslate %}</h2>
 <p class="help">{% translate "Đọc một dòng là đủ ra quyết định giữ hàng. Chi tiết từng chặng ở dưới; khoảng trống nào cũng phải có chủ." %}</p>
-<p>{% if can.HOLD_MANAGE %}<a class="btn" href="{% url 'hold_new' inc.pk %}">{% translate "Đặt lệnh giữ theo phạm vi này" %}</a>{% endif %} <a class="btn btn-ghost" href="{% url 'incident_detail' inc.pk %}">{% translate "Về hồ sơ vụ việc" %}</a></p>
+<p>{% if can.HOLD_MANAGE %}<a class="btn" href="{% url 'hold_bulk_new' inc.pk %}">{% translate "Đặt lệnh giữ theo phạm vi này" %}</a>{% endif %} <a class="btn btn-ghost" href="{% url 'incident_detail' inc.pk %}">{% translate "Về hồ sơ vụ việc" %}</a></p>
 </section>
 <section class="block" aria-label="{% translate "Truy xuôi từ lô nghi ngờ" %}">
 <h2>{% translate "Từ lô nghi ngờ ra nhóm ăn" %}</h2>

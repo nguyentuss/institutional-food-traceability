@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}{% translate "Giữ theo phạm vi" %}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+{% blocktranslate with get_state_display=inc.get_state_display trimmed asvar eyebrow_text %}Sự cố · {{ get_state_display }}{% endblocktranslate %}
+{% include "components/page_header.html" with eyebrow=eyebrow_text title=_("Giữ theo phạm vi") %}
+<p class="statusline">{% translate "Mỗi lô nghi ngờ và mỗi mẻ trong phạm vi nhận một lệnh giữ. Lô hoặc mẻ đã có lệnh giữ đang mở hoặc đã xác nhận được bỏ qua." %}</p>
+{% if lots or batches %}
+<section class="block" aria-labelledby="bulk-h">
+<h2 id="bulk-h">{% blocktranslate with count=total trimmed %}Sẽ tạo {{ count }} lệnh giữ{% endblocktranslate %}</h2>
+<table class="resp"><caption class="vh">{% translate "Các lệnh giữ sẽ được tạo" %}</caption>
+<thead><tr><th>{% translate "Loại" %}</th><th>{% translate "Phạm vi" %}</th></tr></thead>
+<tbody>
+{% for lot in lots %}<tr><td class="meta">{% translate "Lô" %}</td><td class="primary">{{ lot.code }}</td></tr>{% endfor %}
+{% for batch in batches %}<tr><td class="meta">{% translate "Mẻ" %}</td><td class="primary">{{ batch }}</td></tr>{% endfor %}
+</tbody></table>
+</section>
+<form method="post" novalidate>{% csrf_token %}
+{% include "components/form_errors.html" %}
+<fieldset><legend>{% translate "Người làm + hạn (dùng chung cho mọi lệnh)" %}</legend>
+{% include "components/field.html" with field=form.assignee %}
+{% include "components/field.html" with field=form.deadline %}
+</fieldset>
+<div class="savebar"><button class="btn-big" type="submit">{% translate "Tạo các lệnh giữ" %}</button> <a class="btn btn-ghost" href="{% url 'incident_detail' inc.pk %}">{% translate "Quay lại" %}</a></div>
+</form>
+{% else %}
+{% include "components/empty_state.html" with title=_("Không còn lô hay mẻ nào cần giữ.") hint=_("Mọi lô nghi ngờ và mọi mẻ trong phạm vi đã có lệnh giữ.") %}
+<p><a class="btn btn-ghost" href="{% url 'incident_detail' inc.pk %}">{% translate "Quay lại" %}</a> <a class="btn btn-ghost" href="{% url 'incident_holds' inc.pk %}">{% translate "Danh sách lệnh giữ" %}</a></p>
+{% endif %}
+{% endblock %}

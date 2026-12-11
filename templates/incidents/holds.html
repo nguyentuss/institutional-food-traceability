@@ -1,12 +1,12 @@
 {% extends "base.html" %}{% block title %}{% blocktranslate with title=inc.title trimmed %}Giữ hàng — {{ title }}{% endblocktranslate %}{% endblock %}{% block content %}
 {% blocktranslate with get_state_display=inc.get_state_display trimmed asvar eyebrow_text %}Sự cố · {{ get_state_display }}{% endblocktranslate %}
-{% page_header eyebrow=eyebrow_text title=_("Giữ hàng") %}{% if can.HOLD_MANAGE %}<a class="btn-big" href="{% url 'hold_new' inc.pk %}">{% translate "+ Lệnh giữ mới" %}</a>{% endif %}{% endpage_header %}
+{% page_header eyebrow=eyebrow_text title=_("Giữ hàng") %}{% if can.HOLD_MANAGE %}<a class="btn" href="{% url 'hold_bulk_new' inc.pk %}">{% translate "Giữ theo phạm vi" %}</a> <a class="btn-big" href="{% url 'hold_new' inc.pk %}">{% translate "+ Lệnh giữ mới" %}</a>{% endif %}{% endpage_header %}
 <p class="statusline">{% translate "Câu hỏi duy nhất: còn việc gì chưa xong thì lệnh này mới được coi là hoàn tất? Quá hạn không xác nhận thì lệnh giữ được leo thang theo lịch chạy của hệ thống." %}</p>
 {% if holds %}
 <table class="resp"><caption>{% translate "Danh sách lệnh giữ" %}</caption>
 <thead><tr><th>{% translate "Phạm vi" %}</th><th>{% translate "Trạng thái" %}</th><th>{% translate "Hạn" %}</th><th>{% translate "Xác nhận hoàn tất" %}</th></tr></thead>
 <tbody>{% for h in holds %}<tr>
-<td class="primary"><span class="meta">{{ h.scope_kind }}</span> {{ h.scope_label }}</td>
+<td class="primary"><span class="meta">{{ h.scope_kind }}</span> {{ h.scope_label }}{% if h.assignee %}<br><span class="meta">{% blocktranslate with name=h.assignee.username trimmed %}Phụ trách: {{ name }}{% endblocktranslate %}</span>{% endif %}</td>
 <td>{% status_chip h.state kind="hold" %}{% if h.is_overdue %} {% status_chip "ESCALATED" label=_("Quá hạn") %}{% endif %}{% if h.evidence_note %}<br><span class="meta">{{ h.evidence_note|truncatechars:80 }}</span>{% endif %}{% if h.evidence_file %}<br><a class="meta" href="{% url 'hold_file' inc.pk h.pk %}">{% translate "Ảnh minh chứng" %}</a>{% endif %}</td>
 <td class="meta num">{{ h.deadline|date:"d/m H:i"|default:"—" }}</td>
 <td>{% if h.state == HoldState.RESOLVED %}<span class="meta">{% translate "Đã gỡ." %}</span>

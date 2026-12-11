@@ -2,12 +2,18 @@
 {% blocktranslate with get_state_display=inc.get_state_display trimmed asvar eyebrow_text %}Sự cố · {{ get_state_display }}{% endblocktranslate %}
 {% include "components/page_header.html" with eyebrow=eyebrow_text title=_("Thông báo") %}
 <div class="alert">{% blocktranslate with get_state_display=inc.get_state_display trimmed %}Đang ở trạng thái {{ get_state_display }}. Thông báo ra ngoài (site, nhà cung cấp, cơ quan, đại diện nhóm) bị chặn khi còn ở trạng thái Đã báo (REPORTED), và hệ thống nêu rõ lý do — nhanh nhưng phải có kỷ luật chứng cứ.{% endblocktranslate %}</div>
+<p class="statusline">{% translate "Gửi thông báo ra ngoài chỉ được ghi nhận và giả lập (SIMULATED). Không có tin nhắn thật nào rời khỏi hệ thống." %}</p>
 <form method="post">{% csrf_token %}
-<fieldset><legend>{% translate "Người nhận + nội dung" %}</legend>
+<fieldset><legend>{{ form.audience.label }}</legend>
 {% include "components/form_errors.html" %}
-{% include "components/field.html" with field=form.audience %}
+<div class="audiences">
+{% for radio, reason in form.audience_choices %}<div class="audience{% if reason %} blocked{% endif %}"><label for="{{ radio.id_for_label }}">{{ radio.tag }} {{ radio.choice_label }}</label>{% if reason %} <span class="help" id="{{ radio.id_for_label }}_reason">{{ reason }}</span>{% endif %}</div>
+{% endfor %}
+</div>
+<div id="notify-text">
 {% include "components/field.html" with field=form.subject %}
 {% include "components/field.html" with field=form.body %}
+</div>
 </fieldset>
 <fieldset><legend>{% translate "Vì sao · việc tiếp theo · hạn · căn cứ" %}</legend>
 {% include "components/field.html" with field=form.why %}
@@ -15,6 +21,6 @@
 {% include "components/field.html" with field=form.by_when %}
 {% include "components/field.html" with field=form.evidence_ref %}
 </fieldset>
-<p><button class="btn-big" type="submit">{% translate "Gửi (ghi log; ngoài hệ thống = SIMULATED)" %}</button></p>
+<div class="savebar"><button class="btn-big" type="submit">{% translate "Gửi (ghi log; ngoài hệ thống = SIMULATED)" %}</button> <a class="btn btn-ghost" href="{% url 'incident_detail' inc.pk %}">{% translate "Quay lại" %}</a></div>
 </form>
 {% endblock %}

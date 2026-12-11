@@ -8,12 +8,33 @@
 {% include "components/field.html" with field=form.case_count %}
 </fieldset>
 <fieldset><legend>{% translate "Điểm chung đã biết" %}</legend>
-{% include "components/field.html" with field=form.suspect_lots %}
-{% include "components/field.html" with field=form.common_sessions %}
-{% include "components/field.html" with field=form.common_meals %}
+<div class="field">
+<label for="lot-search">{% translate "Lô nghi ngờ" %}</label>
+<input type="search" id="lot-search" name="q" autocomplete="off" aria-describedby="lot-help" placeholder="{% translate "Tìm theo mã lô, mặt hàng, nhà cung cấp" %}" hx-get="{% url 'incident_lot_options' %}" hx-trigger="input changed delay:300ms, search" hx-target="#lot-options" hx-swap="outerHTML" hx-include="#lot-options input:checked">
+<p class="help" id="lot-help">{% translate "Lô của 3 ngày gần nhất. Gõ để tìm lô của ngày khác." %}</p>
+{% if form.suspect_lots.errors %}<ul class="errorlist">{% for error in form.suspect_lots.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+{% include "incidents/_lot_options.html" with lots=form.lot_choices %}
+</div>
+<div id="session-choices" class="field">
+{% include "components/field.html" with field=form.session_date %}
+<p class="label" id="session-label">{{ form.common_sessions.label }}</p>
+<div class="lotlist" role="group" aria-labelledby="session-label" hx-get="{% url 'incident_new' %}" hx-trigger="change" hx-target="#meal-choices" hx-select="#meal-choices" hx-swap="outerHTML" hx-include="#session-choices input, #meal-choices input:checked, #lot-options input:checked">
+{% for session in form.session_choices %}<label class="lotopt"><input type="checkbox" name="common_sessions" value="{{ session.pk }}"{% if session.is_selected %} checked{% endif %}> <span><b>{{ session.location }}</b> · {{ session.date|date:"d/m/Y" }} · {{ session.slot }}</span></label>
+{% empty %}<p class="help">{% translate "Không có buổi ăn nào trong khoảng ngày này." %}</p>{% endfor %}
+</div>
+{% if form.common_sessions.errors %}<ul class="errorlist">{% for error in form.common_sessions.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+</div>
+<div id="meal-choices" class="field">
+<p class="label" id="meal-label">{{ form.common_meals.label }}</p>
+<div class="lotlist" role="group" aria-labelledby="meal-label">
+{% for meal in form.meal_choices %}<label class="lotopt"><input type="checkbox" name="common_meals" value="{{ meal.pk }}"{% if meal.is_selected %} checked{% endif %}> <span><b>{{ meal.name }}</b> · {{ meal.date|date:"d/m/Y" }}</span></label>
+{% empty %}<p class="help">{% translate "Không có món ăn nào khớp." %}</p>{% endfor %}
+</div>
+{% if form.common_meals.errors %}<ul class="errorlist">{% for error in form.common_meals.errors %}<li>{{ error }}</li>{% endfor %}</ul>{% endif %}
+</div>
 {% include "components/field.html" with field=form.common_meals_note %}
 {% include "components/field.html" with field=form.sample_status %}
 </fieldset>
-<p><button class="btn-big" type="submit">{% translate "Báo cáo nội bộ" %}</button></p>
+<div class="savebar"><button class="btn-big" type="submit">{% translate "Báo cáo nội bộ" %}</button></div>
 </form>
 {% endblock %}

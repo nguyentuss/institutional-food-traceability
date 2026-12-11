@@ -25,3 +25,20 @@ def test_delivery_post_is_fast(org, member, client_for):
         times.append((time.perf_counter() - started) * 1000)
         assert response.status_code == 302
     assert statistics.median(times) < LIMIT_MS
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("state", ["REPORTED", "CONTAINED", "RESOLVED"])
+def test_workspace_uses_at_most_15_queries(
+    state, seeded, client_for, django_assert_max_num_queries
+):
+    from django.contrib.auth import get_user_model
+
+    from kitchentrace.incidents.models import Incident
+
+    incident = Incident.objects.get(org=seeded, title__startswith="INC-0610-01")
+    Incident.objects.filter(pk=incident.pk).update(state=state)
+    manager = get_user_model().objects.get(username="demo_incident_manager")
+    client = client_for(manager)
+    with django_assert_max_num_queries(15):
+        assert client.get(f"/incidents/{incident.pk}/").status_code == 200

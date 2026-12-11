@@ -5,7 +5,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: KitchenTrace Respond\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-11 20:45+0700\n"
+"POT-Creation-Date: 2026-12-11 21:07+0700\n"
 "PO-Revision-Date: 2026-12-11 20:16+0700\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -285,6 +285,15 @@ msgstr "Note on common dishes"
 msgid "Tình trạng mẫu lưu"
 msgstr "Retained sample status"
 
+msgid "Ngày của buổi ăn"
+msgstr "Serving date"
+
+msgid "Để trống để xem các buổi 3 ngày gần nhất."
+msgstr "Leave empty to see the sessions of the last 3 days."
+
+msgid "Người phụ trách"
+msgstr "Assignee"
+
 msgid "Hạn hoàn tất"
 msgstr "Due date"
 
@@ -293,9 +302,6 @@ msgstr "Ingredient lot"
 
 msgid "Mô tả phạm vi"
 msgstr "Scope description"
-
-msgid "Người phụ trách"
-msgstr "Assignee"
 
 msgid "Chỉ chọn một phạm vi: lô, mẻ hoặc món ăn."
 msgstr "Choose one scope only: a lot, a batch, or a dish."
@@ -390,6 +396,10 @@ msgstr "A note is needed to release the hold order."
 #, python-format
 msgid "Chuyển %(state)s thành công."
 msgstr "The move to %(state)s succeeded."
+
+#, python-format
+msgid "Đã đặt %(count)d lệnh giữ."
+msgstr "Placed %(count)d holds."
 
 msgid "Lệnh giữ đã được xác nhận."
 msgstr "The hold order was confirmed."
@@ -1066,31 +1076,6 @@ msgstr ""
 msgid "Mã băm nội dung (SHA-256):"
 msgstr "Content hash (SHA-256):"
 
-msgid "Phạm vi"
-msgstr "Scope"
-
-msgid "2. Phạm vi"
-msgstr "2. Scope"
-
-msgid "chặng"
-msgstr "hops"
-
-msgid "chưa giải quyết:"
-msgstr "unresolved:"
-
-msgid "buổi bị ảnh hưởng:"
-msgstr "affected sessions:"
-
-#, python-format
-msgid "Buổi ảnh hưởng: %(sessions)s"
-msgstr "Affected sessions: %(sessions)s"
-
-msgid "Lệnh giữ:"
-msgstr "Hold orders:"
-
-msgid "Tóm tắt"
-msgstr "Summary"
-
 msgid "1. Tóm tắt"
 msgstr "1. Summary"
 
@@ -1118,17 +1103,36 @@ msgstr "sample:"
 msgid "nguyên nhân:"
 msgstr "cause:"
 
+msgid "2. Phạm vi"
+msgstr "2. Scope"
+
+msgid "chặng"
+msgstr "hops"
+
+msgid "chưa giải quyết:"
+msgstr "unresolved:"
+
+msgid "buổi bị ảnh hưởng:"
+msgstr "affected sessions:"
+
+#, python-format
+msgid "Buổi ảnh hưởng: %(sessions)s"
+msgstr "Affected sessions: %(sessions)s"
+
+msgid "Chưa có buổi ăn nào bị ảnh hưởng trong phạm vi."
+msgstr "No serving session in the scope is affected yet."
+
+msgid "Lệnh giữ:"
+msgstr "Hold orders:"
+
 msgid "3. Truy vết xuôi/ngược"
 msgstr "3. Forward and backward trace"
 
-msgid "Mục chưa giải quyết"
-msgstr "Unresolved items"
+msgid "4. Chưa giải quyết"
+msgstr "4. Unresolved"
 
-msgid "4. Mục chưa giải quyết"
-msgstr "4. Unresolved items"
-
-msgid "Không có."
-msgstr "None."
+msgid "Không có mục nào chưa giải quyết."
+msgstr "No item is unresolved."
 
 msgid "5. Minh chứng"
 msgstr "5. Evidence"
@@ -1136,8 +1140,8 @@ msgstr "5. Evidence"
 msgid "tệp đính kèm"
 msgstr "attached file"
 
-msgid "Giữ hàng"
-msgstr "Holds"
+msgid "Chưa có minh chứng nào gắn với sự cố (THIẾU, MISSING)."
+msgstr "No evidence is linked to the incident (MISSING)."
 
 msgid "6. Hành động giữ hàng"
 msgstr "6. Hold actions"
@@ -1145,17 +1149,20 @@ msgstr "6. Hold actions"
 msgid "ảnh minh chứng"
 msgstr "evidence photo"
 
-msgid "Thông báo"
-msgstr "Notifications"
+msgid "Chưa có lệnh giữ nào."
+msgstr "No hold order yet."
 
 msgid "7. Thông báo"
 msgstr "7. Notifications"
 
-msgid "Dòng thời gian"
-msgstr "Timeline"
+msgid "Chưa có thông báo nào."
+msgstr "No notification was sent."
 
 msgid "8. Dòng thời gian"
 msgstr "8. Timeline"
+
+msgid "Chưa có mục nào trong nhật ký của sự cố."
+msgstr "The incident has no audit entry yet."
 
 msgid "9. Giải quyết"
 msgstr "9. Resolution"
@@ -1301,6 +1308,9 @@ msgstr "Report a suspicion"
 msgid "Hoạt động gần đây"
 msgstr "Recent activity"
 
+msgid "Không có lô nào khớp."
+msgstr "No lot matches."
+
 #, python-format
 msgid "Sự cố · %(get_state_display)s"
 msgstr "Incident · %(get_state_display)s"
@@ -1319,8 +1329,27 @@ msgstr "Conclusion of false alarm: %(false_alarm_reason)s"
 msgid "Tiến trình xử lý"
 msgstr "Handling progress"
 
-msgid "Báo cáo"
-msgstr "Report"
+msgid "đã xong"
+msgstr "done"
+
+msgid "Bước tiếp theo"
+msgstr "Next step"
+
+#, python-format
+msgid "Chuyển sang %(label)s"
+msgstr "Move to %(label)s"
+
+msgid "Đã đủ điều kiện. Cần người có quyền chuyển trạng thái để thực hiện."
+msgstr "All requirements are met. A user with the transition permission must make the move."
+
+msgid "Còn thiếu:"
+msgstr "Still missing:"
+
+msgid "Sự cố ở trạng thái cuối, không còn bước tiếp theo."
+msgstr "The incident is in its last state and has no next step."
+
+msgid "Mở trang chuyển trạng thái"
+msgstr "Open the transition page"
 
 msgid "Phạm vi ảnh hưởng"
 msgstr "Scope of impact"
@@ -1332,33 +1361,31 @@ msgid "Người phơi nhiễm"
 msgstr "People exposed"
 
 #, python-format
-msgid "%(gaps)s khoảng trống"
-msgstr "%(gaps)s gaps"
-
-msgid "Đặt lệnh giữ"
-msgstr "Place a hold order"
-
-msgid "Việc phải làm"
-msgstr "Tasks"
-
-msgid "Hành động"
-msgstr "Actions"
+msgid "%(gaps)s liên kết chưa rõ"
+msgstr "%(gaps)s unresolved links"
 
 #, python-format
 msgid "(%(open_holds)s mở)"
 msgstr "(%(open_holds)s open)"
 
-msgid "Quá hạn"
-msgstr "Overdue"
+msgid "Quá hạn:"
+msgstr "Overdue:"
 
 msgid "hạn"
 msgstr "due"
 
-msgid "Chưa có lệnh giữ nào."
-msgstr "No hold order yet."
+#, python-format
+msgid "%(count)s lô và mẻ trong phạm vi chưa có lệnh giữ."
+msgstr "%(count)s lots and batches in the scope have no hold yet."
 
-msgid "Chưa rõ"
-msgstr "Unclear"
+msgid "Giữ theo phạm vi"
+msgstr "Hold the whole scope"
+
+msgid "Đặt lệnh giữ"
+msgstr "Place a hold order"
+
+msgid "Danh sách lệnh giữ"
+msgstr "Hold order list"
 
 msgid "Chưa rõ / chưa chắc"
 msgstr "Unclear or uncertain"
@@ -1382,11 +1409,9 @@ msgstr "Suspect lots:"
 msgid "chưa rõ (MISSING)"
 msgstr "unclear (MISSING)"
 
-msgid "Món chung:"
-msgstr "Common dishes:"
-
-msgid "Buổi chung:"
-msgstr "Common sessions:"
+#, python-format
+msgid "Món chung: %(note)s"
+msgstr "Common meals: %(note)s"
 
 #, python-format
 msgid "Mẫu lưu: %(sample_status)s"
@@ -1400,11 +1425,8 @@ msgstr "Cause: %(cause)s"
 msgid "Khắc phục: %(corrective_list)s"
 msgstr "Corrective actions: %(corrective_list)s"
 
-msgid "Chuyển trạng thái"
-msgstr "Change state"
-
-msgid "Thông báo đã gửi"
-msgstr "Sent notifications"
+msgid "Thông báo"
+msgstr "Notifications"
 
 #, python-format
 msgid "%(subject)s (gửi lúc %(state_at_send)s)"
@@ -1413,11 +1435,44 @@ msgstr "%(subject)s (sent in %(state_at_send)s)"
 msgid "Chưa gửi thông báo nào."
 msgstr "No notification sent yet."
 
+msgid "Gửi thông báo"
+msgstr "Send a notification"
+
 msgid "Chưa có minh chứng gắn vào vụ việc."
 msgstr "No evidence is linked to the case yet."
 
+msgid "Dòng thời gian"
+msgstr "Timeline"
+
 msgid "Chưa có."
 msgstr "None yet."
+
+msgid ""
+"Mỗi lô nghi ngờ và mỗi mẻ trong phạm vi nhận một lệnh giữ. Lô hoặc mẻ đã có "
+"lệnh giữ đang mở hoặc đã xác nhận được bỏ qua."
+msgstr "Each suspect lot and each batch in the scope gets one hold. A lot or batch with an open or confirmed hold is skipped."
+
+#, python-format
+msgid "Sẽ tạo %(count)s lệnh giữ"
+msgstr "%(count)s holds will be created"
+
+msgid "Các lệnh giữ sẽ được tạo"
+msgstr "The holds that will be created"
+
+msgid "Phạm vi"
+msgstr "Scope"
+
+msgid "Người làm + hạn (dùng chung cho mọi lệnh)"
+msgstr "Assignee and deadline (shared by all holds)"
+
+msgid "Tạo các lệnh giữ"
+msgstr "Create the holds"
+
+msgid "Không còn lô hay mẻ nào cần giữ."
+msgstr "No lot or batch needs a hold."
+
+msgid "Mọi lô nghi ngờ và mọi mẻ trong phạm vi đã có lệnh giữ."
+msgstr "Each suspect lot and each batch in the scope already has a hold."
 
 msgid "Lệnh giữ mới"
 msgstr "New hold order"
@@ -1438,6 +1493,9 @@ msgstr "Create hold order"
 msgid "Giữ hàng — %(title)s"
 msgstr "Holds — %(title)s"
 
+msgid "Giữ hàng"
+msgstr "Holds"
+
 msgid "+ Lệnh giữ mới"
 msgstr "+ New hold order"
 
@@ -1450,14 +1508,18 @@ msgstr ""
 "hold passes its due time without confirmation, the system escalates it on "
 "its schedule."
 
-msgid "Danh sách lệnh giữ"
-msgstr "Hold order list"
-
 msgid "Hạn"
 msgstr "Due"
 
 msgid "Xác nhận hoàn tất"
 msgstr "Confirm completion"
+
+#, python-format
+msgid "Phụ trách: %(name)s"
+msgstr "Assignee: %(name)s"
+
+msgid "Quá hạn"
+msgstr "Overdue"
 
 msgid "Đã gỡ."
 msgstr "Released."
@@ -1514,6 +1576,18 @@ msgstr "What happened"
 msgid "Điểm chung đã biết"
 msgstr "Known common points"
 
+msgid "Tìm theo mã lô, mặt hàng, nhà cung cấp"
+msgstr "Search by lot code, product, or supplier"
+
+msgid "Lô của 3 ngày gần nhất. Gõ để tìm lô của ngày khác."
+msgstr "Lots of the last 3 days. Type to find the lots of another day."
+
+msgid "Không có buổi ăn nào trong khoảng ngày này."
+msgstr "No serving session in this date range."
+
+msgid "Không có món ăn nào khớp."
+msgstr "No meal matches."
+
 msgid "Báo cáo nội bộ"
 msgstr "Internal report"
 
@@ -1532,8 +1606,10 @@ msgstr ""
 "(REPORTED), and the system gives the reason. Be fast, but keep evidence "
 "discipline."
 
-msgid "Người nhận + nội dung"
-msgstr "Recipient and content"
+msgid ""
+"Gửi thông báo ra ngoài chỉ được ghi nhận và giả lập (SIMULATED). Không có "
+"tin nhắn thật nào rời khỏi hệ thống."
+msgstr "An external send is only recorded and simulated (SIMULATED). No real message leaves the system."
 
 msgid "Vì sao · việc tiếp theo · hạn · căn cứ"
 msgstr "Why · next step · due by · basis"
@@ -1587,6 +1663,12 @@ msgstr ""
 "From the common sessions to the source (<span class=\"num\">%(gaps)s</span> "
 "gaps)"
 
+msgid "Buổi chung:"
+msgstr "Common sessions:"
+
+msgid "Chuyển trạng thái"
+msgstr "Change state"
+
 msgid ""
 "Mỗi bước chuyển đều kiểm tra điều kiện + ghi nhật ký. Thiếu minh chứng thì "
 "bị chặn — đó là chủ ý."
@@ -1594,17 +1676,11 @@ msgstr ""
 "Each move checks its conditions and writes the audit log. Missing evidence "
 "blocks the move, by design."
 
-msgid "Bước tiếp theo"
-msgstr "Next step"
-
 msgid "đủ điều kiện."
 msgstr "conditions met."
 
 msgid "còn thiếu"
 msgstr "still missing"
-
-msgid "Sự cố ở trạng thái cuối, không còn bước tiếp theo."
-msgstr "The incident is in its last state and has no next step."
 
 msgid "Minh chứng kèm theo"
 msgstr "Attached evidence"
@@ -1615,9 +1691,6 @@ msgstr "+ Add an item row"
 #, python-format
 msgid "Dòng hàng %(number)s"
 msgstr "Item row %(number)s"
-
-msgid "Không có lô nào khớp."
-msgstr "No lot matches."
 
 msgid "Mẻ mới"
 msgstr "New batch"
@@ -1633,11 +1706,10 @@ msgstr ""
 msgid "Mẻ nấu"
 msgstr "Cooking batch"
 
-msgid "Tìm theo mã lô, mặt hàng, nhà cung cấp"
-msgstr "Search by lot code, product, or supplier"
-
 msgid "Lô của 3 ngày gần nhất. Lô hôm nay đã chọn sẵn, bỏ chọn lô không dùng."
-msgstr "Lots of the last 3 days. Today's lots are already selected. Clear the lots that were not used."
+msgstr ""
+"Lots of the last 3 days. Today's lots are already selected. Clear the lots "
+"that were not used."
 
 msgid "Lưu mẻ"
 msgstr "Save batch"
@@ -1712,6 +1784,9 @@ msgstr ""
 
 msgid "nhập mã lô"
 msgstr "enter lot code"
+
+msgid "Không có."
+msgstr "None."
 
 #, python-format
 msgid "Mẫu chưa liên kết (%(unlinked_samples)s)"
@@ -2010,6 +2085,11 @@ msgstr ""
 "Tap a node to see its whole flow: ahead, behind, and the exact place where "
 "data breaks."
 
+msgid ""
+"Dùng phím Tab để vào sơ đồ, phím mũi tên để đi giữa các nút, phím Enter để "
+"chọn một nút."
+msgstr "Press Tab to enter the drawing, the arrow keys to move between nodes, and Enter to select a node."
+
 msgid "Chọn điểm bắt đầu"
 msgstr "Choose a starting point"
 
@@ -2063,6 +2143,18 @@ msgstr "conflicting"
 
 msgid "cũ"
 msgstr "outdated"
+
+msgid "Xem cùng các dòng này dưới dạng bảng"
+msgstr "Show the same rows as a table"
+
+msgid "Dạng bảng"
+msgstr "Table view"
+
+msgid "Các chặng của sơ đồ"
+msgstr "The hops of the drawing"
+
+msgid "Tên"
+msgstr "Name"
 
 #, python-format
 msgid "Truy xuôi — %(code)s"

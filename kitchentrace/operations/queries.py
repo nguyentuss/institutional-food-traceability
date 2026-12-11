@@ -60,11 +60,12 @@ LOT_WINDOW_DAYS = 3
 LOT_LIMIT = 60
 
 
-def lot_options(org, *, q: str = "", selected=()):
+def lot_options(org, *, q: str = "", selected=(), allow_held: bool = False):
     """The lots for the batch form. Each lot has `is_selected` and `is_held`.
 
     Without `q`, the list holds the lots of the last three days. With `q`, it holds the lots of any
     day that match the lot code, the product name, or the supplier name. A selected lot always shows.
+    A held lot cannot be chosen for a batch, but `allow_held` lets an incident choose it.
     """
     q = q.strip()
     selected = {int(pk) for pk in selected if str(pk).isdigit()}
@@ -88,5 +89,5 @@ def lot_options(org, *, q: str = "", selected=()):
     )
     for lot in lots:
         lot.is_held = lot.status == LotStatus.HELD
-        lot.is_selected = lot.pk in selected and not lot.is_held
+        lot.is_selected = lot.pk in selected and (allow_held or not lot.is_held)
     return lots

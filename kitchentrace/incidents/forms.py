@@ -1,12 +1,29 @@
+from datetime import timedelta
+
 from django import forms
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.db.models import Q
+from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from kitchentrace.core.enums import Audience, IncidentState
 from kitchentrace.core.forms import TenantFormMixin
+from kitchentrace.core.policy import POLICY, Permission
 from kitchentrace.evidence.storage import validate_upload
 from kitchentrace.incidents.models import HoldAction, Incident
+from kitchentrace.incidents.workflow import IncidentWorkflow
+from kitchentrace.operations.models import Meal, ServingSession
+from kitchentrace.operations.queries import lot_options
 
 SCOPE_KEYS = ("scope_lot", "scope_batch", "scope_meal")
+RECENT_DAYS = 3
+CHOICE_LIMIT = 60
+
+
+def _digits(values) -> set[int]:
+    return {int(value) for value in (values or ()) if str(value).isdigit()}
 
 
 class IncidentReportForm(TenantFormMixin, forms.ModelForm):
@@ -36,9 +53,91 @@ class IncidentReportForm(TenantFormMixin, forms.ModelForm):
             "sample_status": forms.Textarea(attrs={"rows": 2}),
         }
 
+    session_date = forms.DateField(
+        required=False,
+        label=_("Ngày của buổi ăn"),
+        widget=forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
+        help_text=_("Để trống để xem các buổi 3 ngày gần nhất."),
+    )
+
     def __init__(self, *args, org, **kwargs):
         super().__init__(*args, org=org, **kwargs)
         self.instance.org = org
+        self.fields["session_date"].widget.attrs.update(
+            {
+                "hx-get": reverse("incident_new"),
+                "hx-trigger": "change",
+                "hx-target": "#session-choices",
+                "hx-select": "#session-choices",
+                "hx-swap": "outerHTML",
+                "hx-include": "#meal-choices input:checked, #lot-options input:checked",
+            }
+        )
+
+    def _chosen(self, name: str) -> set[int]:
+        return _digits(self[name].value())
+
+    def lot_choices(self):
+        return lot_options(self.org, selected=self._chosen("suspect_lots"), allow_held=True)
+
+    def _day(self):
+        try:
+            return self.fields["session_date"].to_python(self["session_date"].value())
+        except ValidationError:
+            return None
+
+    def session_choices(self) -> list[ServingSession]:
+        """The sessions of one day, or of the last three days. A chosen session always shows."""
+        chosen = self._chosen("common_sessions")
+        day = self._day()
+        since = timezone.localdate() - timedelta(days=RECENT_DAYS - 1)
+        wanted = Q(date=day) if day else Q(date__gte=since)
+        sessions = list(
+            self.fields["common_sessions"]
+            .queryset.select_related("location")
+            .filter(wanted | Q(pk__in=chosen))
+            .order_by("-date", "-pk")[:CHOICE_LIMIT]
+        )
+        for session in sessions:
+            session.is_selected = session.pk in chosen
+        return sessions
+
+    def meal_choices(self) -> list[Meal]:
+        """The meals of the chosen sessions. Without a session, the meals of the last three days."""
+        chosen = self._chosen("common_meals")
+        sessions = self._chosen("common_sessions")
+        since = timezone.localdate() - timedelta(days=RECENT_DAYS - 1)
+        wanted = Q(sessions__in=sessions) if sessions else Q(date__gte=since)
+        meals = list(
+            self.fields["common_meals"]
+            .queryset.filter(wanted | Q(pk__in=chosen))
+            .distinct()
+            .order_by("-date", "name")[:CHOICE_LIMIT]
+        )
+        for meal in meals:
+            meal.is_selected = meal.pk in chosen
+        return meals
+
+
+class HoldBulkForm(TenantFormMixin, forms.Form):
+    """One assignee and one deadline for each hold of the scope."""
+
+    assignee = forms.ModelChoiceField(
+        get_user_model().objects.all(), required=False, label=_("Người phụ trách")
+    )
+    deadline = forms.DateTimeField(
+        required=False,
+        label=_("Hạn hoàn tất"),
+        input_formats=["%Y-%m-%dT%H:%M", "%Y-%m-%dT%H:%M:%S"],
+        widget=forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%M"),
+    )
+
+    def __init__(self, *args, org, **kwargs):
+        super().__init__(*args, org=org, **kwargs)
+        roles = POLICY.roles_for(Permission.HOLD_CONFIRM)
+        self.fields["assignee"].queryset = (
+            self.fields["assignee"].queryset.filter(membership__role__in=roles).order_by("username")
+        )
 
 
 class HoldForm(TenantFormMixin, forms.ModelForm):
@@ -146,9 +245,21 @@ class TransitionForm(forms.Form):
     )
 
 
+class AudienceSelect(forms.RadioSelect):
+    """Radio buttons where a blocked audience is disabled."""
+
+    blocked: dict[str, str] = {}
+
+    def create_option(self, name, value, *args, **kwargs):
+        option = super().create_option(name, value, *args, **kwargs)
+        if str(value) in self.blocked:
+            option["attrs"]["disabled"] = True
+        return option
+
+
 class NotificationForm(forms.Form):
     audience = forms.ChoiceField(
-        label=_("Đối tượng"), choices=Audience.choices, widget=forms.Select(attrs={"id": "f-aud"})
+        label=_("Đối tượng"), choices=Audience.choices, widget=AudienceSelect
     )
     subject = forms.CharField(
         required=False,
@@ -177,3 +288,28 @@ class NotificationForm(forms.Form):
         label=_("Căn cứ"),
         widget=forms.TextInput(attrs={"id": "f-ev"}),
     )
+
+    def __init__(self, *args, incident: Incident | None = None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.blocked: dict[str, str] = {}
+        widget = self.fields["audience"].widget
+        if incident is not None:
+            workflow = IncidentWorkflow(incident)
+            for audience in Audience.values:
+                reasons = workflow.notify_blockers(Audience(audience))
+                if reasons:
+                    self.blocked[audience] = " ".join(str(r) for r in reasons)
+            widget.attrs.update(
+                {
+                    "hx-get": reverse("incident_notify", kwargs={"pk": incident.pk}),
+                    "hx-trigger": "change",
+                    "hx-target": "#notify-text",
+                    "hx-select": "#notify-text",
+                    "hx-swap": "outerHTML",
+                }
+            )
+        widget.blocked = dict(self.blocked)
+
+    def audience_choices(self):
+        """Each radio button of the audience with its gate reason, or an empty text."""
+        return [(radio, self.blocked.get(radio.data["value"], "")) for radio in self["audience"]]

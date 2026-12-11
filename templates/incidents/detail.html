@@ -3,19 +3,34 @@
 {% blocktranslate with get_state_display=inc.get_state_display trimmed asvar eyebrow_text %}Sự cố · {{ get_state_display }}{% endblocktranslate %}
 {% page_header eyebrow=eyebrow_text title=inc.title %}<a class="btn" href="{% url 'incident_trace' inc.pk %}">{% translate "Truy vết" %}</a>
 {% if can.REPORT_VIEW %}<a class="btn btn-ghost" href="{% url 'incident_report' inc.pk %}">{% translate "Hồ sơ" %}</a>{% endif %}{% endpage_header %}
-<p class="statusline">{% blocktranslate with reported_by=inc.reported_by|default:"?" reported_at=inc.reported_at|date:"d/m/Y H:i" trimmed %}Báo bởi {{ reported_by }} · {{ reported_at }}{% endblocktranslate %} · <span class="num">{% blocktranslate count counter=inc.case_count trimmed %}{{ counter }} ca{% plural %}{{ counter }} ca{% endblocktranslate %}</span></p>
+<p class="statusline">{% status_chip inc.state label=inc.get_state_display %} · {% blocktranslate with reported_by=inc.reported_by|default:"?" reported_at=inc.reported_at|date:"d/m/Y H:i" trimmed %}Báo bởi {{ reported_by }} · {{ reported_at }}{% endblocktranslate %} · <span class="num">{% blocktranslate count counter=inc.case_count trimmed %}{{ counter }} ca{% plural %}{{ counter }} ca{% endblocktranslate %}</span></p>
 
 {% if inc.state == IncidentState.FALSE_ALARM %}
 <div class="alert ok">{% blocktranslate with false_alarm_reason=inc.false_alarm_reason|default:_("(chưa ghi lý do)") trimmed %}Kết luận báo động giả: {{ false_alarm_reason }}{% endblocktranslate %}</div>
-{% else %}
-<ol class="states" aria-label="{% translate "Tiến trình xử lý" %}">
-<li class="{% if inc.state != IncidentState.REPORTED %}done{% else %}now{% endif %}">{% translate "Báo cáo" %}</li>
-<li class="{% if inc.state == IncidentState.UNDER_INVESTIGATION %}now{% elif inc.state == IncidentState.CONTAINED or inc.state == IncidentState.RESOLVED or inc.state == IncidentState.DOCUMENTED %}done{% endif %}">{% translate "Điều tra" %}</li>
-<li class="{% if inc.state == IncidentState.CONTAINED %}now{% elif inc.state == IncidentState.RESOLVED or inc.state == IncidentState.DOCUMENTED %}done{% endif %}">{% translate "Khoanh vùng" %}</li>
-<li class="{% if inc.state == IncidentState.RESOLVED %}now{% elif inc.state == IncidentState.DOCUMENTED %}done{% endif %}">{% translate "Giải quyết" %}</li>
-<li class="{% if inc.state == IncidentState.DOCUMENTED %}now{% endif %}">{% translate "Hồ sơ" %}</li>
-</ol>
 {% endif %}
+<ol class="states" aria-label="{% translate "Tiến trình xử lý" %}">
+{% for step in steps %}<li class="{% if step.status == "done" %}done{% elif step.status == "current" %}now{% endif %}"{% if step.status == "current" %} aria-current="step"{% endif %}>{% if step.status == "done" %}<span aria-hidden="true">✓ </span>{% endif %}{{ step.label }}{% if step.status == "done" %}<span class="vh"> ({% translate "đã xong" %})</span>{% endif %}</li>{% endfor %}
+</ol>
+
+<section class="block attn" aria-labelledby="next-h">
+<h2 id="next-h">{% translate "Bước tiếp theo" %}</h2>
+{% for status, links in next_targets %}
+<div class="nextcard">
+<h3>{% blocktranslate with label=status.target.label trimmed %}Chuyển sang {{ label }}{% endblocktranslate %}</h3>
+{% if status.ready %}
+{% if next_step.can_transition %}
+<form method="post" action="{% url 'incident_transition' inc.pk %}">{% csrf_token %}
+<input type="hidden" name="to_state" value="{{ status.target.value }}">
+<button class="btn-big" type="submit">{% blocktranslate with label=status.target.label trimmed %}Chuyển sang {{ label }}{% endblocktranslate %}</button></form>
+{% else %}<p>{% translate "Đã đủ điều kiện. Cần người có quyền chuyển trạng thái để thực hiện." %}</p>{% endif %}
+{% else %}
+<p class="help">{% translate "Còn thiếu:" %}</p>
+<ul>{% for link in links %}<li>{% if link.url %}<a href="{{ link.url }}">{{ link.label }}</a>{% else %}{{ link.label }}{% endif %}</li>{% endfor %}</ul>
+{% endif %}
+</div>
+{% empty %}<p>{% translate "Sự cố ở trạng thái cuối, không còn bước tiếp theo." %}</p>{% endfor %}
+{% if can.INCIDENT_TRANSITION %}<p><a href="{% url 'incident_transition' inc.pk %}">{% translate "Mở trang chuyển trạng thái" %} →</a></p>{% endif %}
+</section>
 
 <section class="block scopeflow" aria-label="{% translate "Phạm vi ảnh hưởng" %}">
 <div class="flowstep"><span class="fk">{% translate "Lô nghi ngờ" %}</span><span class="fv num">{{ scope.lots }}</span></div>
@@ -27,23 +42,22 @@
 <div class="flowstep"><span class="fk">{% translate "Buổi" %}</span><span class="fv num">{{ scope.sessions }}</span></div>
 <span class="farrow" aria-hidden="true">→</span>
 <div class="flowstep hot"><span class="fk">{% translate "Người phơi nhiễm" %}</span><span class="fv num">≈ {{ scope.people }}</span></div>
-{% if scope.gaps %}<span class="st st-MISSING">{% blocktranslate with gaps=scope.gaps trimmed %}{{ gaps }} khoảng trống{% endblocktranslate %}</span>{% endif %}
-{% if can.HOLD_MANAGE %}<a class="btn" href="{% url 'hold_new' inc.pk %}">{% translate "Đặt lệnh giữ" %}</a>{% endif %}
+<span class="st st-{% if scope.gaps %}MISSING{% else %}CONFIRMED{% endif %}">{% blocktranslate with gaps=scope.gaps trimmed %}{{ gaps }} liên kết chưa rõ{% endblocktranslate %}</span>
 </section>
 
 <div class="cmdgrid">
-<section class="block" aria-label="{% translate "Việc phải làm" %}">
-<h2>{% translate "Hành động" %} <span class="num">{% blocktranslate trimmed %}({{ open_holds }} mở){% endblocktranslate %}</span></h2>
-<ul class="checklist">
-{% for h in holds %}<li><span class="box">{% if h.state == HoldState.CONFIRMED or h.state == HoldState.RESOLVED %}✓{% elif h.state == HoldState.ESCALATED %}!{% else %}○{% endif %}</span>
-<span class="meta">{{ h.scope_kind }}</span> {{ h.scope_label }} — {% status_chip h.state kind="hold" %}{% if h.is_overdue %} {% status_chip "ESCALATED" label=_("Quá hạn") %}{% endif %}{% if h.deadline %} · {% translate "hạn" %} <span class="num">{{ h.deadline|date:"d/m H:i" }}</span>{% endif %}</li>
-{% empty %}<li>{% translate "Chưa có lệnh giữ nào." %}{% if can.HOLD_MANAGE %} <a href="{% url 'hold_new' inc.pk %}">{% translate "Đặt lệnh giữ" %}</a>{% endif %}</li>{% endfor %}
-</ul>
-<p><a class="btn" href="{% url 'incident_holds' inc.pk %}">{% translate "Giữ hàng" %}</a>{% if can.NOTIFY_SEND %} <a class="btn btn-ghost" href="{% url 'incident_notify' inc.pk %}">{% translate "Thông báo" %}</a>{% endif %}</p>
+<section class="block" aria-labelledby="holds-h">
+<h2 id="holds-h">{% translate "Lệnh giữ" %} <span class="num">{% blocktranslate trimmed %}({{ open_holds }} mở){% endblocktranslate %}</span></h2>
+{% if hold_counts %}<p>{% for state, count in hold_counts %}{% status_chip state kind="hold" %} <span class="num">{{ count }}</span>{% if not forloop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+{% if overdue_holds %}<p><strong>{% translate "Quá hạn:" %}</strong></p>
+<ul class="checklist">{% for h in overdue_holds %}<li><span class="box">!</span><span class="meta">{{ h.scope_kind }}</span> {{ h.scope_label }}{% if h.deadline %} · {% translate "hạn" %} <span class="num">{{ h.deadline|date:"d/m H:i" }}</span>{% endif %}</li>{% endfor %}</ul>{% endif %}
+{% if not holds %}<p>{% translate "Chưa có lệnh giữ nào." %}</p>{% endif %}
+{% if pending_scope %}<p class="help">{% blocktranslate with count=pending_scope trimmed %}{{ count }} lô và mẻ trong phạm vi chưa có lệnh giữ.{% endblocktranslate %}</p>{% endif %}
+<p>{% if can.HOLD_MANAGE %}<a class="btn" href="{% url 'hold_bulk_new' inc.pk %}">{% translate "Giữ theo phạm vi" %}</a> <a class="btn btn-ghost" href="{% url 'hold_new' inc.pk %}">{% translate "Đặt lệnh giữ" %}</a> {% endif %}<a class="btn btn-ghost" href="{% url 'incident_holds' inc.pk %}">{% translate "Danh sách lệnh giữ" %}</a></p>
 </section>
 
-<section class="block" aria-label="{% translate "Chưa rõ" %}">
-<h2>{% translate "Chưa rõ / chưa chắc" %}</h2>
+<section class="block" aria-labelledby="unk-h">
+<h2 id="unk-h">{% translate "Chưa rõ / chưa chắc" %}</h2>
 <ul>
 {% for h in unknowns %}<li>{{ h.label }} {% status_chip h.provenance %}<br><span class="help">{{ h.basis }}</span></li>
 {% empty %}<li>{% translate "Không có khoảng trống nào trong phạm vi." %}</li>{% endfor %}
@@ -52,28 +66,28 @@
 </section>
 </div>
 
-<section class="block" aria-label="{% translate "Tình hình" %}">
-<h2>{% translate "Tình hình" %}</h2>
+<section class="block" aria-labelledby="facts-h">
+<h2 id="facts-h">{% translate "Tình hình" %}</h2>
 <p>{% translate "Lô nghi ngờ:" %} <strong>{% for l in suspect_lots %}{{ l.code }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "chưa rõ (MISSING)" %}{% endfor %}</strong></p>
-<p>{% translate "Món chung:" %} <strong>{% for m in common_meals %}{{ m.name }}{% if not forloop.last %}, {% endif %}{% empty %}{{ inc.common_meals_note|default:_("chưa rõ (MISSING)") }}{% endfor %}</strong> · {% translate "Buổi chung:" %} <strong>{% for s in common_sessions %}{{ s }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "chưa rõ (MISSING)" %}{% endfor %}</strong></p>
+{% if inc.common_meals_note %}<p>{% blocktranslate with note=inc.common_meals_note trimmed %}Món chung: {{ note }}{% endblocktranslate %}</p>{% endif %}
 <p>{% blocktranslate with sample_status=inc.sample_status|default:_("chưa rõ (MISSING)") trimmed %}Mẫu lưu: {{ sample_status }}{% endblocktranslate %}</p>
 {% if inc.cause %}<p>{% blocktranslate with cause=inc.cause trimmed %}Nguyên nhân: {{ cause }}{% endblocktranslate %}</p>{% endif %}
 {% if inc.corrective_list %}<p>{% blocktranslate with corrective_list=inc.corrective_list trimmed %}Khắc phục: {{ corrective_list }}{% endblocktranslate %}</p>{% endif %}
-{% if can.INCIDENT_TRANSITION %}<p><a href="{% url 'incident_transition' inc.pk %}">{% translate "Chuyển trạng thái" %} →</a></p>{% endif %}
 </section>
 
-<section class="block" aria-label="{% translate "Thông báo đã gửi" %}">
-<h2>{% translate "Thông báo" %}</h2>
+<section class="block" aria-labelledby="notif-h">
+<h2 id="notif-h">{% translate "Thông báo" %}</h2>
 <ul>{% for n in notifs %}<li><strong>{{ n.audience }}</strong> · {% blocktranslate with subject=n.subject state_at_send=n.state_at_send trimmed %}{{ subject }} (gửi lúc {{ state_at_send }}){% endblocktranslate %}{% if n.simulated_external %} · <em>SIMULATED external — demo</em>{% endif %}</li>{% empty %}<li>{% translate "Chưa gửi thông báo nào." %}</li>{% endfor %}</ul>
+{% if can.NOTIFY_SEND %}<p><a class="btn btn-ghost" href="{% url 'incident_notify' inc.pk %}">{% translate "Gửi thông báo" %}</a></p>{% endif %}
 </section>
 
-<section class="block" aria-label="{% translate "Minh chứng" %}">
-<h2>{% translate "Minh chứng" %}</h2>
+<section class="block" aria-labelledby="ev-h">
+<h2 id="ev-h">{% translate "Minh chứng" %}</h2>
 <ul>{% for e in evidence %}<li><strong>{{ e.kind }}</strong> · {{ e.note|truncatechars:100 }} {% status_chip e.provenance %}</li>{% empty %}<li>{% translate "Chưa có minh chứng gắn vào vụ việc." %}</li>{% endfor %}</ul>
 </section>
 
-<section class="block" aria-label="{% translate "Dòng thời gian" %}">
-<h2>{% translate "Dòng thời gian" %}</h2>
+<section class="block" aria-labelledby="tl-h">
+<h2 id="tl-h">{% translate "Dòng thời gian" %}</h2>
 <ul class="timeline rail">{% for a in audit %}<li><time>{{ a.timestamp|date:"d/m H:i" }}</time>{{ a.action }} — {{ a.detail|truncatechars:100 }}</li>{% empty %}<li>{% translate "Chưa có." %}</li>{% endfor %}</ul>
 </section>
 

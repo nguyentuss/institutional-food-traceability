@@ -99,6 +99,13 @@ class ExplorerView(PolicyRequiredMixin, TemplateView):
         counts = {}
         for node in tree["nodes"]:
             counts[node["type"]] = counts.get(node["type"], 0) + 1
+        # The keyboard moves between nodes by column and by row, so each node carries both.
+        columns = sorted({n["x"] for n in tree["nodes"]})
+        seen = dict.fromkeys(columns, 0)
+        for node in sorted(tree["nodes"], key=lambda n: (n["x"], n["y"])):
+            node["col"] = columns.index(node["x"])
+            node["row"] = seen[node["x"]]
+            seen[node["x"]] += 1
         details = {
             n["key"]: {
                 "title": n["label"],
@@ -112,6 +119,7 @@ class ExplorerView(PolicyRequiredMixin, TemplateView):
         return {
             **super().get_context_data(**kwargs),
             "tree": tree,
+            "table": HopTable(result).rows() if result else [],
             "details": details,
             "counts": counts,
             "gaps": counts.get("gap", 0),

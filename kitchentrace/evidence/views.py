@@ -34,6 +34,10 @@ class EvidenceCreateView(PolicyRequiredMixin, OrgFormMixin, FormView):
     template_name = "evidence/new.html"
     success_url = reverse_lazy("evidence_list")
 
+    def get_initial(self):
+        """A link from an incident page names the incident and the kind of the new item."""
+        return {k: self.request.GET[k] for k in ("incident", "kind") if self.request.GET.get(k)}
+
     def form_valid(self, form):
         with transaction.atomic():
             item = form.save(commit=False)

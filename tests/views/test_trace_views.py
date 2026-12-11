@@ -7,6 +7,7 @@ from django.contrib.auth import get_user_model
 
 from kitchentrace.core.enums import Role
 from kitchentrace.lineage.layout import TreeLayout
+from kitchentrace.lineage.presenters import HopTable
 from kitchentrace.lineage.service import TraceService
 from kitchentrace.operations.models import Lot, ServingSession
 from tests.factories import LotFactory
@@ -96,3 +97,24 @@ def test_layout_of_an_empty_trace_is_a_blank_canvas(org):
     tree = TreeLayout(TraceService(org).forward([])).compute()
     assert tree["nodes"] == []
     assert tree["root"] == ""
+
+
+@pytest.mark.django_db
+def test_explorer_has_table_view(incident_client, seeded):
+    pork = Lot.objects.get(proxy_code="LOT-HP-0610-A")
+    html = incident_client.get(f"/trace/?lot={pork.pk}").content.decode()
+    rows = HopTable(TraceService(seeded).forward([pork])).rows()
+    table = html[html.index('id="hop-table"') :]
+    body = table[table.index("<tbody") : table.index("</tbody>")]
+    assert body.count("<tr") == len(rows)
+    assert rows[0].label in body
+
+
+@pytest.mark.django_db
+def test_explorer_nodes_are_focus_stops_with_a_column(incident_client, seeded):
+    pork = Lot.objects.get(proxy_code="LOT-HP-0610-A")
+    html = incident_client.get(f"/trace/?lot={pork.pk}").content.decode()
+    nodes = re.findall(r'<g class="node [^"]*"[^>]*>', html)
+    assert nodes
+    assert all('tabindex="0"' in n and "data-col=" in n and "data-row=" in n for n in nodes)
+    assert 'aria-live="polite"' in html
