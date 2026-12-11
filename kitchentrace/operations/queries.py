@@ -66,10 +66,11 @@ LOT_LIMIT = 60
 def lot_options(
     org: Organization, *, q: str = "", selected: Iterable[Any] = (), allow_held: bool = False
 ) -> list[Lot]:
-    """The lots for the batch form. Each lot has `is_selected` and `is_held`.
+    """The lots for the batch form. Each lot has `is_selected`, `is_held` and `is_visible`.
 
     Without `q`, the list holds the lots of the last three days. With `q`, it holds the lots of any
-    day that match the lot code, the product name, or the supplier name. A selected lot always shows.
+    day that match the lot code, the product name, or the supplier name. A selected lot stays in the list
+    so that the form still posts it, but a selected lot that does not match `q` has `is_visible` false.
     A held lot cannot be chosen for a batch, but `allow_held` lets an incident choose it.
     """
     q = q.strip()
@@ -92,7 +93,9 @@ def lot_options(
     lots = list(base.filter(pk__in=chosen)) + list(
         base.filter(wanted).exclude(pk__in=chosen)[:LOT_LIMIT]
     )
+    matching = set(base.filter(wanted, pk__in=chosen).values_list("pk", flat=True)) if q else chosen
     for lot in lots:
+        lot.is_visible = lot.pk in matching or lot.pk not in chosen
         lot.is_held = lot.status == LotStatus.HELD
         lot.is_selected = lot.pk in chosen and (allow_held or not lot.is_held)
     return lots

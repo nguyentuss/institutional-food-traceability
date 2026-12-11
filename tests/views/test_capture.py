@@ -326,6 +326,36 @@ def test_lot_options_keep_the_selected_lots(org, member, client_for):
     assert _checked(response.content.decode(), chosen)
 
 
+def _row(html, lot):
+    """The `<label>` of one lot in the options partial."""
+    return next(r for r in html.split("<label")[1:] if f'value="{lot.pk}"' in r)
+
+
+@pytest.mark.django_db
+def test_lot_options_hide_selected_lots_that_do_not_match_the_search(org, member, client_for):
+    chosen = LotFactory(org=org, product=ProductFactory(org=org, name="Rau"))
+    match = LotFactory(org=org, product=ProductFactory(org=org, name="Cá"))
+    response = client_for(member(Role.KITCHEN_STAFF)).get(
+        reverse("batch_lot_options"), {"q": "Cá", "lots": [chosen.pk]}
+    )
+    html = response.content.decode()
+    assert _checked(html, chosen)  # the choice is kept so that it is still posted
+    assert "hidden" in _row(html, chosen).split(">")[0]  # but it is not shown
+    assert "hidden" not in _row(html, match).split(">")[0]
+
+
+@pytest.mark.django_db
+def test_incident_lot_options_hide_selected_lots_that_do_not_match(org, member, client_for):
+    chosen = LotFactory(org=org, product=ProductFactory(org=org, name="Rau"))
+    LotFactory(org=org, product=ProductFactory(org=org, name="Cá"))
+    response = client_for(member(Role.INCIDENT_MANAGER)).get(
+        reverse("incident_lot_options"), {"q": "Cá", "suspect_lots": [chosen.pk]}
+    )
+    html = response.content.decode()
+    assert " checked" in _row(html, chosen)
+    assert "hidden" in _row(html, chosen).split(">")[0]
+
+
 @pytest.mark.django_db
 def test_lot_options_show_held_lot_disabled(org, member, client_for):
     held = LotFactory(org=org, status="HELD")

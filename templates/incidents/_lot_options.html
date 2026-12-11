@@ -1,4 +1,5 @@
 <div class="lotlist" id="lot-options">
-{% for lot in lots %}<label class="lotopt{% if lot.is_held %} held{% endif %}"><input type="checkbox" name="suspect_lots" value="{{ lot.pk }}"{% if lot.is_selected %} checked{% endif %}> <span><b>{{ lot.code }}</b> · {{ lot.product }} · {{ lot.supplier|default:_("NCC chưa rõ") }}{% if lot.is_held %} · {% status_chip "CONFLICTING" label=lot.get_status_display %}{% endif %}</span></label>
-{% empty %}<p class="help">{% translate "Không có lô nào khớp." %}</p>{% endfor %}
+{% for lot in lots %}<label class="lotopt{% if lot.is_held %} held{% endif %}"{% if not lot.is_visible %} hidden{% endif %}><input type="checkbox" name="suspect_lots" value="{{ lot.pk }}"{% if lot.is_selected %} checked{% endif %}> <span><b>{{ lot.code }}</b> · {{ lot.product }} · {{ lot.supplier|default:_("NCC chưa rõ") }}{% if lot.is_held %} · {% status_chip "CONFLICTING" label=lot.get_status_display %}{% endif %}</span></label>
+{% endfor %}
+<p class="help nomatch">{% translate "Không có lô nào khớp." %}</p>
 </div>

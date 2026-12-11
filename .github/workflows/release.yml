@@ -77,7 +77,7 @@ jobs:
           docker run -d --name kt --network host -e SECRET_KEY -e ALLOWED_HOSTS \
             -e CSRF_TRUSTED_ORIGINS -e DATABASE_URL kitchentrace:release
           health=000
-          for i in $(seq 1 30); do
+          for _ in $(seq 1 30); do
             health=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/healthz || true)
             test "$health" = "200" && break
             sleep 2

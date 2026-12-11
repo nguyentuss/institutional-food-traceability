@@ -88,6 +88,7 @@ class Product(TenantModel):
 class Lot(TenantModel):
     is_held: bool  # set by `lot_options`
     is_selected: bool  # set by `lot_options`
+    is_visible: bool  # set by `lot_options`
 
     supplier = models.ForeignKey(
         Supplier, on_delete=models.SET_NULL, null=True, blank=True, related_name="lots"
