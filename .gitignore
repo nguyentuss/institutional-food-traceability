@@ -24,3 +24,4 @@ Thumbs.db
 *.swp
 # Harness runtime (skills, local state) — not repo content
 .opencode/
+site/

@@ -1,0 +1,28 @@
+site_name: KitchenTrace Respond
+docs_dir: docs
+theme:
+  name: material
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+nav:
+  - Home: index.md
+  - Product:
+      - Overview: product/overview.md
+      - Actors and use cases: product/actors-and-use-cases.md
+      - User journeys: product/user-journeys.md
+      - Requirements: product/requirements.md
+not_in_nav: |
+  /plan/
+  /research/
+  /ARCHITECTURE.md
+  /DOMAIN_MODEL.md
+  /TESTING.md
+  /UI_AUDIT.md

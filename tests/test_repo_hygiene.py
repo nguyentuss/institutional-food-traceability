@@ -50,3 +50,34 @@ def test_pages_load_no_remote_script(client):
 
 def test_no_dead_module():
     assert importlib.util.find_spec("incidents.permissions") is None
+
+
+def _load_mermaid_tool():
+    spec = importlib.util.spec_from_file_location(
+        "render_mermaid", ROOT / "tools" / "render_mermaid.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_mermaid_blocks_finds_each_block(tmp_path):
+    tool = _load_mermaid_tool()
+    page = tmp_path / "page.md"
+    page.write_text(
+        "# Title\n\n```mermaid\nflowchart LR\n  A --> B\n```\n\ntext\n\n"
+        "```mermaid\nsequenceDiagram\n  A->>B: hi\n```\n",
+        encoding="utf-8",
+    )
+    blocks = tool.mermaid_blocks(page)
+    assert blocks == [
+        (3, "flowchart LR\n  A --> B"),
+        (10, "sequenceDiagram\n  A->>B: hi"),
+    ]
+
+
+def test_mermaid_blocks_ignores_other_code(tmp_path):
+    tool = _load_mermaid_tool()
+    page = tmp_path / "page.md"
+    page.write_text("```python\nprint(1)\n```\n", encoding="utf-8")
+    assert tool.mermaid_blocks(page) == []
