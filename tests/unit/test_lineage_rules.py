@@ -88,7 +88,9 @@ def test_session_to_group_with_roster_follows_the_session():
         (P.CONFIRMED, True, False, P.CONFIRMED),
     ],
 )
-def test_lot_backward(use_provenance, has_code, late, expected):
+def test_lot_backward_verdict_follows_use_code_and_lateness(
+    use_provenance, has_code, late, expected
+):
     verdict = Rules.lot_backward(use(use_provenance), lot(has_code), batch(late))
     assert verdict.provenance == expected
 
@@ -112,5 +114,5 @@ def test_lot_to_delivery_is_confirmed():
     assert Rules.lot_to_delivery(line(), delivery()).provenance == P.CONFIRMED
 
 
-def test_supplier_node():
+def test_supplier_node_is_confirmed_from_the_delivery():
     assert Rules.supplier_node() == (P.CONFIRMED, "delivery source")

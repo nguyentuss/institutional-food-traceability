@@ -20,7 +20,7 @@ from tests.factories import (
 from tests.views.routes import ROUTES
 
 WITH_OBJECT = [r for r in ROUTES if r.kwargs]
-CREATE_PAGES = [r for r in ROUTES if r.permission and r.permission.is_write and not r.post_only]
+PAGES = [r for r in ROUTES if r.permission and not r.kwargs and not r.post_only and not r.fragment]
 FOREIGN = "ZZ-Foreign"
 
 
@@ -55,8 +55,8 @@ def test_object_of_other_org_is_404(route, other_org, member, client_for, route_
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("route", CREATE_PAGES, ids=_id)
-def test_form_choices_hold_own_rows_only(route, member, client_for, route_objects, foreign_rows):
+@pytest.mark.parametrize("route", PAGES, ids=_id)
+def test_pages_hold_own_rows_only(route, member, client_for, route_objects, foreign_rows):
     response = client_for(member(Role.ORG_ADMIN)).get(route.url(route_objects))
     assert response.status_code == 200
     assert FOREIGN not in response.content.decode()

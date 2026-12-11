@@ -4,7 +4,6 @@ from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.db import IntegrityError, transaction
 
-from kitchentrace.accounts.models import Membership
 from kitchentrace.core.forms import TenantFormMixin
 from kitchentrace.core.models import TenantModel
 from kitchentrace.operations.models import BatchLotUse, DeliveryLine, Lot, Supplier
@@ -29,7 +28,7 @@ def test_second_membership_raises(org, other_org):
     user = UserFactory()
     MembershipFactory(user=user, org=org)
     with pytest.raises(IntegrityError), transaction.atomic():
-        Membership.objects.create(user=user, org=other_org, role="KITCHEN_STAFF")
+        MembershipFactory(user=user, org=other_org)
 
 
 def test_for_org_returns_own_rows(org, other_org):

@@ -25,6 +25,12 @@ def _login(client, user, password=PASSWORD):
     return client.post(reverse("login"), {"username": user.username, "password": password})
 
 
+def test_anonymous_visitor_is_sent_to_the_login_page(client):
+    response = client.get("/receiving/")
+    assert response.status_code == 302
+    assert response.url.startswith(reverse("login"))
+
+
 def test_login_page_still_works(client):
     assert client.get(reverse("login")).status_code == 200
 

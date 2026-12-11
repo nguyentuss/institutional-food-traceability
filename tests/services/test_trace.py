@@ -8,7 +8,7 @@ from kitchentrace.lineage.service import TraceService
 
 
 @pytest.mark.django_db
-def test_six_states_render(seeded):
+def test_seeded_forward_trace_has_confirmed_and_missing_hops(seeded):
     from kitchentrace.operations.models import Lot
 
     pork = Lot.objects.get(proxy_code="LOT-HP-0610-A")
@@ -32,7 +32,7 @@ def test_forward_backward_correct(seeded):
 
 
 @pytest.mark.django_db
-def test_exceptions_surface(client_for, seeded):
+def test_exception_page_shows_each_section(client_for, seeded):
     from django.contrib.auth import get_user_model
 
     u = get_user_model().objects.get(username="demo_incident_manager")

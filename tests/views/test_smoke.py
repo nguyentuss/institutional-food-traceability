@@ -6,10 +6,9 @@ from django.urls import reverse
 
 from kitchentrace.accounts.models import Membership
 from kitchentrace.core.policy import POLICY
-from kitchentrace.evidence.models import EvidenceItem
 from kitchentrace.incidents.models import HoldAction, Incident
 from kitchentrace.operations.models import DeliveryLine, Lot, RetainedSample, ServingSession
-from tests.factories import HoldFactory
+from tests.factories import EvidenceFactory, HoldFactory
 from tests.views.routes import ROUTES
 
 ROLES = [
@@ -34,7 +33,7 @@ def _with_files(org, incident):
         org=org, incident=incident, scope_note="Kho lạnh"
     )
     hold.evidence_file.save("a.png", ContentFile(PNG))
-    evidence = EvidenceItem.objects.create(org=org, incident=incident, kind="NOTE")
+    evidence = EvidenceFactory(org=org, incident=incident)
     evidence.file.save("a.png", ContentFile(PNG))
     line = DeliveryLine.objects.for_org(org).first()
     line.photo.save("a.png", ContentFile(PNG))

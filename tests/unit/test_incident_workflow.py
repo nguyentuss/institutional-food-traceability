@@ -68,7 +68,7 @@ def _unmet_codes(guard, incident):
 
 
 @pytest.mark.django_db
-def test_case_count_guard(org):
+def test_investigation_needs_a_case_count(org):
     incident = IncidentFactory(org=org, case_count=0)
     assert _unmet_codes(guards.CaseCountKnown(), incident) == ["case_count"]
     incident.case_count = 2
@@ -96,7 +96,7 @@ def test_common_meals_guard_accepts_a_meal_or_a_note(org):
         (guards.CorrectiveActionsRecorded, "corrective_list", "corrective_list"),
     ],
 )
-def test_text_guards(org, guard, field, code):
+def test_a_text_guard_needs_its_text_field(org, guard, field, code):
     incident = IncidentFactory(org=org)
     assert _unmet_codes(guard(), incident) == [code]
     setattr(incident, field, "có")
@@ -104,7 +104,7 @@ def test_text_guards(org, guard, field, code):
 
 
 @pytest.mark.django_db
-def test_has_hold_guard(org):
+def test_containment_needs_a_hold(org):
     incident = IncidentFactory(org=org)
     assert _unmet_codes(guards.HasHold(), incident) == ["has_hold"]
     HoldFactory(org=org, incident=incident)
@@ -121,7 +121,7 @@ def test_lab_evidence_guard_needs_the_lab_kind(org):
 
 
 @pytest.mark.django_db
-def test_has_evidence_guard(org):
+def test_documentation_needs_evidence(org):
     incident = IncidentFactory(org=org)
     assert _unmet_codes(guards.HasEvidence(), incident) == ["has_evidence"]
     EvidenceFactory(org=org, incident=incident)

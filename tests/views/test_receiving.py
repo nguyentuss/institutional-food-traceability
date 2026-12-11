@@ -4,13 +4,14 @@ import pytest
 import time_machine
 
 from kitchentrace.core.enums import Role
-from kitchentrace.operations.models import Delivery, DeliveryLine, Supplier
+from kitchentrace.operations.models import Delivery, DeliveryLine
+from tests.factories import SupplierFactory
 from tests.views.delivery_post import delivery_data
 
 
 @pytest.mark.django_db
 def test_delivery_with_proxy_and_rejection(org, member, client_for):
-    s = Supplier.objects.create(org=org, canonical_name="NCC Test")
+    s = SupplierFactory(org=org, canonical_name="NCC Test")
     c = client_for(member(Role.KITCHEN_STAFF))
     r = c.post(
         "/receiving/new/",
@@ -23,7 +24,7 @@ def test_delivery_with_proxy_and_rejection(org, member, client_for):
             invoice_ref="HD-1",
         ),
     )
-    assert r.status_code in (302, 200)
+    assert r.status_code == 302
     d = Delivery.objects.get(org=org, invoice_ref="HD-1")
     assert d.lines.count() == 2
     for line in d.lines.all():
@@ -40,7 +41,7 @@ def test_delivery_with_proxy_and_rejection(org, member, client_for):
 
 @pytest.mark.django_db
 def test_duplicate_warning_and_conflict(org, member, client_for):
-    s = Supplier.objects.create(org=org, canonical_name="NCC Dup")
+    s = SupplierFactory(org=org, canonical_name="NCC Dup")
     c = client_for(member(Role.KITCHEN_STAFF))
     rice = [{"product_name": "Gạo", "qty_received": "10"}]
     c.post("/receiving/new/", delivery_data(s, rice, invoice_ref="HD-A"))
@@ -57,7 +58,7 @@ def test_duplicate_warning_and_conflict(org, member, client_for):
 
 @pytest.mark.django_db
 def test_duplicate_flag_at_0610_local(org, member, client_for):
-    s = Supplier.objects.create(org=org, canonical_name="NCC Local")
+    s = SupplierFactory(org=org, canonical_name="NCC Local")
     c = client_for(member(Role.KITCHEN_STAFF))
     with time_machine.travel("2026-03-10 23:10 +0000", tick=False):
         for ref in ("HD-L1", "HD-L2"):

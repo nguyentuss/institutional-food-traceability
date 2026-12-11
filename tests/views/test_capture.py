@@ -37,7 +37,7 @@ from tests.views.delivery_post import delivery_data
 
 
 @pytest.mark.django_db
-def test_batch_session_sample(org, member, client_for):
+def test_batch_then_session_then_sample_are_recorded(org, member, client_for):
     lots = [LotFactory(org=org) for _ in range(3)]
     c = client_for(member(Role.KITCHEN_STAFF))
     r = c.post(

@@ -45,7 +45,7 @@ def test_hold_needs_scope_or_note(org):
         HoldFactory(org=org, scope_lot=None, scope_note="")
 
 
-def test_hold_scope_kind(org):
+def test_hold_scope_kind_names_the_lot_or_the_note(org):
     assert HoldFactory(org=org).scope_kind == "LOT"
     note = HoldFactory(org=org, scope_lot=None, scope_note="Kho lạnh")
     assert note.scope_kind == "NOTE"

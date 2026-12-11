@@ -13,16 +13,18 @@ from tests.factories import (
     BatchFactory,
     BatchLotUseFactory,
     EvidenceFactory,
+    HoldFactory,
     IncidentFactory,
     LotFactory,
     MealFactory,
+    NotificationFactory,
     SessionFactory,
     SessionMealFactory,
 )
 
 
 @pytest.mark.django_db
-def test_full_walk_with_gates(seeded):
+def test_incident_moves_through_the_gates_in_order(seeded):
     from django.contrib.auth import get_user_model
 
     from kitchentrace.core.errors import TransitionBlocked
@@ -34,9 +36,7 @@ def test_full_walk_with_gates(seeded):
     service.transition(inc, IncidentState.UNDER_INVESTIGATION)
     with pytest.raises(TransitionBlocked):
         service.transition(inc, IncidentState.CONTAINED)
-    HoldAction.objects.create(
-        org=seeded, incident=inc, scope_lot=Lot.objects.get(proxy_code="LOT-HP-0610-A")
-    )
+    HoldFactory(org=seeded, incident=inc, scope_lot=Lot.objects.get(proxy_code="LOT-HP-0610-A"))
     service.transition(inc, IncidentState.CONTAINED)
     with pytest.raises(TransitionBlocked) as blocked:
         service.transition(inc, IncidentState.RESOLVED)
@@ -51,14 +51,7 @@ def test_full_walk_with_gates(seeded):
     with pytest.raises(TransitionBlocked) as blocked:
         service.transition(inc, IncidentState.DOCUMENTED)
     assert [r.code for r in blocked.value.unmet] == ["has_notification"]
-    Notification.objects.create(
-        org=seeded,
-        incident=inc,
-        audience="INTERNAL",
-        subject="s",
-        body="b",
-        state_at_send="RESOLVED",
-    )
+    NotificationFactory(org=seeded, incident=inc, state_at_send=IncidentState.RESOLVED)
     service.transition(inc, IncidentState.DOCUMENTED)
     inc.refresh_from_db()
     assert inc.state == IncidentState.DOCUMENTED
@@ -67,9 +60,10 @@ def test_full_walk_with_gates(seeded):
 @pytest.mark.django_db
 def test_hold_confirm_requires_evidence(client_for, member, org):
     inc = IncidentFactory(org=org)
-    hold = HoldAction.objects.create(
+    hold = HoldFactory(
         org=org,
         incident=inc,
+        scope_lot=None,
         scope_note="x",
         deadline=timezone.now() - timedelta(hours=1),
         state=HoldState.ESCALATED,
@@ -85,9 +79,10 @@ def test_hold_confirm_requires_evidence(client_for, member, org):
 @pytest.mark.django_db
 def test_get_by_readonly_role_changes_no_hold(client_for, member, org):
     inc = IncidentFactory(org=org)
-    hold = HoldAction.objects.create(
+    hold = HoldFactory(
         org=org,
         incident=inc,
+        scope_lot=None,
         scope_note="x",
         deadline=timezone.now() - timedelta(hours=1),
         state=HoldState.ASSIGNED,
