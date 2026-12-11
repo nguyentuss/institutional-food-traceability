@@ -143,13 +143,6 @@ class HoldAction(TenantModel):
             self.deadline and timezone.now() > self.deadline and self.state in HoldState.OPEN
         )
 
-    def maybe_escalate(self):
-        if self.is_overdue and self.state != HoldState.ESCALATED:
-            self.state = HoldState.ESCALATED
-            self.save(update_fields=["state"])
-            return True
-        return False
-
     def __str__(self):
         return f"Hold {self.scope_label or self.scope_kind} [{self.state}]"
 

@@ -5,13 +5,10 @@
 <fieldset><legend>Bước tiếp theo</legend>
 {{ form.non_field_errors }}
 {% include "components/field.html" with field=form.to_state %}
-<ul class="help">
-<li>Điều tra: cần số ca, món hoặc buổi chung, và tình trạng mẫu.</li>
-<li>Khoanh vùng: cần ít nhất một lệnh giữ.</li>
-<li>Giải quyết: cần tài liệu lab, nguyên nhân và khắc phục.</li>
-<li>Hồ sơ: cần đủ checklist.</li>
-<li>Báo động giả: cần lý do.</li>
-</ul>
+{% for step in steps %}<div class="help"><strong>{{ step.target.label }}</strong>:
+{% if step.ready %}đủ điều kiện.{% else %}còn thiếu
+<ul>{% for r in step.unmet %}<li>{{ r.message }}</li>{% endfor %}</ul>{% endif %}</div>
+{% empty %}<p class="help">Sự cố ở trạng thái cuối, không còn bước tiếp theo.</p>{% endfor %}
 </fieldset>
 <fieldset><legend>Minh chứng kèm theo</legend>
 {% include "components/field.html" with field=form.cause %}

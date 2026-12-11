@@ -37,7 +37,7 @@
 <h2>Hành động <span class="num">({{ open_holds }} mở)</span></h2>
 <ul class="checklist">
 {% for h in holds %}<li><span class="box">{% if h.state == HoldState.CONFIRMED or h.state == HoldState.RESOLVED %}✓{% elif h.state == HoldState.ESCALATED %}!{% else %}○{% endif %}</span>
-<span class="meta">{{ h.scope_kind }}</span> {{ h.scope_label }} — <span class="hd hd-{{ h.state }}">{{ h.get_state_display }}</span>{% if h.deadline %} · hạn <span class="num">{{ h.deadline|date:"d/m H:i" }}</span>{% endif %}</li>
+<span class="meta">{{ h.scope_kind }}</span> {{ h.scope_label }} — <span class="hd hd-{{ h.state }}">{{ h.get_state_display }}</span>{% if h.is_overdue %} <span class="hd hd-ESCALATED">Quá hạn</span>{% endif %}{% if h.deadline %} · hạn <span class="num">{{ h.deadline|date:"d/m H:i" }}</span>{% endif %}</li>
 {% empty %}<li>Chưa có lệnh giữ nào.{% if can.HOLD_MANAGE %} <a href="{% url 'hold_new' inc.pk %}">Đặt lệnh giữ</a>{% endif %}</li>{% endfor %}
 </ul>
 <p><a class="btn" href="{% url 'incident_holds' inc.pk %}">Giữ hàng</a>{% if can.NOTIFY_SEND %} <a class="btn btn-ghost" href="{% url 'incident_notify' inc.pk %}">Thông báo</a>{% endif %}</p>

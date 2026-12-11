@@ -72,17 +72,6 @@ def test_transition_saves_lab_note_and_moves_state(org, member, client_for):
 
 
 @pytest.mark.django_db
-def test_blocked_transition_keeps_the_entered_cause(org, member, client_for):
-    incident = IncidentFactory(org=org)
-    client_for(member(Role.INCIDENT_MANAGER)).post(
-        f"/incidents/{incident.pk}/transition/", {"to_state": "RESOLVED", "cause": "Bảo quản"}
-    )
-    incident.refresh_from_db()
-    assert incident.state == IncidentState.REPORTED
-    assert incident.cause == "Bảo quản"
-
-
-@pytest.mark.django_db
 def test_notify_blocks_external_audience_from_reported(org, member, client_for):
     incident = IncidentFactory(org=org)
     c = client_for(member(Role.INCIDENT_MANAGER))

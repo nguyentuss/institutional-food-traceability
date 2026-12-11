@@ -1,6 +1,6 @@
 from django import forms
 
-from kitchentrace.core.enums import Audience, HoldState, IncidentState
+from kitchentrace.core.enums import Audience, IncidentState
 from kitchentrace.core.forms import TenantFormMixin
 from kitchentrace.incidents.models import HoldAction, Incident
 
@@ -75,13 +75,6 @@ class HoldForm(TenantFormMixin, forms.ModelForm):
             raise forms.ValidationError("Chọn một lô, mẻ hoặc món ăn, hoặc ghi mô tả phạm vi.")
         return data
 
-    def save(self, commit=True):
-        hold = super().save(commit=False)
-        hold.state = HoldState.ASSIGNED if hold.assignee_id else HoldState.PENDING
-        if commit:
-            hold.save()
-        return hold
-
 
 class HoldConfirmForm(forms.Form):
     evidence_note = forms.CharField(
@@ -102,6 +95,15 @@ class HoldConfirmForm(forms.Form):
         if not (data.get("evidence") or (data.get("evidence_note") or "").strip()):
             raise forms.ValidationError("CONFIRMED cần ảnh hoặc xác nhận (photo/ack).")
         return data
+
+
+class HoldReleaseForm(forms.Form):
+    note = forms.CharField(
+        label="Ghi chú gỡ lệnh giữ",
+        widget=forms.TextInput(
+            attrs={"placeholder": "Ghi chú gỡ lệnh giữ", "style": "max-width:12rem"}
+        ),
+    )
 
 
 class TransitionForm(forms.Form):

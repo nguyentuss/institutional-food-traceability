@@ -8,7 +8,8 @@ from django.core.files.uploadedfile import UploadedFile
 from django.db import transaction
 from django.utils import timezone
 
-from kitchentrace.core.enums import DeliveryState, Provenance
+from kitchentrace.core.enums import DeliveryState, LotStatus, Provenance
+from kitchentrace.core.errors import HeldLotError
 from kitchentrace.core.services import TenantService
 from kitchentrace.operations.models import (
     BatchLotUse,
@@ -127,7 +128,14 @@ class BatchService(TenantService):
         meal: Meal | None = None,
         new_meal_name: str = "",
     ) -> PreparationBatch:
-        """Links the batch to `meal`, or to a new meal with `new_meal_name` and today's local date."""
+        """Links the batch to `meal`, or to a new meal with `new_meal_name` and today's local date.
+        Raises HeldLotError for a lot with the status HELD."""
+        held = Lot.objects.for_org(self.org).filter(
+            pk__in=[lot.pk for lot in lots], status=LotStatus.HELD
+        )
+        if held.exists():
+            codes = ", ".join(str(lot) for lot in held)
+            raise HeldLotError(f"Lô đang bị giữ, không thể dùng cho mẻ chế biến: {codes}.")
         batch = PreparationBatch.objects.create(
             org=self.org,
             dish=dish,

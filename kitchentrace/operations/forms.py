@@ -4,6 +4,7 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from django import forms
 from django.utils import timezone
 
+from kitchentrace.core.enums import LotStatus
 from kitchentrace.core.forms import TenantFormMixin
 from kitchentrace.operations.models import (
     Lot,
@@ -86,7 +87,9 @@ class BatchForm(TenantFormMixin, forms.Form):
         self.fields["meal"].queryset = self.fields["meal"].queryset.filter(
             date__in=[today, today + timedelta(days=1)]
         )
-        self.fields["lots"].queryset = self.fields["lots"].queryset.order_by("-created_at")
+        self.fields["lots"].queryset = (
+            self.fields["lots"].queryset.exclude(status=LotStatus.HELD).order_by("-created_at")
+        )
         self.fields["lots"].initial = list(
             self.fields["lots"].queryset.filter(created_at__date=today).values_list("pk", flat=True)
         )

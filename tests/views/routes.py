@@ -56,6 +56,7 @@ ROUTES: list[Route] = [
     Route("incident_holds", P.INCIDENT_VIEW, kwargs=("incident",)),
     Route("hold_new", P.HOLD_MANAGE, kwargs=("incident",)),
     Route("hold_confirm", P.HOLD_CONFIRM, kwargs=("incident", "hold"), post_only=True),
+    Route("hold_release", P.HOLD_MANAGE, kwargs=("incident", "hold"), post_only=True),
     Route("incident_notify", P.NOTIFY_SEND, kwargs=("incident",)),
     Route("evidence_list", P.EVIDENCE_VIEW),
     Route("evidence_new", P.EVIDENCE_CREATE),

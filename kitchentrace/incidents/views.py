@@ -1,53 +1,28 @@
 from django.contrib import messages
-from django.db import transaction
 from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
-from django.utils import timezone
 from django.views.generic import FormView, ListView, TemplateView
 
-from kitchentrace.core.enums import Audience, EvidenceKind, HoldState, IncidentState
+from kitchentrace.core.enums import IncidentState
+from kitchentrace.core.errors import DomainError, NotificationBlocked, TransitionBlocked
 from kitchentrace.core.policy import Permission
 from kitchentrace.core.views import OrgFormMixin, PolicyRequiredMixin
-from kitchentrace.evidence.audit import AuditLog
-from kitchentrace.evidence.models import EvidenceItem
 from kitchentrace.incidents.forms import (
     HoldConfirmForm,
     HoldForm,
+    HoldReleaseForm,
     IncidentReportForm,
     NotificationForm,
     TransitionForm,
 )
-from kitchentrace.incidents.models import HoldAction, Incident, Notification
-from kitchentrace.incidents.services import IncidentService
-from kitchentrace.incidents.transitions import TransitionError, apply_transition, check_notify
+from kitchentrace.incidents.models import HoldAction, Incident
+from kitchentrace.incidents.services import HoldService, IncidentService, NotificationService
+from kitchentrace.incidents.workflow import IncidentWorkflow
 from kitchentrace.lineage.graph import NodeKind
 from kitchentrace.lineage.presenters import HopTable
 from kitchentrace.lineage.provenance import UNKNOWN_STATES
 from kitchentrace.lineage.service import TraceService
-
-NOTIF_TEMPLATES = {
-    (Audience.INTERNAL, IncidentState.REPORTED): (
-        "[Nội bộ] Ghi nhận nghi ngờ",
-        "Mô tả sự việc, số ca, bữa ăn chung.",
-    ),
-    (Audience.SITE, IncidentState.CONTAINED): (
-        "[Site] Giữ hàng tạm thời",
-        "Danh sách món/lô bị giữ + hạn xử lý.",
-    ),
-    (Audience.SUPPLIER, IncidentState.CONTAINED): (
-        "[NCC] Yêu cầu giữ lô",
-        "Mã lô, hóa đơn, yêu cầu xác nhận.",
-    ),
-    (Audience.AUTHORITY, IncidentState.CONTAINED): (
-        "[Báo cáo] Nghi ngờ ATTP",
-        "Số ca, bữa ăn, mẫu lưu, phạm vi.",
-    ),
-    (Audience.GROUP_REPS, IncidentState.CONTAINED): (
-        "[Đại diện] Thông báo",
-        "Bữa ăn liên quan, hướng dẫn theo dõi.",
-    ),
-}
 
 
 class IncidentMixin(PolicyRequiredMixin):
@@ -64,32 +39,12 @@ class IncidentMixin(PolicyRequiredMixin):
     def get_context_data(self, **kwargs):
         return {**super().get_context_data(**kwargs), "inc": self.incident}
 
-    def audit_log(self):
-        return AuditLog(org=self.org, actor=self.request.user)
-
-    def escalate_overdue(self, holds):
-        for hold in holds.open():
-            if hold.maybe_escalate():
-                self.audit_log().record(
-                    "hold.escalated", hold, detail="overdue -> ESCALATED", incident=hold.incident
-                )
-
 
 class IncidentListView(PolicyRequiredMixin, ListView):
     permission = Permission.INCIDENT_VIEW
     template_name = "incidents/list.html"
     context_object_name = "incidents"
     paginate_by = 50
-
-    def get(self, request, *args, **kwargs):
-        # On-view evaluation: escalate overdue holds. No broker is present.
-        audit = AuditLog(org=self.org, actor=request.user)
-        for hold in HoldAction.objects.for_org(self.org).open().select_related("incident"):
-            if hold.maybe_escalate():
-                audit.record(
-                    "hold.escalated", hold, detail="overdue -> ESCALATED", incident=hold.incident
-                )
-        return super().get(request, *args, **kwargs)
 
     def get_queryset(self):
         return Incident.objects.for_org(self.org).order_by("-reported_at")
@@ -153,31 +108,39 @@ class IncidentTransitionView(IncidentMixin, FormView):
     template_name = "incidents/transition.html"
 
     def get_initial(self):
-        return {"cause": self.incident.cause, "corrective_list": self.incident.corrective_list}
+        inc = self.incident
+        return {
+            "cause": inc.cause,
+            "corrective_list": inc.corrective_list,
+            "false_alarm_reason": inc.false_alarm_reason,
+        }
+
+    def get_context_data(self, **kwargs):
+        return {
+            **super().get_context_data(**kwargs),
+            "steps": IncidentWorkflow(self.incident).available(),
+        }
 
     def form_valid(self, form):
         inc = self.incident
         data = form.cleaned_data
-        to_state = data["to_state"]
-        inc.cause = data["cause"]
-        inc.corrective_list = data["corrective_list"]
-        inc.false_alarm_reason = data["false_alarm_reason"]
-        with transaction.atomic():
-            if data["lab_note"]:
-                EvidenceItem.objects.create(
-                    org=self.org,
-                    source="lab",
-                    uploader=self.request.user,
-                    kind=EvidenceKind.LAB,
-                    incident=inc,
-                    note=data["lab_note"],
-                )
-            inc.save()
         try:
-            apply_transition(inc, to_state, actor=self.request.user)
-            messages.success(self.request, f"Chuyển {to_state} thành công.")
-        except TransitionError as error:
-            messages.error(self.request, f"Chuyển trạng thái bị chặn: {error}")
+            IncidentService(org=self.org, actor=self.request.user).transition(
+                inc,
+                IncidentState(data["to_state"]),
+                cause=data["cause"],
+                corrective_list=data["corrective_list"],
+                false_alarm_reason=data["false_alarm_reason"],
+                lab_note=data["lab_note"],
+            )
+        except TransitionBlocked as blocked:
+            for requirement in blocked.unmet:
+                form.add_error(None, requirement.message)
+            return self.form_invalid(form)
+        except DomainError as error:
+            form.add_error(None, str(error))
+            return self.form_invalid(form)
+        messages.success(self.request, f"Chuyển {data['to_state']} thành công.")
         return HttpResponseRedirect(reverse("incident_detail", kwargs={"pk": inc.pk}))
 
 
@@ -207,15 +170,12 @@ class HoldListView(IncidentMixin, TemplateView):
     permission = Permission.INCIDENT_VIEW
     template_name = "incidents/holds.html"
 
-    def get(self, request, *args, **kwargs):
-        self.escalate_overdue(self.incident.holds)
-        return super().get(request, *args, **kwargs)
-
     def get_context_data(self, **kwargs):
         return {
             **super().get_context_data(**kwargs),
             "holds": self.incident.holds.all(),
             "confirm_form": HoldConfirmForm(auto_id=False),
+            "release_form": HoldReleaseForm(auto_id=False),
         }
 
 
@@ -228,20 +188,22 @@ class HoldCreateView(IncidentMixin, OrgFormMixin, FormView):
         return {**super().get_form_kwargs(), "instance": HoldAction(incident=self.incident)}
 
     def form_valid(self, form):
-        with transaction.atomic():
-            hold = form.save()
-            self.audit_log().record(
-                "hold.create",
-                hold,
-                detail=hold.scope_label or str(hold.scope_kind),
-                incident=self.incident,
-            )
+        data = form.cleaned_data
+        HoldService(org=self.org, actor=self.request.user).place(
+            self.incident,
+            scope_lot=data["scope_lot"],
+            scope_batch=data["scope_batch"],
+            scope_meal=data["scope_meal"],
+            scope_note=data["scope_note"],
+            assignee=data["assignee"],
+            deadline=data["deadline"],
+        )
         return HttpResponseRedirect(reverse("incident_holds", kwargs={"pk": self.incident.pk}))
 
 
-class HoldConfirmView(IncidentMixin, FormView):
-    permission = Permission.HOLD_CONFIRM
-    form_class = HoldConfirmForm
+class HoldPostMixin(IncidentMixin):
+    """A POST-only view of one hold that sends the user back to the hold list."""
+
     http_method_names = ["post"]
 
     def get_success_url(self):
@@ -253,21 +215,41 @@ class HoldConfirmView(IncidentMixin, FormView):
                 messages.error(self.request, error)
         return HttpResponseRedirect(self.get_success_url())
 
+    def hold(self):
+        return get_object_or_404(self.incident.holds, pk=self.kwargs["hid"])
+
+
+class HoldConfirmView(HoldPostMixin, FormView):
+    permission = Permission.HOLD_CONFIRM
+    form_class = HoldConfirmForm
+
     def form_valid(self, form):
-        hold = get_object_or_404(self.incident.holds, pk=self.kwargs["hid"])
-        note = form.cleaned_data["evidence_note"]
-        with transaction.atomic():
-            if form.cleaned_data["evidence"]:
-                hold.evidence = form.cleaned_data["evidence"]
-            hold.evidence_note = note
-            hold.state = HoldState.CONFIRMED
-            hold.confirmed_by = self.request.user
-            hold.confirmed_at = timezone.now()
-            hold.save()
-            self.audit_log().record(
-                "hold.confirmed", hold, detail=note[:200], incident=self.incident
+        try:
+            HoldService(org=self.org, actor=self.request.user).confirm(
+                self.hold(),
+                note=form.cleaned_data["evidence_note"],
+                file=form.cleaned_data["evidence"],
             )
-        messages.success(self.request, "Hold đã CONFIRMED.")
+        except DomainError as error:
+            messages.error(self.request, str(error))
+            return HttpResponseRedirect(self.get_success_url())
+        messages.success(self.request, "Lệnh giữ đã được xác nhận.")
+        return super().form_valid(form)
+
+
+class HoldReleaseView(HoldPostMixin, FormView):
+    permission = Permission.HOLD_MANAGE
+    form_class = HoldReleaseForm
+
+    def form_valid(self, form):
+        try:
+            HoldService(org=self.org, actor=self.request.user).release(
+                self.hold(), note=form.cleaned_data["note"]
+            )
+        except DomainError as error:
+            messages.error(self.request, str(error))
+            return HttpResponseRedirect(self.get_success_url())
+        messages.success(self.request, "Đã gỡ lệnh giữ.")
         return super().form_valid(form)
 
 
@@ -279,38 +261,24 @@ class NotifyView(IncidentMixin, FormView):
     def form_valid(self, form):
         inc = self.incident
         data = form.cleaned_data
-        audience = data["audience"]
         try:
-            check_notify(inc, audience)
-        except TransitionError as error:
-            messages.error(self.request, str(error))
-            return HttpResponseRedirect(reverse("incident_detail", kwargs={"pk": inc.pk}))
-        subject, body = NOTIF_TEMPLATES.get((audience, inc.state), ("Thông báo", ""))
-        simulated = audience in (Audience.SUPPLIER, Audience.AUTHORITY)
-        with transaction.atomic():
-            notification = Notification.objects.create(
-                org=self.org,
-                incident=inc,
-                audience=audience,
-                subject=data["subject"] or subject,
-                body=data["body"] or body,
+            notification = NotificationService(org=self.org, actor=self.request.user).send(
+                inc,
+                audience=data["audience"],
+                subject=data["subject"],
+                body=data["body"],
                 why=data["why"],
                 what_next=data["what_next"],
                 by_when=data["by_when"],
                 evidence_ref=data["evidence_ref"],
-                state_at_send=inc.state,
-                sent_by=self.request.user,
-                simulated_external=simulated,
             )
-            self.audit_log().record(
-                f"notify.{audience}",
-                notification,
-                detail=f"sent at {inc.state}" + (" (SIMULATED external)" if simulated else ""),
-                incident=inc,
-            )
+        except NotificationBlocked as blocked:
+            for requirement in blocked.unmet:
+                form.add_error(None, requirement.message)
+            return self.form_invalid(form)
         messages.success(
             self.request,
-            f"Đã gửi {audience}."
-            + (" (SIMULATED external endpoint — demo only)" if simulated else ""),
+            f"Đã gửi {data['audience']}."
+            + (" (Giả lập, không gửi ra ngoài)" if notification.simulated_external else ""),
         )
         return HttpResponseRedirect(reverse("incident_detail", kwargs={"pk": inc.pk}))

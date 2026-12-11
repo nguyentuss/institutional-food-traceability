@@ -104,3 +104,16 @@ def test_user_data_reaches_session_in_trace(org, member, client_for):
     session = ServingSession.objects.get(org=org, roster_ref="R-9")
     sessions_in_trace = set(TraceService(org).forward([lot]).exposure.session_ids)
     assert sessions_in_trace == {session.pk}
+
+
+@pytest.mark.django_db
+def test_batch_form_offers_no_held_lot(org, member, client_for):
+    held = LotFactory(org=org, external_code="MA-DANG-GIU", status="HELD")
+    free = LotFactory(org=org, external_code="MA-CON-DUNG")
+    client = client_for(member(Role.KITCHEN_STAFF))
+    html = client.get("/batches/new/").content.decode()
+    assert free.code in html
+    assert held.code not in html
+    response = client.post("/batches/new/", {"dish": "Canh", "kitchen": "Bếp", "lots": [held.pk]})
+    assert response.status_code == 200
+    assert not PreparationBatch.objects.filter(org=org).exists()

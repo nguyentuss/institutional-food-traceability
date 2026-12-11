@@ -1,6 +1,6 @@
 {% extends "base.html" %}{% block title %}Thông báo — {{ inc.get_state_display }}{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
 <div class="pagehead"><div><p class="eyebrow">Sự cố · {{ inc.get_state_display }}</p><h1>Thông báo</h1></div></div>
-<div class="alert">Đang ở trạng thái {{ inc.get_state_display }}. Thông báo ra ngoài (site, nhà cung cấp, cơ quan, đại diện nhóm) bị chặn khi còn ở REPORTED — nhanh nhưng phải có kỷ luật chứng cứ.</div>
+<div class="alert">Đang ở trạng thái {{ inc.get_state_display }}. Thông báo ra ngoài (site, nhà cung cấp, cơ quan, đại diện nhóm) bị chặn khi còn ở trạng thái Đã báo (REPORTED), và hệ thống nêu rõ lý do — nhanh nhưng phải có kỷ luật chứng cứ.</div>
 <form method="post">{% csrf_token %}
 <fieldset><legend>Người nhận + nội dung</legend>
 {{ form.non_field_errors }}
