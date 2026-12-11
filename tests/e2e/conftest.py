@@ -1,5 +1,6 @@
 """Fixtures for the browser tests. Run them with `uv run pytest -m e2e`."""
 
+import base64
 import os
 
 import pytest
@@ -64,3 +65,18 @@ def axe_scan():
         return [v for v in results.response["violations"] if v.get("impact") in SERIOUS]
 
     return scan
+
+
+# A PNG of one pixel. The upload rules read the type from the content of the file.
+PNG_BYTES = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP4z8DwHwAFAAH/"
+    "iZk9HQAAAABJRU5ErkJggg=="
+)
+
+
+@pytest.fixture
+def png_file(tmp_path):
+    """The path of a small PNG file for an upload field."""
+    path = tmp_path / "bang-chung.png"
+    path.write_bytes(PNG_BYTES)
+    return path
