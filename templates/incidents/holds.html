@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Giữ hàng — {{ inc.title }}{% endblock %}{% block content %}
+<div class="pagehead"><div><p class="eyebrow">Sự cố · {{ inc.state }}</p><h1>Giữ hàng</h1></div><div class="spacer"></div><a class="btn-big" href="/incidents/{{ inc.pk }}/holds/new/">+ Lệnh giữ mới</a></div>
+<p class="statusline">Câu hỏi duy nhất: còn việc gì chưa xong thì lệnh này mới được coi là hoàn tất? Quá hạn không xác nhận → tự leo thang.</p>
+{% if holds %}
+<table class="resp"><caption>Danh sách lệnh giữ</caption>
+<thead><tr><th>Phạm vi</th><th>Trạng thái</th><th>Hạn</th><th>Xác nhận hoàn tất</th></tr></thead>
+<tbody>{% for h in holds %}<tr>
+<td class="primary">{{ h.scope_text|default:h.scope_type }}</td>
+<td><span class="hd hd-{{ h.state }}">{{ h.state }}</span>{% if h.evidence_note %}<br><span class="meta">{{ h.evidence_note|truncatechars:80 }}</span>{% endif %}</td>
+<td class="meta num">{{ h.deadline|date:"d/m H:i"|default:"—" }}</td>
+<td>{% if h.state == "CONFIRMED" or h.state == "RESOLVED" %}<span class="meta">Đã xong.</span>
+{% else %}<form method="post" action="/incidents/{{ inc.pk }}/holds/{{ h.pk }}/confirm/" enctype="multipart/form-data" style="display:flex;gap:.4rem;flex-wrap:wrap">{% csrf_token %}
+<input name="evidence_note" placeholder="Ghi chú xác nhận" aria-label="Ghi chú xác nhận" style="max-width:12rem">
+<input type="file" name="evidence" aria-label="Ảnh minh chứng" style="max-width:12rem">
+<button type="submit">Xác nhận</button></form>{% endif %}</td>
+</tr>{% endfor %}</tbody></table>
+{% else %}
+<div class="empty"><p><strong>Chưa có lệnh giữ nào.</strong></p><p><a class="btn-big" href="/incidents/{{ inc.pk }}/holds/new/">Đặt lệnh giữ đầu tiên</a></p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Minh chứng mới{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+<div class="pagehead"><div><p class="eyebrow">Hồ sơ · thêm mục</p><h1>Minh chứng mới</h1></div></div>
+<div class="alert">Tài liệu lab chỉ đính kèm — hệ thống không diễn giải, không kết luận.</div>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<fieldset><legend>Mục này là gì</legend>
+<p><label class="req" for="f-kind">Loại</label>
+<select id="f-kind" name="kind"><option value="DELIVERY">Giao hàng</option><option value="PHOTO">Ảnh</option><option value="LAB">Lab</option><option value="AUTHORITY">Văn bản cơ quan</option><option value="NOTE">Ghi chú</option><option value="VERIFICATION">Xác minh</option></select></p>
+<p><label for="f-src">Nguồn</label><input id="f-src" name="source" placeholder="VD: kho, line 1, trạm y tế"></p>
+<p><label for="f-note">Ghi chú (vì sao mục này quan trọng)</label><input id="f-note" name="note"></p>
+<p><label for="f-file">Tệp đính kèm</label><input id="f-file" type="file" name="file"></p>
+</fieldset>
+<p><button class="btn-big" type="submit">Lưu minh chứng</button></p>
+</form>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Buổi ăn{% endblock %}{% block content %}
+<div class="pagehead"><div><p class="eyebrow">Vận hành · kiểm thực bước 3</p><h1>Buổi ăn</h1></div><div class="spacer"></div><a class="btn-big" href="/sessions/new/">+ Buổi mới</a></div>
+{% if sessions %}
+{% regroup sessions by date as daylist %}
+<div class="daystrip" aria-label="Buổi theo ngày">
+{% for d in daylist %}<span class="day{% if d.list|length > 3 %} flag{% endif %}"><b>{{ d.grouper|date:"d/m" }}</b> · <span class="num">{{ d.list|length }}</span> buổi</span>{% endfor %}
+</div>
+<table class="resp"><caption>Buổi phục vụ gần đây</caption>
+<thead><tr><th>Điểm</th><th>Ngày · ca</th><th>Số suất</th><th>Đối chiếu</th></tr></thead>
+<tbody>{% for s in sessions %}<tr>
+<td class="primary">{{ s.location }}</td>
+<td class="meta num">{{ s.date|date:"d/m" }} · {{ s.slot }}</td>
+<td class="n">{{ s.headcount }}</td>
+<td>{% if s.headcount_mismatch %}<span class="st st-UNCERTAIN">Lệch danh sách</span>{% else %}Khớp{% endif %}</td>
+</tr>{% endfor %}</tbody></table>
+{% else %}
+<div class="empty"><p><strong>Chưa có buổi ăn nào.</strong></p><p><a class="btn-big" href="/sessions/new/">Tạo buổi đầu tiên</a></p></div>
+{% endif %}
+{% endblock %}

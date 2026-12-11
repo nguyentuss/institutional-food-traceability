@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Lệnh giữ mới{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+<div class="pagehead"><div><p class="eyebrow">Sự cố · giữ hàng</p><h1>Lệnh giữ mới</h1></div></div>
+<form method="post">{% csrf_token %}
+<fieldset><legend>Phạm vi giữ</legend>
+<p><label class="req" for="f-type">Loại phạm vi</label>
+<select id="f-type" name="scope_type"><option value="LOT">Lô nguyên liệu</option><option value="BATCH">Mẻ chế biến</option><option value="MEAL">Món ăn</option><option value="SESSION">Buổi ăn</option></select></p>
+<p><label for="f-lot">ID lô (nếu giữ theo lô)</label><input id="f-lot" name="scope_lot" inputmode="numeric" style="max-width:10rem"></p>
+<p><label class="req" for="f-scope">Mô tả phạm vi</label><input id="f-scope" name="scope_text" required maxlength="300" placeholder="VD: toàn bộ thịt heo LOT-HP-0610-A còn trong kho"></p>
+</fieldset>
+<fieldset><legend>Người làm + hạn</legend>
+<p><label for="f-dl">Hạn hoàn tất</label><input id="f-dl" name="deadline" type="datetime-local"></p>
+</fieldset>
+<p><button class="btn-big" type="submit">Tạo lệnh giữ</button></p>
+</form>
+{% endblock %}

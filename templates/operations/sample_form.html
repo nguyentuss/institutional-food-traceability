@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Mẫu lưu mới{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+<div class="pagehead"><div><p class="eyebrow">Vận hành · gắn ngay lúc chia suất</p><h1>Mẫu lưu mới</h1></div></div>
+<p class="statusline">Gắn mẻ + buổi ngay — mẫu thiếu liên kết sẽ vào ngoại lệ.</p>
+<form method="post">{% csrf_token %}
+<fieldset><legend>Hũ mẫu</legend>
+{{ form.as_p }}
+</fieldset>
+<p><button class="btn-big" type="submit">Lưu mẫu</button> <a class="btn btn-ghost" href="/samples/">Quay lại</a></p>
+</form>
+{% endblock %}

@@ -1,0 +1,180 @@
+{% extends "base.html" %}{% block title %}Traceability Explorer{% endblock %}{% block content %}
+<div class="pagehead"><div><p class="eyebrow">Truy vết · chế độ khám phá</p><h1>Traceability Explorer</h1></div>
+<div class="spacer"></div><button class="btn btn-ghost" id="focusbtn" type="button">Chế độ tập trung</button></div>
+<p class="statusline">Chạm một nút để thấy cả dòng chảy của nó — phía trước, phía sau, và đúng chỗ dữ liệu đứt.</p>
+
+<form method="get" class="pickbar" aria-label="Chọn điểm bắt đầu">
+<label>Bắt đầu từ
+<select name="lot" onchange="this.form.submit()">
+<option value="">— Lô —</option>
+{% for l in lots %}<option value="{{ l.pk }}" {% if sel_lot and l.pk == sel_lot.pk %}selected{% endif %}>{{ l.pk }} · {{ l.product }}</option>{% endfor %}
+</select></label>
+<label>Buổi
+<select name="session" onchange="this.form.submit()">
+<option value="">— Buổi —</option>
+{% for s in sessions %}<option value="{{ s.pk }}" {% if sel_session and s.pk == sel_session.pk %}selected{% endif %}>{{ s.pk }} · {{ s.location }} {{ s.date }}</option>{% endfor %}
+</select></label>
+<label>Món
+<select name="meal" onchange="this.form.submit()">
+<option value="">— Món —</option>
+{% for m in meals %}<option value="{{ m.pk }}" {% if sel_meal and m.pk == sel_meal.pk %}selected{% endif %}>{{ m.pk }} · {{ m.name }}</option>{% endfor %}
+</select></label>
+<noscript><button type="submit">Xem</button></noscript>
+</form>
+
+<p class="scopeline" aria-label="Phạm vi">
+{% for k,v in counts.items %}<span class="scopebit">{{ k }} <b class="num">{{ v }}</b></span>{% endfor %}
+<span class="scopebit gaps">khoảng trống <b class="num">{{ gaps }}</b></span>
+<span class="scopebit">hướng <b>{{ direction }}</b></span>
+</p>
+
+<div class="xwrap">
+<div class="canvas" id="canvas" role="img" aria-label="Sơ đồ dòng thực phẩm">
+<svg viewBox="0 0 {{ tree.width }} {{ tree.height }}" width="100%" role="group">
+<defs>
+<marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#09422e"/></marker>
+<marker id="arwW" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a5a00"/></marker>
+<marker id="arwM" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b6570"/></marker>
+<marker id="arwC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a4261c"/></marker>
+</defs>
+{% for e in tree.edges %}
+<path class="edge e-{{ e.prov }}" d="M {{ e.fx|add:168 }},{{ e.fy }} C {{ e.fx|add:214 }},{{ e.fy }} {{ e.tx|add:-54 }},{{ e.ty }} {{ e.tx|add:-10 }},{{ e.ty }}" data-from="{{ e.fkey }}" data-to="{{ e.tkey }}" marker-end="url(#{% if e.prov == "UNCERTAIN" or e.prov == "PROBABLE" %}arwW{% elif e.prov == "MISSING" or e.prov == "OUTDATED" %}arwM{% elif e.prov == "CONFLICTING" %}arwC{% else %}arw{% endif %})"/>
+{% endfor %}
+{% for e in tree.edges %}{% if e.prov == "CONFLICTING" %}
+<g class="warnmark" data-from="{{ e.fkey }}" data-to="{{ e.tkey }}"><polygon points="0,-7 7,5 -7,5" transform="translate({{ e.mx }},{{ e.my }})"/><text x="{{ e.mx }}" y="{{ e.my|add:4 }}" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">!</text></g>
+{% endif %}{% endfor %}
+{% for n in tree.nodes %}
+<g class="node n-{{ n.provenance }} t-{{ n.type }} {% if n.key == tree.root %}root{% endif %}" transform="translate({{ n.x }},{{ n.y }})" data-key="{{ n.key }}" tabindex="0" role="button" aria-label="{{ n.type }} {{ n.label }}">
+<rect x="-8" y="-23" width="176" height="46" rx="6"/>
+<circle class="pip" cx="4" cy="-11" r="4"/>
+<text x="14" y="-7" class="nl">{{ n.label|truncatechars:22 }}</text>
+<text x="14" y="9" class="ns">{{ n.sub|truncatechars:24 }}</text>
+<text x="14" y="20" class="np">{{ n.type }} · {{ n.provenance }}</text>
+</g>
+{% endfor %}
+</svg>
+</div>
+<aside class="panel" id="panel" aria-live="polite" aria-label="Chi tiết nút">
+<p class="eyebrow">Chi tiết</p>
+<div id="panelbody"><p class="help">Chạm một nút trên sơ đồ để xem nguồn gốc, căn cứ và minh chứng của nó.</p></div>
+</aside>
+</div>
+
+<div class="legend" aria-label="Chú giải đường nối">
+<span><svg width="46" height="10"><line x1="2" y1="5" x2="44" y2="5" class="edge e-CONFIRMED"/></svg> đã xác minh</span>
+<span><svg width="46" height="10"><line x1="2" y1="5" x2="44" y2="5" class="edge e-PROBABLE"/></svg> có thể</span>
+<span><svg width="46" height="10"><line x1="2" y1="5" x2="44" y2="5" class="edge e-UNCERTAIN"/></svg> chưa chắc</span>
+<span><svg width="46" height="10"><line x1="2" y1="5" x2="44" y2="5" class="edge e-MISSING"/></svg> đứt / thiếu</span>
+<span><svg width="46" height="10"><line x1="2" y1="5" x2="44" y2="5" class="edge e-CONFLICTING"/></svg> mâu thuẫn</span>
+<span><svg width="46" height="10"><line x1="2" y1="5" x2="44" y2="5" class="edge e-OUTDATED"/></svg> cũ</span>
+</div>
+
+{{ details|json_script:"treedata" }}
+<script>
+(function(){
+var data = JSON.parse(document.getElementById('treedata').textContent);
+var parents = {}, kids = {};
+document.querySelectorAll('.edge[data-from]').forEach(function(e){
+  var f = e.getAttribute('data-from'), t = e.getAttribute('data-to');
+  parents[t] = f; (kids[f] = kids[f] || []).push(t);
+});
+var panel = document.getElementById('panelbody');
+function kin(key){
+  var s = {}, q = [key];
+  while(q.length){ var k = q.pop(); if(s[k]) continue; s[k] = 1;
+    if(parents[k]) q.push(parents[k]); (kids[k]||[]).forEach(function(c){q.push(c);}); }
+  return s;
+}
+function select(key){
+  var fam = kin(key);
+  document.querySelectorAll('.node').forEach(function(g){
+    g.classList.toggle('dim', !fam[g.getAttribute('data-key')]);
+    g.classList.toggle('sel', g.getAttribute('data-key') === key);
+  });
+  document.querySelectorAll('.edge').forEach(function(e){
+    e.classList.toggle('dim', !(fam[e.getAttribute('data-from')] && fam[e.getAttribute('data-to')]));
+  });
+  var d = data[key] || {title: key, sub: "", prov: "", basis: "", rows: {}};
+  panel.textContent = "";
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  panel.appendChild(el("h3", null, d.title));
+  if (d.sub) panel.appendChild(el("p", "help", d.sub));
+  if (d.prov) {
+    var chip = el("span", "st st-" + d.prov, d.prov);
+    var pw = el("p", null, null); pw.appendChild(chip); panel.appendChild(pw);
+  }
+  if (d.basis) panel.appendChild(el("p", null, "Căn cứ: " + d.basis));
+  var ks = Object.keys(d.rows || {});
+  if (ks.length) {
+    var ul = el("ul", null, null);
+    ks.forEach(function (k) {
+      var li = el("li", null, null);
+      li.appendChild(el("b", null, k + ": "));
+      li.appendChild(document.createTextNode(d.rows[k]));
+      ul.appendChild(li);
+    });
+    panel.appendChild(ul);
+  }
+}
+document.querySelectorAll('.node').forEach(function(g){
+  g.addEventListener('click', function(){ select(g.getAttribute('data-key')); });
+  g.addEventListener('keydown', function(ev){ if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); select(g.getAttribute('data-key')); } });
+});
+document.getElementById('canvas').addEventListener('click', function(ev){
+  if(!ev.target.closest('.node')){
+    document.querySelectorAll('.dim,.sel').forEach(function(el){ el.classList.remove('dim','sel'); });
+  }
+});
+document.getElementById('focusbtn').addEventListener('click', function(){
+  document.body.classList.toggle('focus');
+});
+var r0 = document.querySelector('.node.root'); if(r0){ select(r0.getAttribute('data-key')); }
+})();
+</script>
+<style>
+.pickbar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:end;margin-bottom:.6rem}
+.pickbar label{font-size:.85rem} .pickbar select{max-width:14rem}
+.scopeline{display:flex;gap:.4rem;flex-wrap:wrap;margin-bottom:.8rem}
+.scopebit{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:.15rem .6rem;font-size:.82rem;color:var(--muted)}
+.scopebit b{color:var(--ink)} .scopebit.gaps{border-style:dashed}
+.xwrap{display:grid;grid-template-columns:1fr 290px;gap:.8rem;align-items:start}
+.canvas{background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow-x:auto;padding:.4rem}
+.canvas svg{display:block;min-width:640px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:.8rem;position:sticky;top:70px;max-height:70vh;overflow:auto}
+.panel ul{margin:.4rem 0;padding-left:1.1rem;font-size:.86rem}
+.edge{fill:none;transition:opacity .18s ease-out}
+.e-CONFIRMED{stroke:#0d5c40;stroke-width:2.5}
+.e-PROBABLE{stroke:#0d5c40;stroke-width:1.5;opacity:.7}
+.e-UNCERTAIN{stroke:#8a5a00;stroke-width:2;stroke-dasharray:7 4}
+.e-MISSING{stroke:#5b6570;stroke-width:2;stroke-dasharray:2 5}
+.e-CONFLICTING{stroke:#a4261c;stroke-width:2.5}
+.e-OUTDATED{stroke:#6b7280;stroke-width:1.5;stroke-dasharray:1 4;opacity:.6}
+.node{cursor:pointer}
+.node rect{fill:#fff;stroke:#9aa3ab;stroke-width:1.2;transition:opacity .18s ease-out}
+.node text{font-family:inherit}
+.node .nl{font-size:12.5px;font-weight:700;fill:var(--ink)}
+.node .ns{font-size:10.5px;fill:var(--muted)}
+.node .np{font-size:9px;fill:var(--muted);letter-spacing:.03em}
+.node .pip{fill:#0d5c40}
+.n-MISSING rect{stroke-dasharray:5 3}
+.n-MISSING .pip{fill:#5b6570}
+.n-UNCERTAIN .pip{fill:#8a5a00}
+.n-CONFLICTING rect{stroke:#a4261c;stroke-width:2}
+.n-CONFLICTING .pip{fill:#a4261c}
+.n-PROBABLE .pip{fill:#4d5c1e}
+.n-OUTDATED{opacity:.6}
+.node.root rect{stroke:var(--acc-dark);stroke-width:2.5}
+.node.sel rect{stroke:var(--acc-dark);stroke-width:3}
+.node.dim,.edge.dim{opacity:.15}
+.node:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.legend{display:flex;gap:1rem;flex-wrap:wrap;margin-top:.7rem;font-size:.83rem;color:var(--muted)}
+.warnmark polygon{fill:#a4261c}.warnmark text{pointer-events:none}
+body.focus .topbar nav,body.focus .userbox,body.focus .pagefoot{display:none}
+@media (max-width:900px){.xwrap{grid-template-columns:1fr}.panel{position:static;max-height:none}}
+</style>
+{% endblock %}

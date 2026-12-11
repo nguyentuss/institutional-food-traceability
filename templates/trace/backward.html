@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Truy ngược{% endblock %}{% block content %}
+<div class="pagehead"><div><p class="eyebrow">Truy ngược · backward trace</p><h1>{% if session %}Buổi {{ session }} ăn món từ đâu?{% elif meal %}Món {{ meal.name }} nấu từ lô nào?{% else %}Truy ngược{% endif %}</h1></div></div>
+<p class="statusline">Đi từ bàn ăn ngược về lô hàng và nhà cung cấp. Mắt xích đứt hiện rõ, không bị bỏ qua.</p>
+<section class="block" aria-label="Chuỗi liên kết ngược">
+{% include "trace/_lineage.html" with hops=hops %}
+</section>
+{% endblock %}

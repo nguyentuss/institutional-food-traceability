@@ -1,0 +1,57 @@
+{% extends "base.html" %}{% block title %}Tổng quan — KitchenTrace{% endblock %}{% block content %}
+<div class="pagehead"><div><p class="eyebrow">Tổng quan vận hành</p><h1>Hôm nay bếp thế nào?</h1></div></div>
+{% if not authed %}
+<div class="empty"><p><strong>Đăng nhập để làm việc với ca của bạn.</strong></p><p class="help">Tiếp nhận → chế biến → buổi ăn → sự cố → truy vết → giữ hàng → hồ sơ.</p><p><a class="btn-big" href="/accounts/login/">Đăng nhập</a></p></div>
+{% else %}
+
+{% if incidents or overdue_holds %}
+<section class="block attn" aria-label="Cần chú ý ngay">
+<h2>Cần chú ý ngay</h2>
+<ul>
+{% for i in incidents %}<li><a href="/incidents/{{ i.pk }}/"><strong>{{ i.title }}</strong></a> — {{ i.state }} · <span class="num">{{ i.case_count }} ca</span></li>{% endfor %}
+{% for h in overdue_holds %}<li>Lệnh giữ quá hạn: <a href="/incidents/{{ h.incident.pk }}/holds/">{{ h.scope_text|default:h.scope_type }}</a> [{{ h.state }}]</li>{% endfor %}
+</ul>
+</section>
+{% endif %}
+
+<section class="scopeflow" aria-label="Dòng vận hành hôm nay">
+<div class="flowstep"><span class="fk">Tiếp nhận</span><span class="fv num">{{ today_deliveries }}</span></div>
+<span class="farrow" aria-hidden="true">→</span>
+<div class="flowstep"><span class="fk">Chế biến</span><span class="fv num">{{ today_batches }}</span></div>
+<span class="farrow" aria-hidden="true">→</span>
+<div class="flowstep"><span class="fk">Phục vụ</span><span class="fv num">{{ today_sessions }}</span></div>
+</section>
+<section class="block" aria-label="Trạng thái trong ngày">
+<div class="kv">
+<div><div class="k">Phiếu tiếp nhận hôm nay</div><div class="v">{{ today_deliveries }}</div></div>
+<div><div class="k">Mẻ chế biến hôm nay</div><div class="v">{{ today_batches }}</div></div>
+<div><div class="k">Buổi ăn hôm nay</div><div class="v">{{ today_sessions }}</div></div>
+<div><div class="k">Lệnh giữ đang mở</div><div class="v">{{ open_holds }}</div></div>
+<div><div class="k">Ngoại lệ chưa xử lý</div><div class="v">{{ exc_total }}</div></div>
+</div>
+</section>
+
+<section class="block {% if exc_total %}attn calmer{% endif %}" aria-label="Ngoại lệ">
+<h2>Ngoại lệ chưa xử lý ({{ exc_total }})</h2>
+{% if exc_total %}
+{% with role=request.membership.role %}<ul>{% for k,v in exc.items %}{% if v %}<li>{% if role == "STOREKEEPER" or role == "SITE_MANAGER" or role == "FOOD_SERVICE_MANAGER" or role == "INCIDENT_MANAGER" or role == "ORG_ADMIN" %}<a href="/exceptions/">{{ k }}</a>{% else %}{{ k }}{% endif %} — <span class="num">{{ v }}</span></li>{% endif %}{% endfor %}</ul>{% endwith %}
+{% else %}<div class="empty">Không có ngoại lệ tồn đọng. Mọi liên kết đều rõ ràng.</div>{% endif %}
+<div role="img" aria-label="Sức khỏe truy vết: các nhóm ngoại lệ theo số lượng">
+{% for k,v in exc.items %}<div class="healthbar{% if v %} warn{% endif %}"><span>{{ k }}</span><span class="bar"><i style="width:{% if exc_total %}{% widthratio v exc_total 100 %}{% else %}0{% endif %}%"></i></span><b class="num">{{ v }}</b></div>{% endfor %}
+</div>
+</section>
+
+<div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1.5rem">
+<a class="btn-big" href="/receiving/new/">+ Phiếu tiếp nhận</a>
+<a class="btn-big btn-ghost" href="/batches/new/">+ Mẻ chế biến</a>
+<a class="btn-big btn-ghost" href="/incidents/new/">Báo nghi ngờ</a>
+</div>
+
+{% if recent %}
+<section class="block" aria-label="Hoạt động gần đây">
+<h2>Hoạt động gần đây</h2>
+<ul class="timeline">{% for a in recent %}<li><time>{{ a.timestamp|date:"d/m H:i" }}</time>{{ a.action }} — {{ a.detail|truncatechars:90 }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

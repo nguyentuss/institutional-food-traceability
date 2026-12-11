@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% block title %}Phiếu tiếp nhận mới{% endblock %}{% block mainclass %}class="narrow"{% endblock %}{% block content %}
+<div class="pagehead"><div><p class="eyebrow">Vận hành · kiểm thực bước 1</p><h1>Phiếu tiếp nhận mới</h1></div></div>
+<p class="statusline">Một trang, dưới 3 phút. Hàng tươi không mã lô vẫn nhận — hệ thống tự gắn mã nội bộ.</p>
+<form method="post">{% csrf_token %}
+<fieldset><legend>Phiếu giao</legend>
+{{ form.as_p }}
+</fieldset>
+<p><button class="btn-big" type="submit">Lưu phiếu</button> <a class="btn btn-ghost" href="/receiving/">Quay lại</a></p>
+</form>
+{% endblock %}

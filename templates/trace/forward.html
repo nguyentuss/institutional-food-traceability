@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}Truy xuôi — {{ lot.code }}{% endblock %}{% block content %}
+<div class="pagehead"><div><p class="eyebrow">Truy xuôi · forward trace</p><h1>Lô {{ lot.code }} đi về đâu?</h1></div></div>
+<p class="statusline">{{ lot.product }} · {{ lot.supplier|default:"NCC chưa rõ" }} · {% if lot.external_code %}mã NCC <span class="num">{{ lot.external_code }}</span>{% else %}mã nội bộ <span class="num">{{ lot.proxy_code }}</span> <span class="st st-MISSING">MISSING</span> — vẫn truy được, nhưng dựa trên mã nội bộ thay vì mã của nhà cung cấp{% endif %}</p>
+<section class="block" aria-label="Chuỗi liên kết xuôi">
+{% include "trace/_lineage.html" with hops=hops %}
+</section>
+<p><a href="/exceptions/">Mở ngoại lệ liên quan →</a></p>
+{% endblock %}
