@@ -1,16 +1,31 @@
 from django.contrib import messages
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
+from django.utils.functional import cached_property
 from django.utils.translation import gettext as _
 from django.views.generic import FormView, ListView, TemplateView, View
 
 from kitchentrace.core.enums import DeliveryState
+from kitchentrace.core.errors import DomainError
 from kitchentrace.core.policy import Permission
 from kitchentrace.core.views import OrgFormMixin, PolicyRequiredMixin, private_file_response
-from kitchentrace.operations.forms import BatchForm, DeliveryForm, SampleForm, SessionForm
+from kitchentrace.operations.forms import (
+    BatchForm,
+    DeliveryForm,
+    DuplicateResolveForm,
+    LineSettleForm,
+    LotCodeForm,
+    MealBatchLinkForm,
+    SampleForm,
+    SampleLinkForm,
+    SessionCountsForm,
+    SessionForm,
+)
 from kitchentrace.operations.models import (
     Delivery,
     DeliveryLine,
+    Lot,
+    Meal,
     PreparationBatch,
     RetainedSample,
     ServingSession,
@@ -153,13 +168,216 @@ class ExceptionListView(PolicyRequiredMixin, TemplateView):
 
     def get_context_data(self, **kwargs):
         queue = ExceptionQueue(self.org)
+        limit = self.limit
         return {
             **super().get_context_data(**kwargs),
-            "missing_lots": queue.lots_without_code()[: self.limit],
-            "unlinked_samples": queue.unlinked_samples()[: self.limit],
-            "conflicts": queue.open_conflicts()[: self.limit],
-            "dupes": queue.flagged_duplicates()[: self.limit],
-            "mismatches": queue.headcount_mismatches()[: self.limit],
-            "late": queue.late_batches()[: self.limit],
-            "nobatch_meals": queue.meals_without_batch()[: self.limit],
+            "missing_lots": queue.lots_without_code().select_related("product", "supplier")[:limit],
+            "unlinked_samples": queue.unlinked_samples().select_related("meal")[:limit],
+            "conflicts": queue.open_conflicts().select_related("product")[:limit],
+            "dupes": queue.flagged_duplicates().select_related("supplier")[:limit],
+            "mismatches": queue.headcount_mismatches().select_related("location")[:limit],
+            "late": queue.late_batches()[:limit],
+            "nobatch_meals": queue.meals_without_batch()[:limit],
         }
+
+
+class ResolveView(PolicyRequiredMixin, OrgFormMixin, FormView):
+    """One page for one exception action. A subclass names the record, the form, and the action."""
+
+    permission = Permission.EXCEPTION_RESOLVE
+    template_name = "operations/exception_resolve.html"
+    success_url = reverse_lazy("exceptions")
+    model = None
+    related: tuple[str, ...] = ()
+    heading = ""
+    reason = ""
+    submit_label = "Lưu"
+    success_message = "Đã xử lý ngoại lệ."
+
+    def dispatch(self, request, *args, **kwargs):
+        self.record_pk = kwargs["pk"]
+        return super().dispatch(request, *args, **kwargs)
+
+    @cached_property
+    def object(self):
+        queryset = self.model.objects.for_org(self.org)
+        if self.related:
+            queryset = queryset.select_related(*self.related)
+        return get_object_or_404(queryset, pk=self.record_pk)
+
+    def describe(self):
+        """Pairs of label and value that show the record."""
+        raise NotImplementedError
+
+    def act(self, form):
+        raise NotImplementedError
+
+    def get_context_data(self, **kwargs):
+        return {
+            **super().get_context_data(**kwargs),
+            "heading": self.heading,
+            "reason": self.reason,
+            "submit_label": self.submit_label,
+            "record": self.describe(),
+        }
+
+    def form_valid(self, form):
+        try:
+            self.act(form)
+        except DomainError as error:
+            form.add_error(None, str(error))
+            return self.form_invalid(form)
+        messages.success(self.request, self.success_message)
+        return super().form_valid(form)
+
+    def service(self, service_class):
+        return service_class(org=self.org, actor=self.request.user)
+
+
+class LotCodeView(ResolveView):
+    model = Lot
+    related = ("product", "supplier")
+    form_class = LotCodeForm
+    heading = "Nhập mã lô của nhà cung cấp"
+    reason = (
+        "Lô chỉ có mã nội bộ nên chuỗi truy vết dừng ở mức proxy. "
+        "Mã nội bộ vẫn được giữ sau khi nhập mã nhà cung cấp."
+    )
+    submit_label = "Lưu mã lô"
+    success_message = "Đã lưu mã lô của nhà cung cấp."
+
+    def describe(self):
+        lot = self.object
+        return [
+            ("Lô", lot),
+            ("Mặt hàng", lot.product),
+            ("Nhà cung cấp", lot.supplier or "NCC chưa rõ"),
+            ("Mã nội bộ", lot.proxy_code or "-"),
+        ]
+
+    def act(self, form):
+        self.service(ReceivingService).set_lot_code(
+            self.object, external_code=form.cleaned_data["external_code"]
+        )
+
+
+class SampleLinkView(ResolveView):
+    model = RetainedSample
+    related = ("meal", "batch", "session__location")
+    form_class = SampleLinkForm
+    heading = "Gắn mẫu với mẻ và buổi ăn"
+    reason = "Mẫu chưa gắn mẻ hoặc buổi ăn thì không quy được về món khi thu giữ."
+    submit_label = "Gắn mẫu"
+    success_message = "Đã gắn mẫu với mẻ và buổi ăn."
+
+    def describe(self):
+        sample = self.object
+        return [
+            ("Mẫu", sample.pk),
+            ("Món ăn", sample.meal),
+            ("Ô tủ lưu mẫu", sample.storage_slot or "?"),
+            ("Mẻ hiện có", sample.batch or "chưa có"),
+            ("Buổi ăn hiện có", sample.session or "chưa có"),
+        ]
+
+    def act(self, form):
+        self.service(SampleService).link_sample(
+            self.object, batch=form.cleaned_data["batch"], session=form.cleaned_data["session"]
+        )
+
+
+class LineSettleView(ResolveView):
+    model = DeliveryLine
+    related = ("product", "delivery")
+    form_class = LineSettleForm
+    heading = "Chốt số lượng của dòng hàng"
+    reason = "Số nhận và số trên hóa đơn khác nhau. Cả hai số đều được giữ, số chốt được ghi thêm."
+    submit_label = "Chốt số lượng"
+    success_message = "Đã chốt số lượng."
+
+    def describe(self):
+        line = self.object
+        return [
+            ("Phiếu giao", line.delivery),
+            ("Mặt hàng", line.product),
+            ("Số nhận", f"{line.qty_received} {line.unit}"),
+            ("Số trên hóa đơn", f"{line.qty_invoiced} {line.unit}"),
+        ]
+
+    def act(self, form):
+        self.service(ReceivingService).settle_conflict(
+            self.object,
+            qty_settled=form.cleaned_data["qty_settled"],
+            note=form.cleaned_data["note"],
+        )
+
+
+class DuplicateResolveView(ResolveView):
+    model = Delivery
+    related = ("supplier", "duplicate_of")
+    form_class = DuplicateResolveForm
+    heading = "Xử lý phiếu nghi trùng"
+    reason = "Cùng nhà cung cấp, cùng ngày và cùng mặt hàng với một phiếu đã có."
+    submit_label = "Lưu xử lý"
+    success_message = "Đã xử lý phiếu nghi trùng."
+
+    def describe(self):
+        delivery = self.object
+        return [
+            ("Phiếu", delivery),
+            ("Nhà cung cấp", delivery.supplier),
+            ("Phiếu gốc", delivery.duplicate_of or "không rõ"),
+        ]
+
+    def act(self, form):
+        service = self.service(ReceivingService)
+        note = form.cleaned_data["note"]
+        if form.cleaned_data["action"] == "merge":
+            service.merge_duplicate(self.object, note=note)
+        else:
+            service.dismiss_duplicate(self.object, note=note)
+
+
+class MealBatchLinkView(ResolveView):
+    model = Meal
+    form_class = MealBatchLinkForm
+    heading = "Gắn món ăn với mẻ chế biến"
+    reason = "Món ăn không gắn mẻ nào nên truy ngược sẽ dừng ở khoảng trống."
+    submit_label = "Gắn mẻ"
+    success_message = "Đã gắn món ăn với mẻ chế biến."
+
+    def describe(self):
+        return [("Món ăn", self.object), ("Ngày", self.object.date)]
+
+    def act(self, form):
+        self.service(BatchService).link_meal(self.object, batches=form.cleaned_data["batches"])
+
+
+class SessionCountsView(ResolveView):
+    model = ServingSession
+    related = ("location",)
+    form_class = SessionCountsForm
+    heading = "Điều chỉnh sĩ số buổi ăn"
+    reason = "Số suất thực tế lệch khỏi danh sách quá ngưỡng. Số cũ được giữ trong nhật ký."
+    submit_label = "Lưu sĩ số"
+    success_message = "Đã điều chỉnh sĩ số."
+
+    def describe(self):
+        session = self.object
+        return [
+            ("Buổi ăn", session),
+            ("Số suất thực tế", session.headcount),
+            ("Số người trong danh sách", session.roster_count),
+        ]
+
+    def get_initial(self):
+        return {"headcount": self.object.headcount, "roster_count": self.object.roster_count}
+
+    def act(self, form):
+        data = form.cleaned_data
+        self.service(SessionService).correct_counts(
+            self.object,
+            headcount=data["headcount"],
+            roster_count=data["roster_count"],
+            note=data["note"],
+        )

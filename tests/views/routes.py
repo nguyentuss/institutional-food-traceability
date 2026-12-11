@@ -15,6 +15,11 @@ URL_ARGUMENT = {
     "hold": "hid",
     "evidence": "pk",
     "line": "pk",
+    "lot_pk": "pk",
+    "sample": "pk",
+    "delivery": "pk",
+    "meal_pk": "pk",
+    "session_pk": "pk",
 }
 
 
@@ -46,6 +51,12 @@ ROUTES: list[Route] = [
     Route("samples", P.SAMPLE_VIEW),
     Route("sample_new", P.SAMPLE_CREATE),
     Route("exceptions", P.EXCEPTION_VIEW),
+    Route("exception_lot_code", P.EXCEPTION_RESOLVE, kwargs=("lot_pk",)),
+    Route("exception_sample_link", P.EXCEPTION_RESOLVE, kwargs=("sample",)),
+    Route("exception_line_settle", P.EXCEPTION_RESOLVE, kwargs=("line",)),
+    Route("exception_duplicate", P.EXCEPTION_RESOLVE, kwargs=("delivery",)),
+    Route("exception_meal_batches", P.EXCEPTION_RESOLVE, kwargs=("meal_pk",)),
+    Route("exception_session_counts", P.EXCEPTION_RESOLVE, kwargs=("session_pk",)),
     Route("trace_explorer", P.TRACE_VIEW),
     Route("trace_forward", P.TRACE_VIEW, kwargs=("lot",)),
     Route("trace_backward_session", P.TRACE_VIEW, kwargs=("session",)),

@@ -8,7 +8,7 @@ from django.core.files.base import ContentFile
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse
 
-from kitchentrace.core.enums import EvidenceKind, Role
+from kitchentrace.core.enums import EvidenceKind, Provenance, Role
 from kitchentrace.evidence.models import EvidenceItem
 from kitchentrace.evidence.storage import ALLOWED_UPLOADS
 from tests.factories import (
@@ -155,3 +155,25 @@ def test_file_view_needs_login(kind, files, client):
 def test_media_url_is_gone(settings, member, client_for):
     settings.DEBUG = True
     assert client_for(member(Role.ORG_ADMIN)).get("/media/x.png").status_code == 404
+
+
+@pytest.mark.django_db
+def test_superseded_evidence_is_outdated(org, member, client_for):
+    old = EvidenceFactory(org=org)
+    client = client_for(member(Role.INCIDENT_MANAGER))
+    response = client.post(
+        reverse("evidence_new"),
+        {"kind": EvidenceKind.NOTE, "note": "mới", "supersedes": old.pk},
+    )
+    assert response.status_code == 302
+    old.refresh_from_db()
+    assert old.provenance == Provenance.OUTDATED
+    page = client.get(reverse("evidence_list")).content.decode()
+    assert "mới" in page
+    assert "Ghi chú" in page
+    again = client.post(
+        reverse("evidence_new"),
+        {"kind": EvidenceKind.NOTE, "note": "lần nữa", "supersedes": old.pk},
+    )
+    assert again.status_code == 200
+    assert again.context["form"].errors["supersedes"]

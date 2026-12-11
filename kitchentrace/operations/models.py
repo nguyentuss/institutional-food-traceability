@@ -1,4 +1,6 @@
 from django.conf import settings
+from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.models import ContentType
 from django.db import models
 from django.db.models import F, Q
 from django.utils import timezone
@@ -290,3 +292,16 @@ class RetainedSample(TenantModel):
 
     def __str__(self):
         return f"Mẫu {self.meal} @ {self.storage_slot}"
+
+
+class ProvenanceChange(TenantModel):
+    """One change of a provenance value. A computed value has a change row but no stored column."""
+
+    content_type = models.ForeignKey(ContentType, on_delete=models.PROTECT)
+    object_id = models.PositiveBigIntegerField()
+    target = GenericForeignKey("content_type", "object_id")
+    from_state = models.CharField(max_length=20, choices=Provenance.choices, blank=True)
+    to_state = models.CharField(max_length=20, choices=Provenance.choices)
+    fields = models.JSONField(default=dict)
+    actor = models.ForeignKey(settings.AUTH_USER_MODEL, null=True, on_delete=models.SET_NULL)
+    created_at = models.DateTimeField(auto_now_add=True)

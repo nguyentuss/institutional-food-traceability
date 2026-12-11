@@ -1,9 +1,11 @@
 from django import forms
 
-from kitchentrace.core.enums import EvidenceKind
+from kitchentrace.core.enums import EvidenceKind, Provenance
+from kitchentrace.core.errors import ProvenanceError
 from kitchentrace.core.forms import TenantFormMixin
 from kitchentrace.evidence.models import EvidenceItem
 from kitchentrace.evidence.storage import sha256_of, validate_upload
+from kitchentrace.lineage.provenance import ProvenanceMachine
 
 
 class EvidenceForm(TenantFormMixin, forms.ModelForm):
@@ -19,6 +21,7 @@ class EvidenceForm(TenantFormMixin, forms.ModelForm):
             "batch",
             "sample",
             "hold",
+            "supersedes",
         ]
         labels = {
             "kind": "Loại",
@@ -30,7 +33,9 @@ class EvidenceForm(TenantFormMixin, forms.ModelForm):
             "batch": "Mẻ chế biến",
             "sample": "Mẫu lưu",
             "hold": "Lệnh giữ",
+            "supersedes": "Thay thế mục cũ",
         }
+        help_texts = {"supersedes": "Mục cũ sẽ chuyển sang trạng thái Cũ. Cả hai mục vẫn được giữ."}
         widgets = {
             "kind": forms.Select(attrs={"id": "f-kind"}),
             "source": forms.TextInput(
@@ -47,6 +52,17 @@ class EvidenceForm(TenantFormMixin, forms.ModelForm):
         self.fields["kind"].initial = EvidenceKind.NOTE
         self.fields["source"].required = False
         self.fields["file"].validators.append(validate_upload)
+
+    def clean_supersedes(self):
+        old = self.cleaned_data["supersedes"]
+        if old is not None:
+            try:
+                ProvenanceMachine.require(
+                    old.provenance, Provenance.OUTDATED, {"superseded_by": "new"}
+                )
+            except ProvenanceError as error:
+                raise forms.ValidationError(str(error)) from error
+        return old
 
     def save(self, commit=True):
         upload = self.cleaned_data.get("file")

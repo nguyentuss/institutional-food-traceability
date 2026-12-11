@@ -8,7 +8,7 @@ from kitchentrace.accounts.models import Membership
 from kitchentrace.core.policy import POLICY
 from kitchentrace.evidence.models import EvidenceItem
 from kitchentrace.incidents.models import HoldAction, Incident
-from kitchentrace.operations.models import DeliveryLine, Lot, ServingSession
+from kitchentrace.operations.models import DeliveryLine, Lot, RetainedSample, ServingSession
 from tests.factories import HoldFactory
 from tests.views.routes import ROUTES
 
@@ -53,6 +53,11 @@ def _urls(org):
         "meal": session.meals.order_by("pk").first(),
         "incident": incident,
         "hold": hold,
+        "lot_pk": Lot.objects.get(org=org, proxy_code="LOT-HP-0610-A"),
+        "sample": RetainedSample.objects.for_org(org).first(),
+        "delivery": line.delivery,
+        "meal_pk": session.meals.order_by("pk").first(),
+        "session_pk": session,
     }
     return [(r.name, r.url(objects), r.permission) for r in GET_ROUTES]
 

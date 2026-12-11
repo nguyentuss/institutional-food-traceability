@@ -9,8 +9,9 @@ from django.db import transaction
 from django.utils import timezone
 
 from kitchentrace.core.enums import DeliveryState, LotStatus, Provenance
-from kitchentrace.core.errors import HeldLotError
+from kitchentrace.core.errors import DomainError, HeldLotError
 from kitchentrace.core.services import TenantService
+from kitchentrace.lineage.provenance import ProvenanceMachine, confirmed_fields
 from kitchentrace.operations.models import (
     BatchLotUse,
     Delivery,
@@ -113,6 +114,110 @@ class ReceivingService(TenantService):
                 return delivery
         return None
 
+    @transaction.atomic
+    def set_lot_code(self, lot: Lot, *, external_code: str) -> Lot:
+        """Sets the supplier code. The proxy code stays."""
+        code = external_code.strip()
+        if lot.has_supplier_code:
+            raise DomainError("Lô này đã có mã nhà cung cấp.")
+        if not code:
+            raise DomainError("Cần nhập mã lô của nhà cung cấp.")
+        taken = (
+            Lot.objects.for_org(self.org)
+            .filter(supplier=lot.supplier, product=lot.product, external_code=code)
+            .exclude(pk=lot.pk)
+        )
+        if taken.exists():
+            raise DomainError(f"Mã «{code}» đã dùng cho lô khác của cùng nhà cung cấp và mặt hàng.")
+        lot.external_code = code
+        lot.save(update_fields=["external_code"])
+        ProvenanceMachine.change(
+            lot,
+            Provenance.CONFIRMED,
+            fields=confirmed_fields(self.actor, "lot-code"),
+            actor=self.actor,
+            attr=None,
+            source=Provenance.MISSING,
+        )
+        self.audit.record("lot.set_code", lot, detail=f"mã cũ: trống; mã mới: {code}")
+        return lot
+
+    @transaction.atomic
+    def settle_conflict(
+        self, line: DeliveryLine, *, qty_settled: Decimal, note: str
+    ) -> DeliveryLine:
+        """Sets the settled quantity. Both old quantities stay."""
+        if not line.has_open_conflict:
+            raise DomainError("Dòng này không có xung đột số lượng chưa giải quyết.")
+        line.qty_settled = qty_settled
+        line.settle_note = note[:300]
+        line.save(update_fields=["qty_settled", "settle_note"])
+        ProvenanceMachine.change(
+            line,
+            Provenance.CONFIRMED,
+            fields=confirmed_fields(self.actor, "quantity-settlement"),
+            actor=self.actor,
+            attr=None,
+            source=Provenance.CONFLICTING,
+        )
+        self.audit.record(
+            "line.settle",
+            line,
+            detail=(
+                f"nhận: {line.qty_received}; hóa đơn: {line.qty_invoiced}; "
+                f"chốt: {qty_settled}; ghi chú: {note}"
+            ),
+        )
+        return line
+
+    def _close_duplicate(self, delivery: Delivery, state: str, note: str) -> None:
+        if delivery.state != DeliveryState.DUPLICATE_FLAGGED:
+            raise DomainError("Phiếu này không còn ở trạng thái nghi trùng.")
+        old_state, original = delivery.state, delivery.duplicate_of_id
+        delivery.state = state
+        delivery.duplicate_note = note
+        delivery.save(update_fields=["state", "duplicate_note"])
+        self.audit.record(
+            f"delivery.{state.lower()}",
+            delivery,
+            detail=f"trạng thái cũ: {old_state}; phiếu gốc: {original}; ghi chú: {note}",
+        )
+
+    @transaction.atomic
+    def dismiss_duplicate(self, delivery: Delivery, *, note: str) -> Delivery:
+        """The delivery is not a copy. Its lots keep their status."""
+        self._close_duplicate(delivery, DeliveryState.DUPLICATE_DISMISSED, note)
+        ProvenanceMachine.change(
+            delivery,
+            Provenance.CONFIRMED,
+            fields=confirmed_fields(self.actor, "duplicate-review"),
+            actor=self.actor,
+            attr=None,
+            source=Provenance.CONFLICTING,
+        )
+        return delivery
+
+    @transaction.atomic
+    def merge_duplicate(self, delivery: Delivery, *, note: str) -> Delivery:
+        """The delivery is a copy. Each of its lots gets the status DISCARDED."""
+        lots = Lot.objects.for_org(self.org).filter(delivery_lines__delivery=delivery).distinct()
+        used = [str(lot) for lot in lots.filter(batch_uses__isnull=False).distinct()]
+        if used:
+            raise DomainError(f"Không thể gộp vì lô đã dùng trong mẻ chế biến: {', '.join(used)}.")
+        if delivery.duplicate_of_id is None:
+            raise DomainError("Phiếu này không có phiếu gốc để gộp vào.")
+        self._close_duplicate(delivery, DeliveryState.DUPLICATE_MERGED, note)
+        lots.update(status=LotStatus.DISCARDED)
+        ProvenanceMachine.change(
+            delivery,
+            Provenance.OUTDATED,
+            fields={"superseded_by": delivery.duplicate_of_id},
+            actor=self.actor,
+            attr=None,
+            source=Provenance.CONFLICTING,
+        )
+        return delivery
+
 
 class BatchService(TenantService):
     @transaction.atomic
@@ -158,6 +263,19 @@ class BatchService(TenantService):
         self.audit.record("batch.create", batch, detail=dish)
         return batch
 
+    @transaction.atomic
+    def link_meal(self, meal: Meal, *, batches: Sequence[PreparationBatch]) -> Meal:
+        if not batches:
+            raise DomainError("Cần chọn ít nhất một mẻ chế biến.")
+        before = list(meal.meal_batches.values_list("batch_id", flat=True))
+        for batch in batches:
+            MealBatch.objects.get_or_create(meal=meal, batch=batch)
+        ids = ", ".join(str(batch.pk) for batch in batches)
+        self.audit.record(
+            "meal.link_batches", meal, detail=f"mẻ cũ: {before or 'không có'}; mẻ gắn thêm: {ids}"
+        )
+        return meal
+
 
 class SessionService(TenantService):
     @transaction.atomic
@@ -188,6 +306,19 @@ class SessionService(TenantService):
         self.audit.record("session.create", session, detail=str(session))
         return session
 
+    @transaction.atomic
+    def correct_counts(
+        self, session: ServingSession, *, headcount: int, roster_count: int, note: str
+    ) -> ServingSession:
+        old = f"số suất cũ: {session.headcount}; danh sách cũ: {session.roster_count}"
+        session.headcount = headcount
+        session.roster_count = roster_count
+        session.headcount_mismatch = False  # save() sets the flag only if both numbers are set
+        session.notes = f"{session.notes}\nĐiều chỉnh sĩ số: {note}".strip()
+        session.save()
+        self.audit.record("session.correct_counts", session, detail=f"{old}; ghi chú: {note}")
+        return session
+
 
 class SampleService(TenantService):
     @transaction.atomic
@@ -210,4 +341,20 @@ class SampleService(TenantService):
             provenance=Provenance.CONFIRMED if linked else Provenance.UNCERTAIN,
         )
         self.audit.record("sample.create", sample, detail=str(sample))
+        return sample
+
+    @transaction.atomic
+    def link_sample(
+        self, sample: RetainedSample, *, batch: PreparationBatch, session: ServingSession
+    ) -> RetainedSample:
+        old = f"mẻ cũ: {sample.batch_id or 'chưa có'}; buổi cũ: {sample.session_id or 'chưa có'}"
+        ProvenanceMachine.change(
+            sample,
+            Provenance.CONFIRMED,
+            fields=confirmed_fields(self.actor, "sample-link"),
+            actor=self.actor,
+        )
+        sample.batch, sample.session = batch, session
+        sample.save(update_fields=["batch", "session"])
+        self.audit.record("sample.link", sample, detail=old)
         return sample

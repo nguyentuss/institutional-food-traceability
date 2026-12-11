@@ -17,4 +17,30 @@ urlpatterns = [
     path("samples/", views.SampleListView.as_view(), name="samples"),
     path("samples/new/", views.SampleCreateView.as_view(), name="sample_new"),
     path("exceptions/", views.ExceptionListView.as_view(), name="exceptions"),
+    path("exceptions/lots/<int:pk>/code/", views.LotCodeView.as_view(), name="exception_lot_code"),
+    path(
+        "exceptions/samples/<int:pk>/link/",
+        views.SampleLinkView.as_view(),
+        name="exception_sample_link",
+    ),
+    path(
+        "exceptions/lines/<int:pk>/settle/",
+        views.LineSettleView.as_view(),
+        name="exception_line_settle",
+    ),
+    path(
+        "exceptions/deliveries/<int:pk>/duplicate/",
+        views.DuplicateResolveView.as_view(),
+        name="exception_duplicate",
+    ),
+    path(
+        "exceptions/meals/<int:pk>/batches/",
+        views.MealBatchLinkView.as_view(),
+        name="exception_meal_batches",
+    ),
+    path(
+        "exceptions/sessions/<int:pk>/counts/",
+        views.SessionCountsView.as_view(),
+        name="exception_session_counts",
+    ),
 ]

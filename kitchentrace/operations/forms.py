@@ -142,3 +142,56 @@ class SampleForm(TenantFormMixin, forms.Form):
         self.fields["meal"].queryset = self.fields["meal"].queryset.order_by("-date", "name")
         self.fields["batch"].queryset = self.fields["batch"].queryset.order_by("-started_at")
         self.fields["session"].queryset = self.fields["session"].queryset.order_by("-date")
+
+
+class LotCodeForm(TenantFormMixin, forms.Form):
+    external_code = forms.CharField(max_length=200, label="Mã lô của nhà cung cấp")
+
+
+class SampleLinkForm(TenantFormMixin, forms.Form):
+    batch = forms.ModelChoiceField(PreparationBatch.objects.all(), label="Mẻ chế biến")
+    session = forms.ModelChoiceField(ServingSession.objects.all(), label="Buổi ăn")
+
+    def __init__(self, *args, org, **kwargs):
+        super().__init__(*args, org=org, **kwargs)
+        self.fields["batch"].queryset = self.fields["batch"].queryset.order_by("-started_at")
+        self.fields["session"].queryset = (
+            self.fields["session"].queryset.select_related("location").order_by("-date")
+        )
+
+
+class LineSettleForm(TenantFormMixin, forms.Form):
+    qty_settled = forms.DecimalField(
+        min_value=0, max_value=MAX_QTY, max_digits=10, decimal_places=2, label="Số lượng chốt"
+    )
+    note = forms.CharField(max_length=300, label="Lý do chốt số lượng")
+
+
+class DuplicateResolveForm(TenantFormMixin, forms.Form):
+    ACTIONS = [
+        ("dismiss", "Không trùng: giữ cả hai phiếu"),
+        ("merge", "Trùng thật: gộp vào phiếu gốc và hủy các lô của phiếu này"),
+    ]
+
+    action = forms.ChoiceField(choices=ACTIONS, widget=forms.RadioSelect, label="Cách xử lý")
+    note = forms.CharField(
+        max_length=500, widget=forms.Textarea(attrs={"rows": 2}), label="Ghi chú"
+    )
+
+
+class MealBatchLinkForm(TenantFormMixin, forms.Form):
+    batches = forms.ModelMultipleChoiceField(
+        PreparationBatch.objects.all(),
+        widget=forms.CheckboxSelectMultiple,
+        label="Mẻ chế biến của món này",
+    )
+
+    def __init__(self, *args, org, **kwargs):
+        super().__init__(*args, org=org, **kwargs)
+        self.fields["batches"].queryset = self.fields["batches"].queryset.order_by("-started_at")
+
+
+class SessionCountsForm(TenantFormMixin, forms.Form):
+    headcount = forms.IntegerField(min_value=0, label="Số suất thực tế")
+    roster_count = forms.IntegerField(min_value=0, label="Số người trong danh sách")
+    note = forms.CharField(max_length=500, label="Lý do điều chỉnh")

@@ -1,51 +1,101 @@
-"""Six-state provenance machine (research §17)."""
+"""The six-state provenance machine. Each change of a stored provenance goes through `change`."""
+
+from collections.abc import Mapping
+from datetime import date, datetime
+
+from django.db import transaction
+from django.utils import timezone
 
 from kitchentrace.core.enums import Provenance
+from kitchentrace.core.errors import ProvenanceError
+from kitchentrace.operations.models import ProvenanceChange
 
 P = Provenance
-
-REQUIRED_FIELDS = {
-    P.CONFIRMED: ["author", "event_time", "entry_time", "artifact_ref"],
-    P.PROBABLE: ["basis", "corroborator"],
-    P.UNCERTAIN: ["note", "accepted_by"],
-    P.MISSING: ["marker"],
-    P.CONFLICTING: ["value_a", "value_b", "resolution_state"],
-    P.OUTDATED: ["superseded_by"],
-}
-
-# allowed transitions (None = creation)
-ALLOWED = {
-    None: [P.CONFIRMED, P.PROBABLE, P.UNCERTAIN, P.MISSING, P.CONFLICTING],
-    P.MISSING: [P.PROBABLE, P.CONFIRMED, P.CONFLICTING],
-    P.PROBABLE: [P.CONFIRMED, P.UNCERTAIN, P.CONFLICTING, P.OUTDATED],
-    P.UNCERTAIN: [P.PROBABLE, P.CONFIRMED, P.CONFLICTING, P.OUTDATED],
-    P.CONFIRMED: [P.CONFLICTING, P.OUTDATED],
-    P.CONFLICTING: [P.CONFIRMED, P.PROBABLE, P.OUTDATED],
-    P.OUTDATED: [],
-}
 
 # provenance values that count as a gap, and the subset that stays unknown
 GAP_STATES = (P.MISSING, P.UNCERTAIN, P.CONFLICTING)
 UNKNOWN_STATES = (P.MISSING, P.CONFLICTING)
 
-
-class ProvenanceError(ValueError):
-    pass
-
-
-def check_transition(frm, to, fields):
-    if to not in Provenance.values:
-        raise ProvenanceError(f"unknown state {to}")
-    if to not in ALLOWED.get(frm, []):
-        raise ProvenanceError(f"illegal transition {frm} -> {to}")
-    missing = [f for f in REQUIRED_FIELDS[to] if not fields.get(f)]
-    if missing:
-        raise ProvenanceError(f"{to} requires fields: {missing}")
-    return True
+__all__ = [
+    "GAP_STATES",
+    "UNKNOWN_STATES",
+    "ProvenanceError",
+    "ProvenanceMachine",
+    "confirmed_fields",
+]
 
 
-def confirmed_fields(user, artifact="logbook"):
-    from django.utils import timezone
+def _jsonable(value):
+    if isinstance(value, datetime | date):
+        return value.isoformat()
+    if value is None or isinstance(value, bool | int | float | str):
+        return value
+    return str(value)
 
+
+class ProvenanceMachine:
+    # None means a new record
+    ALLOWED: Mapping[Provenance | None, frozenset[Provenance]] = {
+        None: frozenset({P.CONFIRMED, P.PROBABLE, P.UNCERTAIN, P.MISSING, P.CONFLICTING}),
+        P.MISSING: frozenset({P.PROBABLE, P.CONFIRMED, P.CONFLICTING}),
+        P.PROBABLE: frozenset({P.CONFIRMED, P.UNCERTAIN, P.CONFLICTING, P.OUTDATED}),
+        P.UNCERTAIN: frozenset({P.PROBABLE, P.CONFIRMED, P.CONFLICTING, P.OUTDATED}),
+        P.CONFIRMED: frozenset({P.CONFLICTING, P.OUTDATED}),
+        P.CONFLICTING: frozenset({P.CONFIRMED, P.PROBABLE, P.OUTDATED}),
+        P.OUTDATED: frozenset(),
+    }
+    REQUIRED_FIELDS: Mapping[Provenance, tuple[str, ...]] = {
+        P.CONFIRMED: ("author", "event_time", "entry_time", "artifact_ref"),
+        P.PROBABLE: ("basis", "corroborator"),
+        P.UNCERTAIN: ("note", "accepted_by"),
+        P.MISSING: ("marker",),
+        P.CONFLICTING: ("value_a", "value_b", "resolution_state"),
+        P.OUTDATED: ("superseded_by",),
+    }
+
+    @classmethod
+    def require(
+        cls, source: Provenance | None, target: Provenance, fields: Mapping[str, object]
+    ) -> None:
+        """Raises ProvenanceError for an illegal change or for a missing field."""
+        if target not in cls.ALLOWED.get(source, frozenset()):
+            raise ProvenanceError(f"Không thể đổi nguồn gốc từ {source} sang {target}.")
+        missing = [name for name in cls.REQUIRED_FIELDS[target] if not fields.get(name)]
+        if missing:
+            raise ProvenanceError(f"Trạng thái {target} cần các trường: {', '.join(missing)}.")
+
+    @classmethod
+    @transaction.atomic
+    def change(
+        cls,
+        obj,
+        target: Provenance,
+        *,
+        fields: Mapping[str, object],
+        actor,
+        attr: str | None = "provenance",
+        source: Provenance | None = None,
+    ) -> ProvenanceChange:
+        """Calls `require`, sets `obj.<attr>` and saves the object, and creates the ProvenanceChange row.
+        With `attr=None`, the provenance is a computed value, the caller gives its old value as `source`,
+        and the method only records the change."""
+        if attr is not None:
+            source = Provenance(getattr(obj, attr))
+        cls.require(source, target, fields)
+        if attr is not None:
+            setattr(obj, attr, target)
+            obj.save(update_fields=[attr])
+        org = obj.org if hasattr(obj, "org") else obj.delivery.org
+        return ProvenanceChange.objects.create(
+            org=org,
+            target=obj,
+            from_state=source or "",
+            to_state=target,
+            fields={name: _jsonable(value) for name, value in fields.items()},
+            actor=actor,
+        )
+
+
+def confirmed_fields(actor, artifact: str = "logbook") -> dict:
     now = timezone.now()
-    return {"author": str(user), "event_time": now, "entry_time": now, "artifact_ref": artifact}
+    return {"author": str(actor), "event_time": now, "entry_time": now, "artifact_ref": artifact}

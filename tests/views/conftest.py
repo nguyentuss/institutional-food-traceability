@@ -11,6 +11,7 @@ from tests.factories import (
     IncidentFactory,
     LotFactory,
     MealBatchFactory,
+    SampleFactory,
     SessionFactory,
     SessionMealFactory,
 )
@@ -40,4 +41,9 @@ def route_objects(org):
         "hold": hold,
         "evidence": evidence,
         "line": line,
+        "lot_pk": lot,
+        "sample": SampleFactory(org=org),
+        "delivery": line.delivery,
+        "meal_pk": meal_batch.meal,
+        "session_pk": session,
     }

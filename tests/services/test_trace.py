@@ -2,27 +2,9 @@
 
 import pytest
 
-from kitchentrace.lineage import provenance as pv
 from kitchentrace.lineage.graph import NodeKind
 from kitchentrace.lineage.presenters import HopTable
 from kitchentrace.lineage.service import TraceService
-
-
-def test_provenance_transitions():
-    assert pv.check_transition(None, "MISSING", {"marker": "x"})
-    assert pv.check_transition(
-        "MISSING",
-        "CONFIRMED",
-        {"author": "a", "event_time": 1, "entry_time": 1, "artifact_ref": "r"},
-    )
-    with pytest.raises(pv.ProvenanceError):
-        pv.check_transition(
-            "OUTDATED",
-            "CONFIRMED",
-            {"author": "a", "event_time": 1, "entry_time": 1, "artifact_ref": "r"},
-        )
-    with pytest.raises(pv.ProvenanceError):
-        pv.check_transition(None, "CONFIRMED", {"author": "a"})
 
 
 @pytest.mark.django_db

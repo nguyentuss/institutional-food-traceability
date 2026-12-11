@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse_lazy
 from django.views.generic import FormView, ListView, View
 
+from kitchentrace.core.enums import Provenance
 from kitchentrace.core.policy import Permission
 from kitchentrace.core.views import OrgFormMixin, PolicyRequiredMixin, private_file_response
 from kitchentrace.evidence.audit import AuditLog
@@ -12,6 +13,7 @@ from kitchentrace.evidence.forms import EvidenceForm
 from kitchentrace.evidence.models import AuditEntry, EvidenceItem
 from kitchentrace.incidents.models import Incident
 from kitchentrace.lineage.presenters import write_hop_csv
+from kitchentrace.lineage.provenance import ProvenanceMachine
 
 
 class EvidenceListView(PolicyRequiredMixin, ListView):
@@ -37,6 +39,13 @@ class EvidenceCreateView(PolicyRequiredMixin, OrgFormMixin, FormView):
             item = form.save(commit=False)
             item.uploader = self.request.user
             item.save()
+            if item.supersedes is not None:
+                ProvenanceMachine.change(
+                    item.supersedes,
+                    Provenance.OUTDATED,
+                    fields={"superseded_by": item.pk},
+                    actor=self.request.user,
+                )
             AuditLog(org=self.org, actor=self.request.user).record(
                 "evidence.create", item, detail=item.note[:200], incident=item.incident
             )
