@@ -1,3 +1,4 @@
+import json
 import re
 from html.parser import HTMLParser
 from pathlib import Path
@@ -52,3 +53,11 @@ def test_each_static_path_exists():
     }
     assert paths
     assert [p for p in sorted(paths) if not finders.find(p)] == []
+
+
+@pytest.mark.django_db
+def test_htmx_meta_configuration(client):
+    html = client.get("/accounts/login/").content.decode()
+    match = re.search(r"""<meta name="htmx-config" content='([^']+)'""", html)
+    assert match
+    assert json.loads(match.group(1)) == {"includeIndicatorStyles": False, "allowEval": False}

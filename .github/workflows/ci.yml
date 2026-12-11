@@ -55,3 +55,70 @@ jobs:
       - run: uv run python manage.py check
       - run: uv run python manage.py makemigrations --check --dry-run
       - run: uv run pytest
+  deploy-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+      - run: uv sync --frozen --no-dev
+      - run: uv run python manage.py check --deploy --fail-level WARNING
+        env:
+          DJANGO_SETTINGS_MODULE: kitchentrace.settings.prod
+          SECRET_KEY: ci-only-abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGH
+          ALLOWED_HOSTS: localhost
+          DATABASE_URL: sqlite:///ci.sqlite3
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+      - run: uv export --frozen --no-dev -o req.txt
+      - run: uvx pip-audit -r req.txt --strict
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - run: >-
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.21.2
+          detect --source /repo --redact
+  image:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: kitchentrace
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t kitchentrace:ci .
+      - name: Make sure that the image is small and runs as a normal user
+        run: |
+          size=$(docker image inspect kitchentrace:ci --format '{{.Size}}')
+          echo "size=$size"
+          test "$size" -lt 300000000
+          test "$(docker run --rm kitchentrace:ci id -u)" != "0"
+      - name: Make sure that the health URL answers
+        run: |
+          docker run -d --name kt --network host \
+            -e SECRET_KEY=ci-only-abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGH \
+            -e ALLOWED_HOSTS=localhost \
+            -e DATABASE_URL=postgres://postgres:postgres@localhost:5432/kitchentrace \
+            kitchentrace:ci
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8000/healthz || true)
+            test "$code" = "200" && exit 0
+            sleep 2
+          done
+          docker logs kt
+          exit 1

@@ -19,6 +19,8 @@ nav:
       - Actors and use cases: product/actors-and-use-cases.md
       - User journeys: product/user-journeys.md
       - Requirements: product/requirements.md
+  - Security:
+      - Threat model: security/threat-model.md
 not_in_nav: |
   /plan/
   /research/

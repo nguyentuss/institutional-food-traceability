@@ -11,6 +11,9 @@ dependencies = [
     "django-axes>=9.1.0",
     "django-otp>=1.8.1",
     "segno>=1.6.6",
+    "gunicorn>=23",
+    "whitenoise>=6.8",
+    "django-csp>=4.0",
 ]
 
 [dependency-groups]
@@ -38,6 +41,7 @@ package = false
 DJANGO_SETTINGS_MODULE = "kitchentrace.settings.test"
 python_files = ["test_*.py"]
 addopts = "--strict-markers -m \"not e2e\" --cov --cov-report=term-missing:skip-covered"
+filterwarnings = ["ignore:No directory at:UserWarning"]
 markers = ["e2e: browser tests that need Chromium and a live server"]
 
 [tool.coverage.run]
