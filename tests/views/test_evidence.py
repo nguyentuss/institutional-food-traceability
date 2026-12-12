@@ -162,6 +162,9 @@ def test_media_url_is_gone(settings, member, client_for):
 def test_superseded_evidence_is_outdated(org, member, client_for):
     old = EvidenceFactory(org=org)
     client = client_for(member(Role.INCIDENT_MANAGER))
+    form_page = client.get(reverse("evidence_new")).content.decode()
+    assert "EvidenceItem object" not in form_page
+    assert f'<option value="{old.pk}">{old.get_kind_display()} #{old.pk}' in form_page
     response = client.post(
         reverse("evidence_new"),
         {"kind": EvidenceKind.NOTE, "note": "mới", "supersedes": old.pk},

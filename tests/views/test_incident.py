@@ -301,11 +301,13 @@ def test_assignee_choices_are_own_org_with_permission(org, other_org, member, ma
     inc = IncidentFactory(org=org)
     keeper = member(Role.STOREKEEPER)
     outsider = member(Role.STOREKEEPER, org=other_org)
-    response = manager_client.get(f"/incidents/{inc.pk}/holds/bulk/")
-    choices = set(response.context["form"].fields["assignee"].queryset)
-    assert keeper in choices
-    assert outsider not in choices
-    assert all(user.membership.role != Role.AUTHORITY_READONLY for user in choices)
+    readonly = member(Role.AUTHORITY_READONLY)
+    for path in ("holds/bulk/", "holds/new/"):
+        response = manager_client.get(f"/incidents/{inc.pk}/{path}")
+        choices = set(response.context["form"].fields["assignee"].queryset)
+        assert keeper in choices
+        assert outsider not in choices
+        assert readonly not in choices
     refused = manager_client.post(f"/incidents/{inc.pk}/holds/bulk/", {"assignee": outsider.pk})
     assert refused.context["form"].errors["assignee"]
 

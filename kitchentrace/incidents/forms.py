@@ -126,6 +126,11 @@ class IncidentReportForm(TenantFormMixin, forms.ModelForm):
         return meals
 
 
+def _limit_assignees(field: Any) -> None:
+    roles = POLICY.roles_for(Permission.HOLD_CONFIRM)
+    field.queryset = field.queryset.filter(membership__role__in=roles).order_by("username")
+
+
 class HoldBulkForm(TenantFormMixin, forms.Form):
     """One assignee and one deadline for each hold of the scope."""
 
@@ -141,10 +146,7 @@ class HoldBulkForm(TenantFormMixin, forms.Form):
 
     def __init__(self, *args: Any, org: Organization, **kwargs: Any) -> None:
         super().__init__(*args, org=org, **kwargs)
-        roles = POLICY.roles_for(Permission.HOLD_CONFIRM)
-        self.fields["assignee"].queryset = (
-            self.fields["assignee"].queryset.filter(membership__role__in=roles).order_by("username")
-        )
+        _limit_assignees(self.fields["assignee"])
 
 
 class HoldForm(TenantFormMixin, forms.ModelForm):
@@ -169,6 +171,7 @@ class HoldForm(TenantFormMixin, forms.ModelForm):
     def __init__(self, *args: Any, org: Organization, **kwargs: Any) -> None:
         super().__init__(*args, org=org, **kwargs)
         self.instance.org = org
+        _limit_assignees(self.fields["assignee"])
 
     def _get_validation_exclusions(self) -> set[str]:
         # `clean()` owns the two scope rules, so the model constraints must not repeat them.
