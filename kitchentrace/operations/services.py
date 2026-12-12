@@ -252,6 +252,12 @@ class BatchService(TenantService):
             raise HeldLotError(
                 _("Lô đang bị giữ, không thể dùng cho mẻ chế biến: %(codes)s.") % {"codes": codes}
             )
+        discarded = Lot.objects.for_org(self.org).filter(
+            pk__in=[lot.pk for lot in lots], status=LotStatus.DISCARDED
+        )
+        if discarded.exists():
+            codes = ", ".join(str(lot) for lot in discarded)
+            raise DomainError(f"Lô đã hủy, không thể dùng cho mẻ chế biến: {codes}.")
         batch = PreparationBatch.objects.create(
             org=self.org,
             dish=dish,
