@@ -81,6 +81,14 @@ class DeliveryLineForm(forms.Form):
         widget=forms.FileInput(attrs={"accept": "image/jpeg,image/png", "capture": "environment"}),
     )
 
+    def has_changed(self) -> bool:
+        text = ("product_name", "qty_received", "qty_invoiced", "lot_code")
+        return (
+            any(str(self.data.get(self.add_prefix(name), "")).strip() for name in text)
+            or bool(self.data.get(self.add_prefix("rejected")))
+            or bool(self.files.get(self.add_prefix("photo")))
+        )
+
     def clean(self) -> dict[str, Any]:
         data = super().clean() or {}
         if not (data.get("product_name") or "").strip():
