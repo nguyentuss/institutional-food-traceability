@@ -124,3 +124,57 @@ def test_explorer_arrow_keys_move_focus(live_server, page, member, login_as, wor
     assert page.locator("#panelbody h3").count() == 1
     page.keyboard.press("ArrowLeft")
     assert page.evaluate("document.activeElement.dataset.col") == "0"
+
+
+def test_explorer_dropdowns_switch_root(live_server, page, member, login_as, world):
+    incident, lot = world
+    session = incident.common_sessions.get()
+    meal = incident.common_meals.get()
+    login_as(page, member(Role.ORG_ADMIN))
+    page.goto(f"{live_server.url}/trace/")
+    assert page.locator(".node.root").get_attribute("data-key") == f"lot:{lot.pk}"
+
+    page.select_option('select[name="session"]', str(session.pk))
+    page.locator(f'.node.root[data-key="session:{session.pk}"]').wait_for(timeout=3000)
+    assert page.input_value('select[name="lot"]') == ""
+
+    page.select_option('select[name="meal"]', str(meal.pk))
+    page.locator(f'.node.root[data-key="meal:{meal.pk}"]').wait_for(timeout=3000)
+    assert page.input_value('select[name="session"]') == ""
+
+
+def test_incident_form_keeps_checked_session_across_date_and_enter_in_lot_search(
+    live_server, page, member, org, login_as
+):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    today = timezone.localdate()
+    recent = SessionFactory(
+        org=org, date=today - timedelta(days=1), location=LocationFactory(org=org, name="Điểm Mới")
+    )
+    older = SessionFactory(
+        org=org, date=today - timedelta(days=9), location=LocationFactory(org=org, name="Điểm Cũ")
+    )
+    wanted_lot = LotFactory(org=org, external_code="LOT-TIM")
+    other_lot = LotFactory(org=org, external_code="LOT-KHAC")
+
+    login_as(page, member(Role.INCIDENT_MANAGER))
+    page.goto(f"{live_server.url}/incidents/new/")
+    page.fill("#id_title", "Chưa gửi vội")
+
+    page.fill("#lot-search", "LOT-TIM")
+    page.locator("#lot-search").press("Enter")
+    page.locator(f'#lot-options input[value="{other_lot.pk}"]').wait_for(
+        state="detached", timeout=3000
+    )
+    assert page.url == f"{live_server.url}/incidents/new/"
+    assert not Incident.objects.filter(org=org).exists()
+    assert page.locator(f'#lot-options input[value="{wanted_lot.pk}"]').is_visible()
+
+    page.check(f'[name="common_sessions"][value="{recent.pk}"]')
+    page.locator("#id_session_date").fill(older.date.isoformat())
+    page.locator("#id_session_date").dispatch_event("change")
+    page.locator(f'[name="common_sessions"][value="{older.pk}"]').wait_for()
+    assert page.locator(f'[name="common_sessions"][value="{recent.pk}"]').is_checked()

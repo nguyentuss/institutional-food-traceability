@@ -20,4 +20,4 @@
 </fieldset>
 <div class="savebar"><button class="btn-big" type="submit">{% translate "Lưu mẻ" %}</button> <a class="btn btn-ghost" href="{% url 'batches' %}">{% translate "Quay lại" %}</a></div>
 </form>
-{% endblock %}
+{% endblock %}{% block scripts %}<script src="{% static 'js/forms.js' %}" defer></script>{% endblock %}

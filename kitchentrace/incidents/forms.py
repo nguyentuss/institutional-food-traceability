@@ -73,7 +73,11 @@ class IncidentReportForm(TenantFormMixin, forms.ModelForm):
                 "hx-target": "#session-choices",
                 "hx-select": "#session-choices",
                 "hx-swap": "outerHTML",
-                "hx-include": "#meal-choices input:checked, #lot-options input:checked",
+                "hx-include": (
+                    "#session-choices input:checked, "
+                    "#meal-choices input:checked, "
+                    "#lot-options input:checked"
+                ),
             }
         )
 

@@ -100,6 +100,26 @@ def test_rejected_row_shows_its_reason_in_browser(live_server, phone, member, or
     assert reason.is_visible()
 
 
+def test_batch_lot_search_enter_filters_without_submitting(
+    live_server, phone, member, org, login_as
+):
+    from kitchentrace.operations.models import PreparationBatch
+
+    wanted = LotFactory(org=org, external_code="LOT-CANH")
+    other = LotFactory(org=org, external_code="LOT-THIT")
+    login_as(phone, member(Role.KITCHEN_STAFF))
+    phone.goto(f"{live_server.url}/batches/new/")
+    phone.fill("#id_dish", "Canh rau")
+    phone.fill("#lot-search", "LOT-CANH")
+    phone.locator("#lot-search").press("Enter")
+    phone.locator(f'#lot-options label[hidden] input[value="{other.pk}"]').wait_for(
+        state="attached", timeout=3000
+    )
+    assert phone.url == f"{live_server.url}/batches/new/"
+    assert not PreparationBatch.objects.filter(org=org).exists()
+    assert phone.locator(f'#lot-options input[value="{wanted.pk}"]').is_visible()
+
+
 @pytest.mark.parametrize("path", ["/receiving/", "/batches/", "/sessions/", "/samples/"])
 def test_wide_list_scrolls_by_keyboard_at_360(
     path, live_server, phone, member, org, login_as, axe_scan

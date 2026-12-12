@@ -139,8 +139,17 @@
   document.getElementById("focusbtn").addEventListener("click", function () {
     document.body.classList.toggle("focus");
   });
-  document.querySelectorAll("select[data-autosubmit]").forEach(function (s) {
+  var picks = document.querySelectorAll("select[data-autosubmit]");
+  picks.forEach(function (s) {
     s.addEventListener("change", function () {
+      if (!s.value) {
+        return;
+      }
+      picks.forEach(function (other) {
+        if (other !== s) {
+          other.value = "";
+        }
+      });
       s.form.submit();
     });
   });
