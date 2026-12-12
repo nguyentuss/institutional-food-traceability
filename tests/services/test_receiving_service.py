@@ -3,6 +3,7 @@ from decimal import Decimal
 import pytest
 import time_machine
 from django.db import IntegrityError
+from django.utils import timezone
 
 from kitchentrace.core.enums import DeliveryState, Role
 from kitchentrace.evidence.models import AuditEntry
@@ -76,7 +77,7 @@ def test_find_duplicate_needs_equal_lines(service, supplier):
     first = service.record_delivery(
         supplier=supplier, invoice_ref="A", lines=_lines(("Gạo", "10", "kg"), ("Rau", "2", "kg"))
     )
-    today = first.received_at.date()
+    today = timezone.localdate(first.received_at)
     same_in_other_order = _lines(("rau", "2", "kg"), ("Gạo", "10", "kg"))
     assert (
         service.find_duplicate(supplier=supplier, received_on=today, lines=same_in_other_order)

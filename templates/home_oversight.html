@@ -4,7 +4,7 @@
 <h2>{% translate "Cần chú ý ngay" %}</h2>
 <ul>
 {% for i in incidents %}<li><a href="{% url 'incident_detail' i.pk %}"><strong>{{ i.title }}</strong></a> — {{ i.get_state_display }} · <span class="num">{% blocktranslate count counter=i.case_count trimmed %}{{ counter }} ca{% plural %}{{ counter }} ca{% endblocktranslate %}</span></li>{% endfor %}
-{% for h in overdue_holds %}<li>{% translate "Lệnh giữ quá hạn:" %} <a href="{% url 'incident_holds' h.incident.pk %}">{{ h.scope_kind }} {{ h.scope_label }}</a> [{{ h.get_state_display }}]</li>{% endfor %}
+{% for h in overdue_holds %}<li>{% translate "Lệnh giữ quá hạn:" %} <a href="{% url 'incident_holds' h.incident_id %}">{{ h.scope_kind }} {{ h.scope_label }}</a> [{{ h.get_state_display }}]</li>{% endfor %}
 </ul>
 </section>
 {% endif %}

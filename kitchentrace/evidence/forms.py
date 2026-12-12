@@ -58,6 +58,22 @@ class EvidenceForm(TenantFormMixin, forms.ModelForm):
         self.fields["kind"].initial = EvidenceKind.NOTE
         self.fields["source"].required = False
         self.fields["file"].validators.append(validate_upload)
+        self.fields["incident"].queryset = self.fields["incident"].queryset.order_by("-reported_at")
+        self.fields["delivery"].queryset = (
+            self.fields["delivery"].queryset.select_related("supplier").order_by("-received_at")
+        )
+        self.fields["batch"].queryset = self.fields["batch"].queryset.order_by("-started_at")
+        self.fields["sample"].queryset = (
+            self.fields["sample"].queryset.select_related("meal").order_by("-taken_at")
+        )
+        self.fields["hold"].queryset = (
+            self.fields["hold"]
+            .queryset.select_related("scope_lot", "scope_batch", "scope_meal")
+            .order_by("-created_at")
+        )
+        self.fields["supersedes"].queryset = self.fields["supersedes"].queryset.order_by(
+            "-timestamp"
+        )
 
     def clean_supersedes(self) -> Any:
         old = self.cleaned_data["supersedes"]

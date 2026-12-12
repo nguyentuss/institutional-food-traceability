@@ -47,6 +47,11 @@ class EvidenceItem(TenantModel):
         "self", on_delete=models.SET_NULL, null=True, blank=True, related_name="superseded_by"
     )
 
+    def __str__(self) -> str:
+        summary = self.note[:60] or self.file_name or self.source
+        label = f"{self.get_kind_display()} #{self.pk}"
+        return f"{label}: {summary}" if summary else label
+
 
 class AuditQuerySet(TenantQuerySet):
     """An audit entry never changes after its write."""

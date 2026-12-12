@@ -42,3 +42,44 @@ def test_workspace_uses_at_most_15_queries(
     client = client_for(manager)
     with django_assert_max_num_queries(15):
         assert client.get(f"/incidents/{incident.pk}/").status_code == 200
+
+
+@pytest.mark.django_db
+def test_evidence_form_and_oversight_home_avoid_n_plus_one(
+    org, member, client_for, django_assert_max_num_queries
+):
+    from datetime import timedelta
+
+    from django.utils import timezone
+
+    from tests.factories import (
+        BatchFactory,
+        DeliveryFactory,
+        EvidenceFactory,
+        HoldFactory,
+        IncidentFactory,
+        LotFactory,
+        MealFactory,
+        SampleFactory,
+    )
+
+    incident = IncidentFactory(org=org)
+    past = timezone.now() - timedelta(hours=2)
+    for _ in range(10):
+        DeliveryFactory(org=org, supplier=SupplierFactory(org=org))
+        meal = MealFactory(org=org)
+        batch = BatchFactory(org=org)
+        lot = LotFactory(org=org)
+        SampleFactory(org=org, meal=meal, batch=batch)
+        EvidenceFactory(org=org, incident=incident)
+        HoldFactory(org=org, incident=incident, scope_lot=lot, deadline=past)
+        HoldFactory(org=org, incident=incident, scope_lot=None, scope_batch=batch, deadline=past)
+        HoldFactory(org=org, incident=incident, scope_lot=None, scope_meal=meal, deadline=past)
+
+    client = client_for(member(Role.INCIDENT_MANAGER))
+    with django_assert_max_num_queries(12):
+        assert client.get("/evidence/new/").status_code == 200
+    with django_assert_max_num_queries(16):
+        response = client.get("/")
+        assert response.status_code == 200
+        assert f"/incidents/{incident.pk}/holds/" in response.content.decode()

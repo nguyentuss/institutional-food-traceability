@@ -170,7 +170,11 @@ class HomeView(PolicyRequiredMixin, TemplateView):
             "incidents": Incident.objects.for_org(org)
             .filter(state__in=IncidentState.ACTIVE)
             .order_by("-reported_at")[:5],
-            "overdue_holds": list(HoldAction.objects.for_org(org).overdue(timezone.now())[:50]),
+            "overdue_holds": list(
+                HoldAction.objects.for_org(org)
+                .overdue(timezone.now())
+                .select_related("scope_lot", "scope_batch", "scope_meal")[:50]
+            ),
             "open_holds": HoldAction.objects.for_org(org).open().count(),
             "exc": exc,
             "exc_total": sum(exc.values()),

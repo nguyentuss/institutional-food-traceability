@@ -301,11 +301,13 @@ def test_assignee_choices_are_own_org_with_permission(org, other_org, member, ma
     inc = IncidentFactory(org=org)
     keeper = member(Role.STOREKEEPER)
     outsider = member(Role.STOREKEEPER, org=other_org)
-    response = manager_client.get(f"/incidents/{inc.pk}/holds/bulk/")
-    choices = set(response.context["form"].fields["assignee"].queryset)
-    assert keeper in choices
-    assert outsider not in choices
-    assert all(user.membership.role != Role.AUTHORITY_READONLY for user in choices)
+    readonly = member(Role.AUTHORITY_READONLY)
+    for path in ("holds/bulk/", "holds/new/"):
+        response = manager_client.get(f"/incidents/{inc.pk}/{path}")
+        choices = set(response.context["form"].fields["assignee"].queryset)
+        assert keeper in choices
+        assert outsider not in choices
+        assert readonly not in choices
     refused = manager_client.post(f"/incidents/{inc.pk}/holds/bulk/", {"assignee": outsider.pk})
     assert refused.context["form"].errors["assignee"]
 
@@ -380,6 +382,17 @@ def test_transition_page_opens_on_the_linked_target(org, manager_client):
     assert re.search(r'<input[^>]*name="cause"[^>]*autofocus', response.content.decode())
     other = manager_client.get(f"/incidents/{inc.pk}/transition/?to=NOPE&focus=x").context["form"]
     assert "to_state" not in other.initial
+
+
+@pytest.mark.django_db
+def test_transition_offers_only_legal_targets(org, manager_client):
+    inc = IncidentFactory(org=org, state=IncidentState.CONTAINED)
+    form = manager_client.get(f"/incidents/{inc.pk}/transition/").context["form"]
+    assert [value for value, _ in form.fields["to_state"].choices] == ["RESOLVED"]
+    response = manager_client.post(
+        f"/incidents/{inc.pk}/transition/", {"to_state": "UNDER_INVESTIGATION"}
+    )
+    assert response.context["form"].errors["to_state"]
 
 
 @pytest.mark.django_db

@@ -148,9 +148,9 @@ def test_empty_rows_are_ignored(org, member, client_for):
     supplier = SupplierFactory(org=org)
     rows = [
         {"product_name": "Rau", "qty_received": "10"},
-        {},
+        {"unit": "hộp"},
         {"product_name": "Cải", "qty_received": "5"},
-        {},
+        {"reject_reason": "ghi nhầm rồi bỏ chọn"},
         {"product_name": "Gạo", "qty_received": "20", "lot_code": "NCC-1"},
     ]
     response = _post_delivery(client_for(member(Role.KITCHEN_STAFF)), supplier, rows)
