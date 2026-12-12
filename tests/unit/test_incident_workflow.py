@@ -2,7 +2,7 @@ import itertools
 
 import pytest
 
-from kitchentrace.core.enums import Audience, EvidenceKind, IncidentState
+from kitchentrace.core.enums import Audience, EvidenceKind, HoldState, IncidentState
 from kitchentrace.core.errors import IllegalTransition, TransitionBlocked
 from kitchentrace.incidents import guards
 from kitchentrace.incidents.workflow import IncidentWorkflow
@@ -106,6 +106,8 @@ def test_a_text_guard_needs_its_text_field(org, guard, field, code):
 @pytest.mark.django_db
 def test_containment_needs_a_hold(org):
     incident = IncidentFactory(org=org)
+    assert _unmet_codes(guards.HasHold(), incident) == ["has_hold"]
+    HoldFactory(org=org, incident=incident, state=HoldState.RESOLVED)
     assert _unmet_codes(guards.HasHold(), incident) == ["has_hold"]
     HoldFactory(org=org, incident=incident)
     assert _unmet_codes(guards.HasHold(), incident) == []

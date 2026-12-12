@@ -5,7 +5,7 @@ from collections.abc import Callable
 from django.db.models import Exists, OuterRef, QuerySet
 from django.utils.translation import gettext_lazy as _
 
-from kitchentrace.core.enums import EvidenceKind
+from kitchentrace.core.enums import EvidenceKind, HoldState
 from kitchentrace.evidence.models import EvidenceItem
 from kitchentrace.incidents.models import Incident
 from kitchentrace.incidents.workflow import Requirement
@@ -63,7 +63,7 @@ class FalseAlarmReasonGiven:
 
 class HasHold:
     def unmet(self, incident: Incident) -> list[Requirement]:
-        if incident.holds.exists():
+        if incident.holds.exclude(state=HoldState.RESOLVED).exists():
             return []
         return [Requirement("has_hold", _("Cần ít nhất một lệnh giữ để khoanh vùng."))]
 
