@@ -75,6 +75,12 @@ class EvidenceForm(TenantFormMixin, forms.ModelForm):
             "-timestamp"
         )
 
+    def clean(self) -> dict[str, Any]:
+        data = super().clean() or {}
+        if not (data.get("file") or "file" in self.errors or (data.get("note") or "").strip()):
+            raise forms.ValidationError("Cần đính kèm tệp hoặc ghi chú minh chứng.")
+        return data
+
     def clean_supersedes(self) -> Any:
         old = self.cleaned_data["supersedes"]
         if old is not None:
