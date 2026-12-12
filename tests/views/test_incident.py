@@ -410,8 +410,13 @@ def test_report_form_lists_recent_sessions_and_follows_the_date(org, manager_cli
     html = manager_client.get("/incidents/new/").content.decode()
     assert f'name="common_sessions" value="{recent.pk}"' in html
     assert f'value="{old.pk}"' not in html
-    picked = manager_client.get("/incidents/new/", {"session_date": str(old.date)})
-    assert f'name="common_sessions" value="{old.pk}"' in picked.content.decode()
+    date_input = next(t.split(">")[0] for t in html.split("<input") if 'name="session_date"' in t)
+    assert "#session-choices input:checked" in date_input
+    picked = manager_client.get(
+        "/incidents/new/", {"session_date": str(old.date), "common_sessions": [recent.pk]}
+    ).content.decode()
+    assert f'name="common_sessions" value="{old.pk}"' in picked
+    assert re.search(rf'name="common_sessions" value="{recent.pk}"[^>]*checked', picked)
 
 
 @pytest.mark.django_db
