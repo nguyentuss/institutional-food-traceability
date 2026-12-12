@@ -15,6 +15,7 @@ on:
       - "kitchentrace/core/management/commands/export_diagrams.py"
       - "kitchentrace/incidents/workflow.py"
       - "kitchentrace/lineage/provenance.py"
+      - "kitchentrace/*/models.py"
       - "tools/render_mermaid.py"
 permissions:
   contents: read
