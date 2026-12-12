@@ -383,6 +383,17 @@ def test_transition_page_opens_on_the_linked_target(org, manager_client):
 
 
 @pytest.mark.django_db
+def test_transition_offers_only_legal_targets(org, manager_client):
+    inc = IncidentFactory(org=org, state=IncidentState.CONTAINED)
+    form = manager_client.get(f"/incidents/{inc.pk}/transition/").context["form"]
+    assert [value for value, _ in form.fields["to_state"].choices] == ["RESOLVED"]
+    response = manager_client.post(
+        f"/incidents/{inc.pk}/transition/", {"to_state": "UNDER_INVESTIGATION"}
+    )
+    assert response.context["form"].errors["to_state"]
+
+
+@pytest.mark.django_db
 def test_evidence_page_opens_on_the_incident(org, manager_client):
     inc = IncidentFactory(org=org)
     response = manager_client.get(f"/evidence/new/?incident={inc.pk}&kind=LAB")

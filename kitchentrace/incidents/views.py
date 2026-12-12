@@ -188,6 +188,9 @@ class IncidentTransitionView(IncidentMixin, FormView):
 
     def get_form(self, form_class: Any = None) -> Any:
         form = super().get_form(form_class)
+        form.fields["to_state"].choices = [
+            (s.target.value, s.target.label) for s in IncidentWorkflow(self.incident).available()
+        ]
         focus = self.request.GET.get("focus")
         if focus in self.FOCUS_FIELDS:
             form.fields[focus].widget.attrs["autofocus"] = True
