@@ -35,3 +35,14 @@ def test_record_batch_creates_meal_for_new_name(service, org):
     meal = Meal.objects.get(org=org)
     assert (meal.name, meal.date) == ("Cơm trưa", timezone.localdate())
     assert list(meal.batches.all()) == [batch]
+
+
+@pytest.mark.django_db
+def test_record_batch_refuses_discarded_lot(service, org):
+    from kitchentrace.core.enums import LotStatus
+    from kitchentrace.core.errors import DomainError
+
+    discarded = LotFactory(org=org, external_code="HUY-01", status=LotStatus.DISCARDED)
+    with pytest.raises(DomainError):
+        service.record_batch(dish="Canh", kitchen="Bếp", lots=[discarded])
+    assert not BatchLotUse.objects.filter(lot=discarded).exists()

@@ -139,6 +139,23 @@ def test_batch_form_refuses_a_held_lot(org, member, client_for):
     assert not PreparationBatch.objects.filter(org=org).exists()
 
 
+@pytest.mark.django_db
+def test_batch_form_hides_and_refuses_a_discarded_lot(org, member, client_for):
+    discarded = LotFactory(org=org, external_code="MA-DA-HUY", status="DISCARDED")
+    active = LotFactory(org=org, external_code="MA-CON-DUNG")
+    client = client_for(member(Role.KITCHEN_STAFF))
+    page = client.get("/batches/new/")
+    assert page.context["form"]["lots"].initial == [active.pk]
+    assert discarded.code not in page.content.decode()
+    assert discarded.code not in client.get(reverse("batch_lot_options")).content.decode()
+    response = client.post(
+        "/batches/new/", {"dish": "Canh", "kitchen": "Bếp", "lots": [discarded.pk]}
+    )
+    assert response.status_code == 200
+    assert response.context["form"].errors["lots"]
+    assert not PreparationBatch.objects.filter(org=org).exists()
+
+
 def _post_delivery(client, supplier, rows, **kwargs):
     return client.post("/receiving/new/", delivery_data(supplier, rows, **kwargs))
 

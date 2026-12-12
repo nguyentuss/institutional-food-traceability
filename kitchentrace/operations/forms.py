@@ -174,7 +174,9 @@ class BatchForm(TenantFormMixin, forms.Form):
             date__in=[today, today + timedelta(days=1)]
         )
         self.fields["lots"].queryset = (
-            self.fields["lots"].queryset.exclude(status=LotStatus.HELD).order_by("-created_at")
+            self.fields["lots"]
+            .queryset.exclude(status__in=(LotStatus.HELD, LotStatus.DISCARDED))
+            .order_by("-created_at")
         )
         self.fields["lots"].initial = list(
             self.fields["lots"].queryset.filter(created_at__date=today).values_list("pk", flat=True)

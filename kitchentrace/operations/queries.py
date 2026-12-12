@@ -87,6 +87,7 @@ def lot_options(
         wanted = Q(created_at__date__gte=since)
     base = (
         Lot.objects.for_org(org)
+        .exclude(status=LotStatus.DISCARDED)
         .select_related("product", "supplier")
         .order_by("-created_at", "-pk")
     )

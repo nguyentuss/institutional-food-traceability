@@ -128,6 +128,21 @@ def test_evidence_upload_refuses_html(org, member, client_for):
 
 
 @pytest.mark.django_db
+def test_evidence_form_needs_file_or_note(org, member, client_for):
+    from kitchentrace.incidents.guards import LabEvidenceAttached
+
+    incident = IncidentFactory(org=org)
+    response = client_for(member(Role.INCIDENT_MANAGER)).post(
+        reverse("evidence_new"),
+        {"kind": EvidenceKind.LAB, "incident": incident.pk, "note": "   "},
+    )
+    assert response.status_code == 200
+    assert response.context["form"].non_field_errors()
+    assert not EvidenceItem.objects.filter(org=org).exists()
+    assert LabEvidenceAttached().unmet(incident)
+
+
+@pytest.mark.django_db
 @pytest.mark.parametrize("kind", ["evidence", "hold", "line"])
 def test_file_view_serves_own_org(kind, files, member, client_for):
     response = client_for(member(Role.INCIDENT_MANAGER)).get(files[kind])
