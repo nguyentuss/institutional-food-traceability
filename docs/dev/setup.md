@@ -37,5 +37,5 @@ The tool `tools/render_mermaid.py` needs Node.js.
 - Write user text in Vietnamese.
 - Never catch `Exception` to hide a failure.
 
-If you change a state table or the policy, run `uv run python manage.py export_diagrams` and commit the files that it writes.
+If you change a state table, the policy, or a model, run `uv run python manage.py export_diagrams` and commit the files that it writes.
 The docs workflow runs the command with `--check` and fails for a stale file.

@@ -8,36 +8,20 @@ The code is in `kitchentrace/*/models.py`.
 Each entity except `Organization`, `User`, and `Membership` belongs to one organization.
 A child row such as `BatchLotUse` takes its organization from its parent.
 
-```mermaid
-erDiagram
-    Organization ||--o{ Membership : has
-    User ||--o| Membership : has
-    Supplier ||--o{ SupplierAlias : "known as"
-    Supplier ||--o{ Delivery : sends
-    Delivery ||--|{ DeliveryLine : holds
-    Product ||--o{ DeliveryLine : "is in"
-    DeliveryLine }o--o| Lot : creates
-    Supplier ||--o{ Lot : supplies
-    Product ||--o{ Lot : "is of"
-    PreparationBatch ||--|{ BatchLotUse : uses
-    Lot ||--o{ BatchLotUse : "goes into"
-    Meal ||--o{ MealBatch : "is made from"
-    PreparationBatch ||--o{ MealBatch : "goes into"
-    ServingSession ||--o{ SessionMeal : serves
-    Meal ||--o{ SessionMeal : "is served in"
-    ServingLocation ||--o{ ServingSession : hosts
-    Meal ||--o{ RetainedSample : "is kept as"
-    Incident ||--o{ HoldAction : "is contained by"
-    Incident ||--o{ Notification : sends
-    Incident ||--o{ EvidenceItem : documents
-    Incident ||--o{ AuditEntry : "is logged in"
-    Incident }o--o{ Lot : suspects
-    Incident }o--o{ Meal : "has in common"
-    Incident }o--o{ ServingSession : "has in common"
-    HoldAction }o--o| Lot : "scopes to"
-    HoldAction }o--o| PreparationBatch : "scopes to"
-    HoldAction }o--o| Meal : "scopes to"
-```
+The entity diagrams below come from the models.
+The command `uv run python manage.py export_diagrams` writes them again after a model change.
+A test fails when the diagrams differ from the models.
+
+Read each diagram this way.
+
+- `PK` marks the primary key, `FK` a foreign key, and `UK` a unique column.
+- `optional` marks a column that can be empty.
+- The label of a line is the name of the field in the model.
+- An app diagram leaves out the `org` line of each tenant table. The `org_id` column stays.
+- A many-to-many link with its own join model, such as `MealBatch`, shows only the join model.
+- A link to a Django table, such as `ContentType`, shows only the column.
+
+--8<-- "docs/architecture/generated/erd.md"
 
 ## Classes of the workflow and the lineage
 
